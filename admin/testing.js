@@ -79,11 +79,16 @@
       const KINDS = { account: 'email sign-in', 'player-key': 'saved on this device', google: 'Google', apple: 'Apple', email: 'email', privy: 'wallet sign-in' };
       const VIA = { 'link-token': 'a link between apps', 'link-token-kept-yours': 'a link between apps (yours kept)', 'join-code': 'a join code', link: 'an older link' };
       const where = w => [w.device || (w.client === 'android' ? 'Android' : w.client === 'ios' ? 'iPhone' : 'Web'), APPS[w.app] || w.app, w.place].filter(Boolean).join(' · ');
+      const joinRow = m => {
+        const what = m.kept === t.playerId ? `${esc(m.removed)} joined this` : `This joined ${esc(m.kept)}`;
+        const when = `${esc(new Date(m.at).toLocaleString())}, by ${esc(VIA[m.via] || m.via)}${m.undoneAt ? ', undone' : ''}`;
+        return `<li><span>${what}</span><span class="admin-from">${when}</span></li>`;
+      };
       el.innerHTML = `
         <h3>Signed in on</h3>
         <ul class="admin-ways">${h.ways.map(w => `<li><span>${esc(where(w))}</span><span class="admin-from">${esc(KINDS[w.kind] || w.kind)}, used ${esc(ago(w.lastUsedAt || w.linkedAt))}</span></li>`).join('') || '<li class="admin-from">No ways in.</li>'}</ul>
         <h3>Joins</h3>
-        <ul class="admin-ways">${h.merges.map(m => `<li><span>${m.kept === t.playerId ? `${esc(m.removed)} joined this` : `This joined ${esc(m.kept)}`}</span><span class="admin-from">${esc(new Date(m.at).toLocaleString())}, by ${esc(VIA[m.via] || m.via)}${m.undoneAt ? ', undone' : ''}</span></li>`).join('') || '<li class="admin-from">No joins.</li>'}</ul>`;
+        <ul class="admin-ways">${h.merges.map(joinRow).join('') || '<li class="admin-from">No joins.</li>'}</ul>`;
     } catch (e) { el.innerHTML = `<p class="admin-status bad">Could not load: ${esc(e.message)}</p>`; }
   }
   async function drawDemoWallets() {
@@ -191,7 +196,11 @@
   });
   $('saveFaucet').addEventListener('click', () => {
     const drip = {}; let bad = null;
-    document.querySelectorAll('#faucet [data-token]').forEach(i => { const n = Number(i.value); if (!Number.isInteger(n) || n < 1 || n > Number(i.max)) bad = i.dataset.token; drip[i.dataset.token] = n; });
+    document.querySelectorAll('#faucet [data-token]').forEach(i => {
+      const n = Number(i.value);
+      if (!Number.isInteger(n) || n < 1 || n > Number(i.max)) bad = i.dataset.token;
+      drip[i.dataset.token] = n;
+    });
     if (bad) { status(`${bad.toUpperCase()}: a whole number from 1 to its limit.`, 'bad'); return; }
     change('Save faucet amounts?', `One pull gives ${Object.entries(drip).map(([k, v]) => `${v} test ${k.toUpperCase()}`).join(', ')}. Devnet only.`, 'PATCH', '/faucet', { drip });
   });

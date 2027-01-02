@@ -11,7 +11,10 @@
   /** A caller for one admin API. Changes send the page's own header, which the server function requires. */
   function api(base, pageHeader) {
     return async function call(method, path = '', body) {
-      const res = await fetch(base + path, { method, credentials: 'same-origin', headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', [pageHeader]: '1' }, body: body ? JSON.stringify(body) : undefined });
+      const res = await fetch(
+        base + path,
+        { method, credentials: 'same-origin', headers: method === 'GET' ? {} : { 'Content-Type': 'application/json', [pageHeader]: '1' }, body: body ? JSON.stringify(body) : undefined },
+      );
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error && data.error.message ? data.error.message : data.error || `HTTP ${res.status}`);
       return data;

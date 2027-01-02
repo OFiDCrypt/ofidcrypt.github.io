@@ -59,7 +59,10 @@ globalThis.fetch = async (input, init = {}) => {
     }
     const m = url.pathname.match(/^\/v1\/panel\/suggestions(?:\/([^/]+))?(\/decide)?$/);
     if (!m) return reply(404, { error: { code: 'not_found' } });
-    if (!m[1]) return reply(200, { suggestions: [...queue.values()].filter((s) => url.searchParams.get('status') === 'all' || s.status === url.searchParams.get('status')), counts: { pending: 1 } });
+    if (!m[1]) return reply(
+      200,
+      { suggestions: [...queue.values()].filter((s) => url.searchParams.get('status') === 'all' || s.status === url.searchParams.get('status')), counts: { pending: 1 } },
+    );
     const s = queue.get(m[1]);
     if (!s) return reply(404, { error: { code: 'unknown_suggestion', message: 'no such suggestion' } });
     if (!m[2]) return reply(200, { suggestion: s });

@@ -2,18 +2,22 @@
 // the page, the sign-in passed on to the engine. Stand-ins for Cloudflare Access and the engine; nothing is fetched for real.
 // Run: node cloudflare/admin-testing.test.mjs
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
+import { copier } from './test-copy.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'admin-testing-'));
-const copy = (from, to, edit = s => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
+const copy = copier(root);
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', s => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('x-test-signed-in') ? { ok: true } : { ok: false, status: 401 });"));
 copy('functions/admin/api/testing/[[path]].js', 'fn/testing.mjs', s => s.replace(/'\.\.\/\.\.\/\.\.\/\.\.\/cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 const testing = await import(join(root, 'fn/testing.mjs'));
 
 const ADMIN = 'https://admin.giddys.ca';
-const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new Request(ADMIN + path, { method, body, headers: { ...(signedIn ? { 'x-test-signed-in': '1' } : {}), ...(page ? { [page]: '1', Origin: ADMIN } : {}), 'Content-Type': 'application/json' } });
+const req = (path, { method = 'GET', body, signedIn = true, page } = {}) => new Request(
+    ADMIN + path,
+    { method, body, headers: { ...(signedIn ? { 'x-test-signed-in': '1' } : {}), ...(page ? { [page]: '1', Origin: ADMIN } : {}), 'Content-Type': 'application/json' } },
+);
 const seen = [];
 globalThis.fetch = async (url, opts) => { seen.push({ url: String(url), method: opts.method, body: opts.body }); return new Response('{"ok":true}', { status: 200 }); };
 const env = { ENGINE_URL: 'https://engine.example' };

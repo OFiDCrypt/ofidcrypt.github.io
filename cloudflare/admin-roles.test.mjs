@@ -3,12 +3,13 @@
 // Run: node --test cloudflare/admin-roles.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
+import { copier } from './test-copy.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'admin-roles-'));
-const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
+const copy = copier(root);
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
 copy('cloudflare/functions-lib/github.js', 'lib/github.mjs');
 const fnEdit = (s) => s.replace(/'(?:\.\.\/)+cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'");
@@ -37,7 +38,12 @@ globalThis.fetch = async (url, opts = {}) => {
   if (url.startsWith(ACCOUNTS)) {
     if (down) throw new Error('down');
     const email = JSON.parse(Buffer.from(opts.headers['X-Panel-Access'].split('.')[1], 'base64url').toString()).email;
-    if (url.includes('/v1/staff/me')) { asked.push(email); const m = TEAM[email]; return m ? Response.json({ email, role: m.role, owner: false, can: m.can }) : new Response('{}', { status: 403 }); }
+    if (url.includes('/v1/staff/me')) { asked.push(email); const m = TEAM[email]; return m ? Response.json({
+      email,
+      role: m.role,
+      owner: false,
+      can: m.can,
+    }) : new Response('{}', { status: 403 }); }
     if (url.endsWith('/v1/staff/activity')) { logged.push({ email, ...JSON.parse(opts.body) }); return Response.json({ recorded: true }); }
   }
   if (url.startsWith('https://api.github.com/')) return Response.json({ content: Buffer.from('{"links":{}}').toString('base64'), sha: 'abc' });

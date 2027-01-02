@@ -2,13 +2,14 @@
 // page, with the Access sign-in passed on to Commerce. Run: node --test cloudflare/admin-plans.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
+import { copier } from './test-copy.mjs';
 
 // The function and its shared library as modules, with a stand-in for Cloudflare Access (as cloudflare/admin-concierge.test.mjs does)
 const root = mkdtempSync(join(tmpdir(), 'admin-plans-'));
-const copy = (from, to, edit = (s) => s) => { const p = join(root, to); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, edit(readFileSync(new URL(`../${from}`, import.meta.url), 'utf8'))); };
+const copy = copier(root);
 copy('cloudflare/functions-lib/admin-api.js', 'lib/admin-api.mjs', (s) => s.replace(/import \{ accessCheck, adminSiteOf \} from .*;/, "const adminSiteOf = (h) => ({ 'admin.giddys.ca': 'giddys', 'admin.ofidcrypt.com': 'ofidcrypt' })[h] || null; const accessCheck = async (req) => (req.headers.get('Cf-Access-Jwt-Assertion') ? { ok: true } : { ok: false, status: 401 });"));
 copy('functions/admin/api/plans/[[path]].js', 'fn/plans.mjs', (s) => s.replace(/'(?:\.\.\/)+cloudflare\/functions-lib\/(.+?)\.js'/g, "'../lib/$1.mjs'"));
 const fn = await import(join(root, 'fn/plans.mjs'));
@@ -23,7 +24,11 @@ test('calls go on to Commerce with the sign-in; a save only from the page', asyn
   const ADMIN = 'https://admin.ofidcrypt.com', env = { COMMERCE_URL: 'https://commerce.test' };
   const token = `h.${Buffer.from(JSON.stringify({ email: 'madden@example.com' })).toString('base64url')}.s`;
   const seen = [];
-  globalThis.fetch = async (url, opts = {}) => { seen.push({ url: String(url), method: opts.method || 'GET', access: (opts.headers || {})['X-Panel-Access'] }); return Response.json({ plans: [] }); };
+  globalThis.fetch = async (url, opts = {}) => { seen.push({
+    url: String(url),
+    method: opts.method || 'GET',
+    access: (opts.headers || {})['X-Panel-Access'],
+  }); return Response.json({ plans: [] }); };
   const go = ({ method = 'GET', page = true, body } = {}) => fn.onRequest({ env, params: { path: [] },
     request: new Request(ADMIN + '/admin/api/plans', { method, body, headers: { 'Cf-Access-Jwt-Assertion': token, 'Content-Type': 'application/json', ...(page && method !== 'GET' ? { 'X-Plans-Panel': '1', Origin: ADMIN } : {}) } }) });
   assert.equal((await go()).status, 200);

@@ -18,7 +18,10 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pay-by-phone-'));
 fs.copyFileSync(path.join(ROOT, 'liquidity/pay-by-phone/pay-by-phone.js'), path.join(tmp, 'pay-by-phone.mjs'));
 const { stateText, timeLeft, money, call, METHOD_LABELS } = await import(pathToFileURL(path.join(tmp, 'pay-by-phone.mjs')).href);
 const QR = path.join(ROOT, 'liquidity/vendor/cabin-link/qr.js');
-const HEADER = /^\/\* cabin-link shared\/([a-z]+\.js) · sha256:([0-9a-f]{64}) · copied by cabin-link tools\/sync\.js: edit the shared file, then copy again \*\/\n/;
+const HEADER = new RegExp(
+  '^/\\* cabin-link shared/([a-z]+\\.js) · sha256:([0-9a-f]{64}) · copied by cabin-link tools/sync\\.js: ' +
+    'edit the shared file, then copy again \\*/\n',
+);
 
 test('words: each state says what to do next, for tokens and for card', () => {
     assert.match(stateText('waiting', 'tokens'), /Giddy Key, Kinnected or your phone/);

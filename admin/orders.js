@@ -73,7 +73,11 @@
     $('refundAmount').value = (o.refundLeftMinor / 100).toFixed(2);
     $('refundReason').value = '';
     d.showModal();
-    return new Promise((done) => d.addEventListener('close', () => done(d.returnValue === 'yes' ? { amount: $('refundAmount').value.trim(), reason: $('refundReason').value.trim() } : null), { once: true }));
+    return new Promise((done) => d.addEventListener(
+      'close',
+      () => done(d.returnValue === 'yes' ? { amount: $('refundAmount').value.trim(), reason: $('refundReason').value.trim() } : null),
+      { once: true },
+    ));
   }
 
   $('orders').addEventListener('click', async (e) => {

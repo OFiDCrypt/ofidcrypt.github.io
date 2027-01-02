@@ -103,7 +103,12 @@ if (!store.checkout?.enabled) ok(!/"@type":\s*"(Product|Offer|ItemList)"/.test(l
 for (const host of M.GIDDYS_HOSTS) {
   for (const [file, giddys] of Object.entries(M.GIDDYS_FILES)) {
     let asked = null;
-    const r = await M.onRequest({ request: new Request(`https://${host}${file}`), env: { ASSETS: { fetch: async (req) => { asked = new URL(req.url).pathname; return new Response('giddys'); } } }, next: async () => new Response('ofidcrypt') });
+    const ASSETS = { fetch: async (req) => { asked = new URL(req.url).pathname; return new Response('giddys'); } };
+    const r = await M.onRequest({
+      request: new Request(`https://${host}${file}`),
+      env: { ASSETS },
+      next: async () => new Response('ofidcrypt'),
+    });
     eq([r.status, asked], [200, giddys], `${host}: Giddy's ${file}`);
   }
 }

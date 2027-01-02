@@ -40,6 +40,10 @@ export { slug, inline };
 const LABELS = { note: 'Note', tip: 'Tip', info: 'Good to know', warning: 'Warning' };
 
 // Splits a block body at "### " headings: [{ head, body }]
+// The magnifying glass on the Search button (an inline picture, so the header needs no extra file).
+const SEARCH_ICON = '<svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+  + '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>';
+
 function sections(lines) {
   const out = [];
   let cur = null;
@@ -230,7 +234,7 @@ ${sharedStyles()}
         OFiDCrypt <span class="brand-sub">Docs</span>
       </a>
       <div class="header-tools">
-        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg><span class="search-word">Search</span></button>
+        <button class="search-btn" type="button" aria-haspopup="dialog" aria-controls="search">${SEARCH_ICON}<span class="search-word">Search</span></button>
         <nav class="nav" aria-label="Main">
           <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>
           <a href="https://blog.ofidcrypt.com/">Blog</a>
@@ -311,12 +315,29 @@ export function build() {
       // The docs home shows the first page (Introduction).
       write('index.html', template(page, blocks(page.body, { prefix: '', toc: [], file: page.file }), toc, { prefix: '', url: `${SITE}/`, prevNext }));
     }
-    index.push({ url: page.path, title: page.meta.title, group: page.group, description: page.meta.description, headings: toc.map((x) => ({ id: x.id, text: x.text })), text: plain(page.body) });
+    index.push({
+      url: page.path,
+      title: page.meta.title,
+      group: page.group,
+      description: page.meta.description,
+      headings: toc.map((x) => ({ id: x.id, text: x.text })),
+      text: plain(page.body),
+    });
     full.push(`# ${page.meta.title}\nSource: ${url}\n\n${page.meta.description}\n\n${page.body}\n`);
     urls.push(url);
   });
 
-  write('llms.txt', `# OFiDCrypt\n\n> ${nav.summary}\n\n${nav.groups.map((g) => `## ${g.title}\n\n${g.pages.map((p) => { const pg = pages.find((x) => x.path === p.path); return `- [${pg.meta.title}](${SITE}/${p.path}.md): ${pg.meta.description}`; }).join('\n')}`).join('\n\n')}\n\n## Optional\n\n- [OFiDCrypt home](https://www.ofidcrypt.com/)\n- [Giddy's](https://giddys.ca/)\n- [Community on Telegram](https://t.me/OFiDBall)\n`);
+  const pageLine = (p) => {
+    const pg = pages.find((x) => x.path === p.path);
+    return `- [${pg.meta.title}](${SITE}/${p.path}.md): ${pg.meta.description}`;
+  };
+  const groups = nav.groups.map((g) => `## ${g.title}\n\n${g.pages.map(pageLine).join('\n')}`).join('\n\n');
+  const optional = [
+    '- [OFiDCrypt home](https://www.ofidcrypt.com/)',
+    "- [Giddy's](https://giddys.ca/)",
+    '- [Community on Telegram](https://t.me/OFiDBall)',
+  ].join('\n');
+  write('llms.txt', `# OFiDCrypt\n\n> ${nav.summary}\n\n${groups}\n\n## Optional\n\n${optional}\n`);
   write('llms-full.txt', full.join('\n'));
   write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${SITE}/</loc></url>\n${urls.map((u) => `  <url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   write('search-index.json', JSON.stringify(index));
