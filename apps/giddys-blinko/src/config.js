@@ -13,7 +13,7 @@
   const height = 640;
 
   GB.VERSION = '1.1.0';   // 1.1.0: the hero cards drop from chests (a change to the round, so the points engine pins this version)
-  GB.BUILD = 162;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
+  GB.BUILD = 163;   // counts up by one with every push to GitHub (shown in the footer of every menu, under CLOSE)
 
   GB.CONFIG = {
     width,
@@ -353,6 +353,40 @@
           [100, 'common', 'Blue', 'Rubber', 'Love', 'Plain'],
         ],
       },
+      // More looks-only card series (Tokin, Jan 2 2027: "get these cards in as the same status as the emotes for now ... three of each"; "copy how
+      // that was implemented"): each works exactly as the Bouncy emotes do. Never dropped, not counted, nothing reaches the points engine; a
+      // book page of its own, face up and "Coming soon" while the admin panel's switch for the series (GET /v1/series, engineSeries) says
+      // preview, like any card not found yet once live, gone when hidden. `live` is only the fallback before the engine answers; `enabled: false`
+      // hides the series. view/emotePage.js draws them. Art: assets/cards/<folder>/ and assets/cards/small/<folder>/ (from the approved HD cards,
+      // /mnt/project-files/pixel-giddy-preview; ids and numbers as the card spec and the points engine's pixel-s1 / geezers-s1 cards, Jan 2 2027). edition: a card's printed edition, shown in place of its rarity (Captain Trench's green foil).
+      series: [
+        { id: 'pixel-giddy', enabled: true, engineSeries: ['pixel-s1'], live: false, perPage: 6,
+          collection: { id: 'pixel-giddy', name: 'Pixel Giddy' }, series: 'S1',
+          // before launch: these three face up on the series' first page, the rest after them as "Coming soon" (Tokin, Jan 2: "preview some
+          // three of each ... in the same ways that some of the emote cards are previewed")
+          preview: ['pixel-0001', 'pixel-0005', 'pixel-0007'],
+          kinds: [
+            { id: 'pixel-0001', num: 1, name: 'Cozy Giddy', slot: 'cardPixel0001', rarity: 'common' },
+            { id: 'pixel-0002', num: 2, name: 'Party Giddy', slot: 'cardPixel0002', rarity: 'uncommon' },
+            { id: 'pixel-0003', num: 3, name: 'Starcaster Giddy', slot: 'cardPixel0003', rarity: 'rare' },
+            { id: 'pixel-0004', num: 4, name: 'Sunny Giddy', slot: 'cardPixel0004', rarity: 'legendary' },
+            { id: 'pixel-0005', num: 5, name: 'Trooper Giddy', slot: 'cardPixel0005', rarity: 'uncommon' },
+            { id: 'pixel-0007', num: 7, name: 'Captain Trench Giddy', slot: 'cardPixel0007', rarity: 'epic', edition: 'Limited Edition Holo', editionColor: '#5fd068' },
+            { id: 'pixel-0008', num: 8, name: 'Sleuth Giddy', slot: 'cardPixel0008', rarity: 'common' },
+            { id: 'pixel-0009', num: 9, name: 'Jingle Giddy', slot: 'cardPixel0009', rarity: 'common' },
+          ] },
+        { id: 'giddy-geezers', enabled: true, engineSeries: ['geezers-s1'], live: false, perPage: 6,
+          collection: { id: 'giddy-geezers', name: 'Giddy Geezers' }, series: 'S1',
+          preview: ['geezer-0002', 'geezer-0003', 'geezer-0004'],
+          kinds: [
+            { id: 'geezer-0001', num: 1, name: 'Old Geezer', slot: 'cardGeezer0001', rarity: 'common' },
+            { id: 'geezer-0002', num: 2, name: 'Grand Geezer', slot: 'cardGeezer0002', rarity: 'epic' },
+            { id: 'geezer-0003', num: 3, name: 'Groovy Geezer', slot: 'cardGeezer0003', rarity: 'uncommon' },
+            { id: 'geezer-0004', num: 4, name: 'Rockstar Geezer', slot: 'cardGeezer0004', rarity: 'legendary' },
+            { id: 'geezer-0005', num: 5, name: 'Cozy Geezer', slot: 'cardGeezer0005', rarity: 'common' },
+            { id: 'geezer-0006', num: 6, name: 'Fishing Geezer', slot: 'cardGeezer0006', rarity: 'uncommon' },
+          ] },
+      ],
       // Boost cards (Tokin, Dec 27: "And the boost cards"): the five final power-up cards on a looks-only page of their own, "Coming soon".
       // No effects, nothing counted, never dropped. `enabled: false` hides the page. Art: assets/cards/boosts/ and assets/cards/small/boosts/.
       boosts: {
@@ -577,6 +611,21 @@
     cardGoldenGiddy: 'assets/cards/originals/golden-giddy.webp',
     // the hundred Bouncy emote cards (cardEmote0001 ... cardEmote0100) and the five boost cards
     ...Object.fromEntries(Array.from({ length: 100 }, (_, i) => { const n = String(i + 1).padStart(4, '0'); return [`cardEmote${n}`, `assets/cards/emotes/em-${n}.webp`]; })),
+    // the Pixel Giddy and Giddy Geezers cards (CONFIG.card.series)
+    cardPixel0001: 'assets/cards/pixel-giddy/pixel-0001.webp',
+    cardPixel0002: 'assets/cards/pixel-giddy/pixel-0002.webp',
+    cardPixel0003: 'assets/cards/pixel-giddy/pixel-0003.webp',
+    cardPixel0004: 'assets/cards/pixel-giddy/pixel-0004.webp',
+    cardPixel0005: 'assets/cards/pixel-giddy/pixel-0005.webp',
+    cardPixel0007: 'assets/cards/pixel-giddy/pixel-0007.webp',
+    cardPixel0008: 'assets/cards/pixel-giddy/pixel-0008.webp',
+    cardPixel0009: 'assets/cards/pixel-giddy/pixel-0009.webp',
+    cardGeezer0001: 'assets/cards/geezers/geezer-0001.webp',
+    cardGeezer0002: 'assets/cards/geezers/geezer-0002.webp',
+    cardGeezer0003: 'assets/cards/geezers/geezer-0003.webp',
+    cardGeezer0004: 'assets/cards/geezers/geezer-0004.webp',
+    cardGeezer0005: 'assets/cards/geezers/geezer-0005.webp',
+    cardGeezer0006: 'assets/cards/geezers/geezer-0006.webp',
     cardBoostHotStreak: 'assets/cards/boosts/hot-streak.webp',
     cardBoostMagnetHands: 'assets/cards/boosts/magnet-hands.webp',
     cardBoostSpikeShield: 'assets/cards/boosts/spike-shield.webp',
@@ -615,6 +664,11 @@
       return { id: `emote-${n}`, num, name: `${colour} ${emotion}`, slot: `cardEmote${n}`, series: e.series, rarity, colour, material, emotion, finish, holoY: 888, holo };
     });
     ((e && e.kinds) || []).forEach(k => { k.points = 0; k.emote = true; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; });
+    // the other looks-only series: the same as the emote cards (their art has the same holo strip), each kind knowing its series
+    (GB.CONFIG.card.series || []).forEach(sr => (sr.kinds || []).forEach(k => {
+      Object.assign(k, { points: 0, looks: sr.id, series: sr.series, holoY: 888, holo });
+      k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label;
+    }));
     ((b && b.kinds) || []).forEach(k => { k.points = 0; k.boost = true; k.rarity = GB.CONFIG.card.rarities[k.rarity] ? k.rarity : 'common'; k.rarityLabel = GB.CONFIG.card.rarities[k.rarity].label; k.holo = holo; });
   })();
 

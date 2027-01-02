@@ -3,7 +3,7 @@
   'use strict';
 
   // Every image slot a theme may fill. The card faces come from CONFIG.card.kinds (one slot per card), so a new card series needs no change here.
-  const cardSlots = (GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.kinds || []).concat(GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds || [], GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.emotes && GB.CONFIG.card.emotes.kinds || [], GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.boosts && GB.CONFIG.card.boosts.kinds || []).map(k => k.slot).filter(Boolean);
+  const cardSlots = (GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.kinds || []).concat(GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.walletKinds || [], GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.emotes && GB.CONFIG.card.emotes.kinds || [], GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.boosts && GB.CONFIG.card.boosts.kinds || [], ...(GB.CONFIG && GB.CONFIG.card && GB.CONFIG.card.series || []).map(sr => sr.kinds || [])).map(k => k.slot).filter(Boolean);
   const SLOTS = ['background', 'skyZone', 'ground', 'stage', 'hero', 'avatar', 'heroBase', 'ball', 'bar', 'platform', 'spike', 'coinCadg', 'coinGiddy', ...cardSlots, 'cardBack', 'sheep', 'ironSheep', 'chest', 'shadow'];
   const COLOR_KEYS = ['background', 'skyZone', 'skyZoneLine', 'ground', 'solid', 'hero', 'hudText', 'hintText', 'menuDim', 'menuButton'];
   const IMAGE_PATH = /^[\w][\w./-]*\.(png|jpe?g|webp|svg)$/i;

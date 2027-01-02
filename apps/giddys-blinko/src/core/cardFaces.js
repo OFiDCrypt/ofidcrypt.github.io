@@ -16,7 +16,7 @@
 
   const lists = () => {
     const c = (GB.CONFIG && GB.CONFIG.card) || {};
-    return [].concat(c.kinds || [], c.walletKinds || [], (c.emotes && c.emotes.kinds) || [], (c.boosts && c.boosts.kinds) || []);
+    return [].concat(c.kinds || [], c.walletKinds || [], (c.emotes && c.emotes.kinds) || [], (c.boosts && c.boosts.kinds) || [], ...(c.series || []).map(sr => sr.kinds || []));
   };
   const kindOf = id => (id ? lists().find(k => k.id === id) || null : null);
   const face = id => { const k = kindOf(id); return (k && k.slot && GB.sharedImages && GB.sharedImages[k.slot]) || null; };
