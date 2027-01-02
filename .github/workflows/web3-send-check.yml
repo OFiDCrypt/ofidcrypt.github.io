@@ -1,0 +1,24 @@
+# Runs cloudflare/shots/web3-send-check.js in Chromium and WebKit-free Chromium only (branch wallet-send-build-check, never merged).
+name: Web3 send check
+on:
+  push:
+    branches: [wallet-send-build-check]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Check
+        run: NODE_PATH=/tmp/node_modules node cloudflare/shots/web3-send-check.js | tee /tmp/r.txt && echo "::notice title=result::$(cat /tmp/r.txt)"
