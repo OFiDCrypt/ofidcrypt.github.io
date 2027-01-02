@@ -1,0 +1,26 @@
+ok contact 320: ?topic=listing presets the list
+ok contact 320: the list is as tall as the boxes (50 / 50)
+ok contact 320: Send as wide as the boxes
+ok contact 320: nothing wider than the screen
+ok contact 320: thanks shows after a send (no button needed to open it)
+ok blinko 320: form opens in the Android card
+ok blinko 320: Send as wide as the boxes
+ok blinko 320: form styles load
+ok blinko 320: 10.0 px between the buttons and the form
+ok blinko 320: Ask to join and Get it on Google Play are the same height (46 / 46 / 46)
+ok blinko 320: nothing wider than the screen
+ok blinko 320: thanks shows after a send
+ok partners 320: nothing wider than the screen
+ok contact 412: ?topic=listing presets the list
+ok contact 412: the list is as tall as the boxes (50 / 50)
+ok contact 412: Send as wide as the boxes
+ok contact 412: nothing wider than the screen
+ok contact 412: thanks shows after a send (no button needed to open it)
+ok blinko 412: form opens in the Android card
+ok blinko 412: Send as wide as the boxes
+ok blinko 412: form styles load
+ok blinko 412: 10.0 px between the buttons and the form
+ok blinko 412: Ask to join and Get it on Google Play are the same height (46 / 46 / 46)
+ok blinko 412: nothing wider than the screen
+ok blinko 412: thanks shows after a send
+ok partners 412: nothing wider than the screen
