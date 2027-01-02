@@ -16,6 +16,8 @@
   'use strict';
 
   const FADE_MS = 320;   // a picture that arrives later fades in, on the core curve
+  const RETRIES = 2;       // a picture still missing after a load is asked for again this many times
+  const RETRY_MS = 1500;   // the pause before asking again after a failed download (doubled the second time)
   const POLICIES = ['idle', 'picked', 'all'];
 
   const ThemeAssets = {
@@ -75,9 +77,17 @@
       ThemeAssets.fetch(scene, ThemeAssets.heavy(theme), ok => { if (ok) ThemeAssets.animate(scene, theme); if (done) done(ok); });
     },
 
+    /** Run fn after ms: on the scene's clock when it has one (it stops with the scene), else a plain timer. */
+    later(scene, ms, fn) {
+      if (scene.time && scene.time.delayedCall) scene.time.delayedCall(ms, fn);
+      else setTimeout(fn, ms);
+    },
+
     /**
      * Load pictures on demand ([{ key, path, sheet? }]) and call done(ok) once all are here (right away when they already are). Shared by every
-     * picture that loads after start: a character's heavy pictures, the full-size card fronts (GB.CardArt).
+     * picture that loads after start: a character's heavy pictures, the full-size card fronts (GB.CardArt), the card book's looks-only pages.
+     * A picture that fails to download is asked for again, twice, after a pause (Tokin, Jan 2 2027: new cards stayed empty frames until he
+     * reloaded); only then does done(false) come.
      */
     fetch(scene, items, done, tries = 0) {
       const missing = (items || []).filter(h => !(scene.textures && scene.textures.exists(h.key)));
@@ -97,7 +107,11 @@
       scene.load.once('complete', () => {
         if (scene.load.off) scene.load.off('loaderror', fail);
         const left = missing.filter(h => !scene.textures.exists(h.key));
-        if (left.length && !failed && tries < 2) { ThemeAssets.fetch(scene, left, done, tries + 1); return; }   // still missing with no error: once more
+        if (left.length && tries < RETRIES) {   // still missing: ask again, after a pause when the download failed
+          const again = () => ThemeAssets.fetch(scene, left, done, tries + 1);
+          if (!failed) again(); else ThemeAssets.later(scene, RETRY_MS * (tries + 1), again);
+          return;
+        }
         if (done) done(!failed && !left.length);
       });
       scene.load.start();
