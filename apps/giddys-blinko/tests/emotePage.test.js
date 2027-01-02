@@ -5,12 +5,12 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { GB } = require('./helpers');
-['view/emotePage.js', 'view/cardBook.js'].forEach(f => require(path.join('..', 'src', f)));
+['view/emotePage.js', 'view/cardBook.js', 'core/cardFaces.js'].forEach(f => require(path.join('..', 'src', f)));
 const E = GB.CONFIG.card.emotes;
 
 test('all 100 Series 1 cards are in the book, six to a page in number order, then the boost page last', () => {
   const pages = GB.cardPages({}), looks = pages.filter(p => p.looksOnly || p.comingSoon);
-  assert.equal(looks.length, 18);
+  assert.equal(looks.length, 20);   // 17 emote pages, Pixel Giddy, Giddy Geezers (Jan 2 2027), boosts
   const emotes = looks.filter(p => p.id === 'bouncy');
   assert.deepEqual(emotes.map(p => !!p.looksOnly), [true, ...Array(16).fill(false)], 'before launch only the first page is face up (Madden, Dec 29)');
   assert.ok(emotes.slice(1).every(p => p.comingSoon), 'the rest are placeholders, marked Coming soon');
@@ -35,8 +35,9 @@ test('each switch hides its cards, and both off leave the book exactly as before
   try { assert.ok(!GB.cardPages({}).some(p => p.id === 'bouncy')); assert.ok(GB.cardPages({}).some(p => p.boosts)); } finally { E.enabled = true; }
   B.enabled = false;
   try { assert.ok(!GB.cardPages({}).some(p => p.boosts)); } finally { B.enabled = true; }
-  E.enabled = false; B.enabled = false;
-  try { assert.ok(!GB.cardPages({}).some(p => p.looksOnly)); assert.deepEqual(GB.EmotePage.kinds(), []); } finally { E.enabled = true; B.enabled = true; }
+  const S = GB.CONFIG.card.series;
+  E.enabled = false; B.enabled = false; S.forEach(sr => { sr.enabled = false; });
+  try { assert.ok(!GB.cardPages({}).some(p => p.looksOnly)); assert.deepEqual(GB.EmotePage.kinds(), []); } finally { E.enabled = true; B.enabled = true; S.forEach(sr => { sr.enabled = true; }); }
 });
 
 test('every emote and boost card has its full and half-size art, a rarity row and a label colour', () => {
@@ -142,4 +143,40 @@ test('header and tile labels: one short line each, the same rows on every emote 
   assert.deepEqual(B.map(k => GB.EmotePage.tileLabel(k).text), ['Rare  \u00b7  Boost', 'Uncommon  \u00b7  Boost', 'Common  \u00b7  Boost', 'Epic  \u00b7  Boost', 'Legendary  \u00b7  Boost'], 'the rarity printed on each card');
   assert.deepEqual(GB.EmotePage.tileLabel(E.kinds[0], { faceUp: false }).text, 'Coming soon');
   for (const k of B) assert.ok(GB.EmotePage.tileLabel(k).text.length <= 'Legendary  \u00b7  #0006'.length, k.id + ' no longer than the longest emote label, which fits');
+});
+
+test('Pixel Giddy and Giddy Geezers (Tokin, Jan 2 2027: "the same status as the emotes"): a page each, face up and Coming soon in preview, like any card not found yet once live, gone when hidden', () => {
+  const S = GB.CONFIG.card.series;
+  assert.deepEqual(S.map(sr => sr.id), ['pixel-giddy', 'giddy-geezers']);
+  const pages = GB.cardPages({});
+  S.forEach(sr => {
+    const pg = pages.filter(p => p.looksSeries === sr.id);
+    assert.equal(pg.length, 1, sr.id + ': one page');
+    assert.ok(pg[0].looksOnly && !pg[0].comingSoon, sr.id + ': face up before launch');
+    assert.equal(pg[0].kinds.length, 3, sr.id + ': three cards');
+    const head = GB.EmotePage.header(pg[0]);
+    assert.equal(head.series, `${sr.collection.name}  \u00b7  Series 1`);
+    assert.match(head.hint, /^Coming soon/);
+    sr.kinds.forEach(k => {
+      assert.ok(!GB.CONFIG.card.kinds.some(x => x.id === k.id), k.id + ': never dropped');
+      assert.equal(k.points, 0); assert.equal(k.looks, sr.id);
+      const full = GB.sharedImages[k.slot];
+      assert.ok(fs.existsSync(path.join(__dirname, '..', full)), full);
+      assert.ok(fs.existsSync(path.join(__dirname, '..', full.replace('assets/cards/', 'assets/cards/small/'))), 'small copy of ' + full);
+      assert.match(GB.EmotePage.infoLine(k), /Coming soon$/);
+      assert.equal(GB.CardFaces.kindOf(k.id), k, k.id + ': the card picture lookup finds it (gift reveal, Plinko)');
+    });
+  });
+  const all = {}; S.forEach(sr => sr.kinds.forEach(k => { all[k.id] = 2; }));
+  assert.deepEqual(GB.cardCount(all), GB.cardCount({}), 'holding them changes nothing in CARDS');
+  const cap = S[0].kinds.find(k => k.edition);
+  assert.deepEqual(GB.EmotePage.tileLabel(cap), { text: 'Holo  \u00b7  #0007', color: '#5fd068' }, 'Captain Trench shows his edition in green');
+  // the admin panel's switch, per series
+  GB.EmotePage.setSeries({ 'pixel-giddy-s1': 'hidden', 'giddy-geezers-s1': 'live' });
+  try {
+    const p2 = GB.cardPages({});
+    assert.ok(!p2.some(p => p.looksSeries === 'pixel-giddy'), 'hidden: no page');
+    const gz = p2.find(p => p.looksSeries === 'giddy-geezers');
+    assert.ok(gz && !gz.looksOnly && !gz.comingSoon, 'live: an ordinary page, every card not found yet');
+  } finally { GB.EmotePage.setSeries(null); }
 });
