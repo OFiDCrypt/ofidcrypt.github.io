@@ -1,0 +1,6 @@
+FAIL before 360px: bot check cut off; message "Send to a wallet address.Program and token account addresses can't take test tokens."
+FAIL before 393px: bot check cut off; message "Send to a wallet address.Program and token account addresses can't take test tokens."
+FAIL before 412px: bot check cut off; message "Send to a wallet address.Program and token account addresses can't take test tokens."
+ok after 360px: bot check fits; message "That's the faucet's own wallet.Put your own Devnet wallet address here."
+ok after 393px: bot check fits; message "That's the faucet's own wallet.Put your own Devnet wallet address here."
+ok after 412px: bot check fits; message "That's the faucet's own wallet.Put your own Devnet wallet address here."
