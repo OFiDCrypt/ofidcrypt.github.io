@@ -20,7 +20,7 @@ const OPEN = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const photo = (f) => `${SITE}/stores/giddys/media/${f}`;
 const SELLER = {
   id: 'st-0a1b2c3d4e5f', name: 'Maple & Co', currency: 'CAD', locale: 'en-CA', contact: 'orders@maple.example',
-  hero: { title: 'Maple & Co', text: 'Small-batch candles and soaps, poured in Kelowna.', image: photo('shop-poster.webp'), alt: '' },
+  hero: { title: 'Maple & Co', text: 'Small-batch candles and soaps, poured in Kelowna.', image: `${SITE}/brands/ofidcrypt/media/commerce-trailer-poster.webp`, alt: '' },
   products: [
     { id: 1, title: 'Hand-poured soy candle', kind: 'Lavender, 8 oz', price: 24, desc: 'Cotton wick, about 50 hours.', pics: [[photo('p1a.webp'), '']] },
     { id: 2, title: 'Olive oil soap bar', kind: 'Unscented', price: 8.5, desc: 'Cold-process, cured six weeks.', pics: [[photo('p2a.webp'), '']] },
