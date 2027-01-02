@@ -53,6 +53,8 @@
     end: { at: 7700, ms: 650 },         // the card and the message, with the buttons
   });
   const LOGO_MIN_H = 600;   // shorter screens (an iPhone SE turned upright is 568) leave the Giddy's Cards logo out of the reveal
+  // the logo picture's height over its width, the same one the card book uses (CONFIG.cardBook.look.logoAspect)
+  const LOGO_ASPECT = (GB.CONFIG && GB.CONFIG.cardBook && GB.CONFIG.cardBook.look && GB.CONFIG.cardBook.look.logoAspect) || 236 / 960;
   const BLOOM = 140;   // the soft light between close-ups: it rises over BLOOM ms before a cut and fades over 2.5 x BLOOM after it
   const CALM = Object.freeze({ lights: { at: 0, ms: 500 }, face: { at: 400, ms: 500 }, end: { at: 900, ms: 400 } });
   const NAVY = '#1b1437', GOLD = '#f5c242', PINK = '#d6249f', INK = '#fff', MUTED = '#b9add9';
@@ -86,10 +88,12 @@
 .gr-col{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));box-sizing:border-box}
 .gr-head{text-align:center;opacity:0;margin-bottom:10px}
 /* The Giddy's Cards logo over the heading (o.logo): fades in once its picture has loaded, never pops in. The stage is always dark, so the
-   white "Giddy's" needs no backing, in the light theme too. */
+   white "Giddy's" needs no backing, in the light theme too. logoIn() keeps its room from the start. */
 .gr-logo{display:block;width:min(46vw,170px);height:auto;margin:0 auto 6px;opacity:0;transition:opacity .5s ease}
 .gr-logo.gr-in{opacity:1}
-.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em}
+/* Soft shadows so the heading and the card's name read over the stage picture's lamps and floor at any screen shape (Madden, Jan 2): em
+   units, so they grow and shrink with the text */
+.gr-head b{display:block;color:${GOLD};font-size:21px;letter-spacing:.06em;text-shadow:-.18em 0 .4em rgba(0,0,0,.7),.18em 0 .4em rgba(0,0,0,.7),0 .05em .12em rgba(0,0,0,.55)}
 .gr-head span{color:${MUTED};font-size:13px}
 .gr-card{position:relative;width:var(--gr-w);aspect-ratio:5/7;flex:none}
 /* The turning card: nothing in this 3D tree may have a filter, blend mode or opacity, which would flatten it and show the back through */
@@ -109,12 +113,13 @@
 .gr-beam{position:absolute;bottom:40%;width:9%;height:140vh;transform-origin:50% 100%;background:radial-gradient(ellipse 50% 100% at 50% 100%,var(--gr-c),color-mix(in srgb,var(--gr-c) 30%,transparent) 50%,transparent);opacity:0;pointer-events:none}
 .gr-rays{position:absolute;left:50%;top:50%;width:260%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;pointer-events:none;display:block}
 .gr-spark{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff6cf;box-shadow:0 0 8px 2px ${GOLD};opacity:0;pointer-events:none}
-.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0}
+.gr-name{margin-top:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:0;text-shadow:0 .07em .14em rgba(0,0,0,.9),0 0 .55em rgba(0,0,0,.65),0 0 1.1em rgba(0,0,0,.4)}
 .gr-tiles{display:flex;gap:3px;margin-top:8px;padding:5px;border-radius:8px;background:#141033;box-shadow:inset 0 2px 5px rgba(0,0,0,.6);opacity:0}
 .gr-tiles span{transform:rotateY(180deg);width:22px;height:30px;border-radius:4px;display:grid;place-items:center;font:800 17px system-ui,sans-serif;color:${NAVY};background:linear-gradient(#fff3c4,${GOLD});backface-visibility:hidden}
 .gr-tiles span.gap{background:transparent}
 .gr-calm .gr-tiles span{transform:none}
-.gr-msg{margin-top:12px;width:min(88vw,420px);box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
+/* The message, centred across and down (Madden, Jan 2); the admin keeps gift messages to one short line (admin/gifts.js MAX) */
+.gr-msg{margin-top:12px;width:min(88vw,420px);min-height:48px;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#241a47;border:2px solid rgba(245,194,66,.45);display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;overflow-wrap:anywhere;max-height:24vh;overflow-y:auto;opacity:0}
 .gr-btns{display:flex;gap:10px;margin-top:14px;width:min(88vw,420px);opacity:0}
 .gr-btns button{flex:1;min-height:50px;border-radius:999px;border:3px solid ${GOLD};font:800 16px system-ui,sans-serif;letter-spacing:.06em;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .gr-btns .later{background:transparent;color:${GOLD}}.gr-btns .collect{background:${PINK};color:#fff}
@@ -339,7 +344,7 @@
     let vw = globalThis.innerWidth || 390, vh = globalThis.innerHeight || 844;
     // The Giddy's Cards logo (o.logo) only where the screen has the height for it (LOGO_MIN_H), and the card gives up the logo's room so
     // the heading, the card and the buttons all still fit (small phones, Dec 30 size check)
-    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * (236 / 960) + 6 : 0);
+    const logoOn = !!o.logo && vh >= LOGO_MIN_H, logoRoom = W => (logoOn ? Math.min(W * 0.46, 170) * LOGO_ASPECT + 6 : 0);
     const widthFor = (W, H) => Math.round(Math.min(W * 0.62, (H - logoRoom(W)) * 0.36, 300));
     let w = widthFor(vw, vh);
     stage.style.setProperty('--gr-w', `${w}px`);
@@ -362,6 +367,9 @@
     const logoIn = parent => {
       if (!logoOn) return null;
       const img = el('img', 'gr-logo', parent); img.alt = 'Giddy\u2019s Cards'; img.decoding = 'async';
+      // its room is kept before the picture arrives, so nothing under it moves down when it does (Madden, Jan 2: "a downwards small jolt"
+      // of the gift screen before the tap) and the fit below counts it
+      img.style.aspectRatio = String(1 / LOGO_ASPECT);
       const show = () => requestAnimationFrame(() => img.classList.add('gr-in'));
       img.addEventListener('load', show); img.addEventListener('error', () => img.remove());
       img.src = o.logo;
