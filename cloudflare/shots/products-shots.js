@@ -66,13 +66,13 @@ async function page(browser, width, height) {
   return { ctx, p };
 }
 
-async function shoot(browser, width, height, name, act) {
+async function shoot(browser, width, height, name, act, screen) {
   const { ctx, p } = await page(browser, width, height);
   await p.goto(`${SITE}/pages/products`);
   await p.waitForSelector('.lines');
   if (act) await act(p);
   await p.waitForTimeout(700);
-  await p.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+  await p.screenshot({ path: `${out}/${name}.png`, fullPage: !screen });   // screen: only what the screen shows (a panel, a drag)
   console.log('ok', name);
   await ctx.close();
 }
@@ -100,11 +100,23 @@ async function admin(browser, width, height, name) {
   fs.mkdirSync(out, { recursive: true });
   const browser = await chromium.launch();
   const edit = async (p) => { await p.click('.line .linkbtn'); await p.waitForSelector('.cq-choice'); };
+  // The Menu and Settings side panels, and a product held by its grip halfway down the list (the finger still down)
+  const menu = async (p) => { await p.click('.tabs button[aria-controls="lq-side-left"]'); };
+  const settings = async (p) => { await p.click('.tabs button[aria-controls="lq-side-right"]'); };
+  const drag = async (p) => {
+    const grip = p.locator('.ticket .qty-grip').first();
+    await grip.scrollIntoViewIfNeeded();
+    const b = await grip.boundingBox();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+    await p.mouse.down();
+    for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 20);
+  };
   await shoot(browser, 390, 860, '390-1-list');
   await shoot(browser, 390, 860, '390-2-edit', edit);
+  await shoot(browser, 390, 860, '390-4-menu', menu, true);
+  await shoot(browser, 390, 860, '390-5-settings', settings, true);
+  await shoot(browser, 390, 860, '390-6-drag', drag, true);
   await shoot(browser, 1280, 900, '1280-1-list');
   await shoot(browser, 1280, 900, '1280-2-edit', edit);
-  await admin(browser, 1280, 900, '1280-3-admin');
-  await admin(browser, 390, 860, '390-3-admin');
   await browser.close();
 })().catch((e) => { console.error('FAIL', e.message); process.exit(1); });
