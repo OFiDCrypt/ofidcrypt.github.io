@@ -405,17 +405,18 @@
       // the name, with its pencil (only where the player may name themselves)
       const x = u(12) + S + u(12), pen = profile.canShare, penR = u(13);
       const room = this.cw - x - (share ? sw + u(12) : pad) - (pen ? 2 * penR + u(8) : 0);
-      const nameText = this.say(x, top + u(8), profile.name || GB.CONFIG.player.name, { size: 18, bold: true, wrap: room });
+      const nameY = top + sh / 2 - u(11);   // the first line's middle level with SHARE's, as in the Shop (Madden, Jan 2)
+      const nameText = this.say(x, nameY, profile.name || GB.CONFIG.player.name, { size: 18, bold: true, wrap: room });
       out.push(nameText);
       const nameH = this.textH(nameText, u(22));
       if (pen) {
         const nw = Math.min(room, typeof nameText.width === 'number' && nameText.width > 0 ? nameText.width : room);
-        out.push(...this.penButton(x + nw + u(8) + penR, top + u(8) + Math.min(nameH, u(22)) / 2, penR, (profile.guest || profile.unnamed) ? 'pick-name' : 'change-name'));
+        out.push(...this.penButton(x + nw + u(8) + penR, nameY + Math.min(nameH, u(22)) / 2, penR, (profile.guest || profile.unnamed) ? 'pick-name' : 'change-name'));
       }
       const subWords = profile.guest ? 'Playing for points' : profile.emailSignedIn ? 'Signed in with email' : 'Signed in';
-      const sub = this.say(x, top + u(10) + nameH, subWords, { size: 12, color: 'mut', wrap: this.cw - x - pad });
+      const sub = this.say(x, nameY + u(2) + nameH, subWords, { size: 12, color: 'mut', wrap: this.cw - x - pad });
       out.push(sub);
-      let at = top + Math.max(S, u(10) + nameH + this.textH(sub, u(16)) + u(4));
+      let at = Math.max(top + S, nameY + u(2) + nameH + this.textH(sub, u(16)) + u(4));
       if (typeof profile.points === 'number') {
         out.push(this.say(u(12), at + u(10), `${Number(profile.points).toLocaleString('en-US')} points`, { size: 22, bold: true, color: this.gold() }));
         at += u(40);
