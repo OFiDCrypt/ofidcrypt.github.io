@@ -48,6 +48,12 @@ test('server calls: the answer, or the server\'s own words and code', async () =
     await assert.rejects(call('https://api.giddys.ca', '/api/pay-by-phone', { fetchImpl: no }), (e) => e.message === 'Token checkout is not open yet.' && e.code === 'closed');
 });
 
+test('the sheet only uses GET and POST (the order server\'s CORS list takes no other method)', () => {
+    const src = fs.readFileSync(path.join(ROOT, 'liquidity/pay-by-phone/pay-by-phone.js'), 'utf8');
+    assert.doesNotMatch(src, /method: '(DELETE|PUT|PATCH)'/);
+    assert.match(src, /\/cancel`, \{ method: 'POST'/);
+});
+
 test('QR maker: the copy is cabin-link shared/qr.js byte for byte (edit it there, then copy again)', () => {
     const text = fs.readFileSync(QR, 'utf8'), m = HEADER.exec(text);
     assert.ok(m, 'starts with the cabin-link header');

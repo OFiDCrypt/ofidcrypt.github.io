@@ -177,7 +177,7 @@ export function openPayByPhone({ server, mode = 'live', methods = ['tokens'], ca
             b.setAttribute('aria-pressed', String(m === method));
             b.addEventListener('click', () => {
                 if (m === method || done) return;
-                if (req) call(server, `/api/pay-by-phone/${req.key}`, { method: 'DELETE', fetchImpl }).catch(() => {});
+                if (req) call(server, `/api/pay-by-phone/${req.key}/cancel`, { method: 'POST', fetchImpl }).catch(() => {});
                 method = m;
                 tabs.querySelectorAll('.pbp-tab').forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
                 start();
@@ -195,7 +195,7 @@ export function openPayByPhone({ server, mode = 'live', methods = ['tokens'], ca
 
     function shut() {
         stop();
-        if (req && !done) call(server, `/api/pay-by-phone/${req.key}`, { method: 'DELETE', fetchImpl }).catch(() => {});
+        if (req && !done) call(server, `/api/pay-by-phone/${req.key}/cancel`, { method: 'POST', fetchImpl }).catch(() => {});
         root.remove();
         document.removeEventListener('keydown', onKey);
         if (!done) onClose();

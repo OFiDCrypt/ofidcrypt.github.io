@@ -30,7 +30,7 @@
 .pbp-again { margin-top: 12px; }   /* .btn .btn-primary */
 .pbp-demo { margin: 12px 0 0; padding: 8px 10px; border-radius: var(--radius-chip, 12px); background: var(--surface); color: var(--ink-soft); font-size: .85rem; }
 .pbp-note { margin: 12px 0 0; color: var(--ink-muted); font-size: .8rem; }
-[hidden].pbp-other, [hidden].pbp-again, [hidden].pbp-btn { display: none; }
+.pbp [hidden], .pbp-page [hidden] { display: none !important; }   /* the hidden attribute wins over .btn's display */
 
 /* ---------- the phone's pay page (pay.html) ---------- */
 .pbp-page { max-width: 28rem; margin: 0 auto; padding: 24px 18px 48px; }
