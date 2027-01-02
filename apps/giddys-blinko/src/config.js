@@ -524,10 +524,14 @@
     // once that app claims this address (an App Link / Universal Link; no such app yet). There is no guessing, timer or custom scheme.
     // followHost: Blinko inside Trip Sheet's drawer uses Trip Sheet's points account by itself (Trip Sheet hands over a sign-in code; a game account
     // that already has points gets the usual link confirm instead), so a player never links twice. false turns that off; links still work.
-    // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses.
+    // identityHosts: the only pages that may hand the game an account (link, account_query, sign_in): Trip Sheet's own web addresses, and
+    // Trip Sheet's installed app (https://localhost on Android, capacitor://localhost on iPhone). Jan 2: without the app's address, Link
+    // Giddy's Blinko in Trip Sheet's Android app opened the drawer's Blinko as an empty guest, because the game ignored the app's hand-off.
+    // Only an app on the phone has these addresses, and each app keeps its own web storage, so such a page can only sign in the Blinko
+    // inside that same app.
     // signInHash: read #signin=<code> from Trip Sheet's "Open in browser" (core/linkHash.js): a guest or an empty Blinko signs in to that account
     links: { tripSheet: 'https://app.trip-sheet.com/', followHost: true, signInHash: true,
-      identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com'] },
+      identityHosts: ['https://app.trip-sheet.com', 'https://trip-sheet-app.pages.dev', 'https://trip-sheet.com', 'https://www.trip-sheet.com', 'https://localhost', 'capacitor://localhost'] },
     // The pages allowed to show the game in a frame and talk to it (core/frameBridge.js): exact origins, or https://*.domain for its
     // subdomains. The game posts only to the page that holds it, never to '*', and ignores every other page. Trip Sheet's web copy and site,
     // Giddy's and OFiDCrypt, and an installed Trip Sheet app (capacitor://localhost, https://localhost: only an app on the phone has these).
