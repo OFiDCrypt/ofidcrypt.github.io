@@ -1,0 +1,47 @@
+# Pictures and recordings of the Shop side panel's motion: the Read list's placeholders and tab changes (tests/shots/read-list.js) and
+# the drawer tabs (tests/shots/drawer-tabs.js), side branch shop-app-drawer-tab only. Pushes them to shop-app-drawer-tab-shots.
+# Nothing here builds or publishes the site or the app.
+name: Shop side panel motion pictures
+on:
+  push:
+    branches: [shop-app-drawer-tab]
+    paths: ['liquidity/side-panel/**', 'liquidity/loading.css', 'apps/giddys-shop/mobile/tests/shots/read-list.js', 'apps/giddys-shop/mobile/tests/shots/drawer-tabs.js', '.github/workflows/shop-side-panel-motion-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: App tests
+        working-directory: apps/giddys-shop/mobile
+        run: node --test tests/app.test.js 2>&1 | tail -8
+      - name: Install Playwright, Chromium and ffmpeg
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
+      - name: Pictures at 412 px
+        run: |
+          (python3 -m http.server 8139 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots/read-list /tmp/shots/drawer-tabs
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/drawer-tabs.js http://localhost:8139 /tmp/shots/drawer-tabs | tee /tmp/r.txt
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/read-list.js http://localhost:8139 /tmp/shots/read-list | tee -a /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok, $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: The recordings as small videos
+        if: always()
+        run: |
+          for d in /tmp/shots/read-list /tmp/shots/drawer-tabs; do v=$(ls $d/*.webm 2>/dev/null | head -1); [ -n "$v" ] || continue
+            ffmpeg -loglevel error -y -i "$v" -c:v libx264 -pix_fmt yuv420p -movflags +faststart "$d/$(basename $d).mp4"; rm -f $d/*.webm; done
+      - name: Push the pictures to shop-app-drawer-tab-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b shop-app-drawer-tab-shots && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shop-app-drawer-tab-shots

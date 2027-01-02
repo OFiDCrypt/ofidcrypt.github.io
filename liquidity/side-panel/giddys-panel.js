@@ -12,7 +12,8 @@
        and a chip or a new list moves the rows smoothly (smooth-list.js)
      - footer: the app's version (or "Giddy's" on the web) and the studio stamp
      The Giddy's page links (links.js) are not shown (Madden Dec 27: "we don't need page navigation").
-   Right panel (Settings): the account's other options (wallet, share, delete), help, and the Pulse box at the bottom.
+   Right panel (Settings): the account's other options (wallet, share, delete), help, and the Pulse box at the bottom. Its tab shows
+   only while it is open, on its left edge; the left panel's tab rests on the screen edge and rides on the panel's edge when open.
 
    What opens it: the header's brand logo, or the account picture in its place once signed in (core.js marks it .is-panel-opener)
    and the pull tab on the left edge (a tap or a swipe toward the middle). The app's Back button closes it first (LiquiditySidePanel.closeAny, native/shop-native.js).
@@ -63,7 +64,7 @@ function mount() {
   // Each open paints the panel from what is known, then asks the engine for the account as it is now (it paints again on an answer)
   const opened = (paint) => (o) => { if (!o) return; paint(); session?.refresh().catch(() => {}); };
   const left = createSidePanel({ side: "left", id: "lq-side-left", title: "Menu", lock: "side-left", pullTab: true, onToggle: opened(() => paintLeft()) });
-  const right = createSidePanel({ side: "right", id: "lq-side-right", title: "Settings", icon: GEAR, lock: "side-right", onToggle: opened(() => { paintRight(); pulse?.refresh(); }) });
+  const right = createSidePanel({ side: "right", id: "lq-side-right", title: "Settings", icon: GEAR, lock: "side-right", pullTab: "open", onToggle: opened(() => { paintRight(); pulse?.refresh(); }) });
   left.head.querySelector("h2").className = "sr-only";   // the left header shows you instead of a title
 
   // A step view (a post, a sign-in step, a question) takes a panel's body; Back paints the panel again where it was
