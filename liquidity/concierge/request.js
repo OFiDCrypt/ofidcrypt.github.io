@@ -5,15 +5,14 @@
    about 1600 px before sending), sends it for review, and follows it: status, the reviewer's questions, withdraw.
    The server is OFiDCrypt Commerce (GIDDYS_SERVERS.commerce, routes /v1/concierge/...). It checks everything again;
    this page only makes the steps easy.
-   Sign-in: the account session stays in this tab only (sessionStorage), so closing the tab signs out.
+   Sign-in: the shared account (liquidity/account/session.js), the same one the sign-up, the Shop and Commerce keep, so a
+   person signed in anywhere on our sites is signed in here (Madden, Jan 2, 2027: "one account").
    ================================================================ */
 (function (root) {
   'use strict';
   var mount = document.getElementById('concierge-request');
-  if (!mount || !root.LiquiditySignIn) return;
-  var signIn = root.LiquiditySignIn;
-  var base = String((root.GIDDYS_SERVERS && root.GIDDYS_SERVERS.commerce) || '').replace(/\/+$/, '');
-  var KEY = 'ofid.concierge.session';
+  if (!mount || !root.LiquidityAccountSession) return;
+  var A = root.LiquidityAccountSession;
   var PHOTO_EDGE = 1600, PHOTO_QUALITY = 0.85;
 
   var STATUS = {   // what each status means to the customer, and whose move it is
@@ -23,7 +22,7 @@
     sold_pending: ['Being bought', 'wait'], sold: ['Sold', 'wait'], paid_out: ['Paid to you', 'done'],
     returned: ['Returned to you', 'done'], withdrawn: ['Withdrawn', 'done'],
   };
-  var state = { view: 'loading', email: '', access: null, options: null, list: [], current: null, say: null, busy: false };
+  var state = { view: 'loading', email: '', options: null, list: [], current: null, say: null, busy: false };
   var thumbs = {};   // photo id -> a blob: address of the picture already fetched, so redrawing the page doesn't fetch it again
 
   // ====================== SMALL HELPERS ======================
@@ -39,51 +38,23 @@
     [].concat(kids || []).forEach(function (kid) { if (kid != null && kid !== false) el.appendChild(typeof kid === 'string' ? document.createTextNode(kid) : kid); });
     return el;
   }
-  var tab = {
-    get: function () { try { return JSON.parse(root.sessionStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
-    set: function (v) { try { if (v) root.sessionStorage.setItem(KEY, JSON.stringify(v)); else root.sessionStorage.removeItem(KEY); } catch (e) { /* private mode: memory only */ } },
-  };
   var money = function (n) { return n == null ? 'Not given' : '$' + Number(n).toLocaleString('en-CA', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
   var when = function (iso) { return new Date(iso).toLocaleString('en-CA', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); };
   function say(text, tone) { state.say = text ? { text: text, tone: tone || '' } : null; }
 
   // ====================== THE SERVER ======================
-  function keepSession(s) { state.access = s.accessToken; tab.set({ refreshToken: s.refreshToken }); }
-  function freshAccess() {
-    var kept = tab.get();
-    if (!kept || !kept.refreshToken) return Promise.resolve(null);
-    return signIn.refresh(kept.refreshToken).then(function (s) { keepSession(s); return s.accessToken; }, function () { tab.set(null); return null; });
-  }
-  function call(method, path, body, retried) {
-    if (!base) return Promise.reject({ message: 'Concierge requests are not set up on this site yet.' });
-    var go = state.access ? Promise.resolve(state.access) : freshAccess();
-    return go.then(function (token) {
-      var headers = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = 'Bearer ' + token;
-      return root.fetch(base + path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body) })
-        .catch(function () { throw { status: 0, message: 'No connection. Try again when you are online.' }; })
-        .then(function (res) {
-          if (res.status === 401 && !retried && tab.get()) { state.access = null; return call(method, path, body, true); }
-          if ((res.headers.get('content-type') || '').indexOf('image/') === 0) return res.blob();
-          return res.json().catch(function () { return {}; }).then(function (json) {
-            if (res.ok) return json;
-            var e = json.error || {};
-            throw { status: res.status, code: e.code, message: e.message || 'Try again in a moment.' };
-          });
-        });
-    });
-  }
+  var call = function (method, path, body) { return A.commerce(method, path, body); };
   function fail(e) {
-    if (e && e.status === 401) { state.access = null; tab.set(null); state.view = 'email'; say('Sign in again to carry on.'); }
+    if (e && e.status === 401) { state.view = 'email'; say('Sign in again to carry on.'); }
     else say((e && e.message) || 'Something went wrong. Try again.', 'bad');
     state.busy = false; draw();
   }
 
   // ====================== STEPS ======================
   function start() {
-    call('GET', '/v1/concierge/options').then(function (o) {
+    A.commercePublic('GET', '/v1/concierge/options').then(function (o) {
       state.options = o;
-      return tab.get() ? showList() : (state.view = 'email', draw());
+      return A.ready.then(function (on) { return on ? showList() : (state.view = 'email', draw()); });
     }).catch(fail);
   }
   function showList() {
@@ -102,16 +73,16 @@
   function sendCode(email) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say('That does not look like an email address.', 'bad'); return draw(); }
     state.email = email; state.busy = true; draw();
-    signIn.emailStart(email).then(function () { state.view = 'code'; state.busy = false; say('We sent a 6-digit code to ' + email + '.'); draw(); }).catch(fail);
+    A.start(email).then(function () { state.view = 'code'; state.busy = false; say('We sent a 6-digit code to ' + email + '.'); draw(); }).catch(fail);
   }
   function verify(code) {
     state.busy = true; draw();
-    signIn.emailVerify(state.email, code).then(function (s) { keepSession(s); say(null); return showList(); }).catch(fail);
+    A.verify(state.email, code).then(function () { say(null); return showList(); }).catch(fail);
   }
   function signOut() {
-    var token = state.access; state.access = null; tab.set(null); state.list = []; state.current = null; state.view = 'email';
+    state.list = []; state.current = null; state.view = 'email';
     Object.keys(thumbs).forEach(function (k) { URL.revokeObjectURL(thumbs[k]); delete thumbs[k]; });
-    if (token) signIn.signOut(token).catch(function () {});
+    A.signOut();
     say('Signed out.'); draw();
   }
   function fields(form) {

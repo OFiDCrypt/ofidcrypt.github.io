@@ -1,0 +1,48 @@
+/* ================================================================
+   liquidity/lean.css
+   The leaning shapes, in one file that the wallet and the sign-up both load (it was the "Leaning square" block of
+   liquidity/wallet/wallet.css). Every slanted box, field, button and step takes its lean and corner from here.
+   ================================================================ */
+/* The one lean and corner for every slanted shape, defined once (Madden, Jan 2, 2027: "All of these styles should have same lean
+   and corner radius throughout"). They are the wallet's own values, which the live app already uses (wallet.css .lean: 8deg, 14px). */
+:root { --lean-angle: -8deg; --lean-unangle: 8deg; --lean-radius: 14px;
+  /* the quiet line and fill of a box at rest (solid, so two pieces of one shape never show where they overlap) */
+  --lean-line: color-mix(in srgb, #bea0ff 16%, var(--surface-strong)); --lean-fill: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); }
+
+/* Leaning square: a 2px outline leaning 8deg behind a tile, field or button (the outline leans, the content stays upright) */
+/* --lean-in: how far the lean pulls the outline's lower right corner in, so text on a tile's lower row keeps the same room
+   from the edge as the upper row (Madden, Dec 30: "Because of the container shape extra breathing room is needed") */
+.lean { position: relative; isolation: isolate; --lean-in: 8px; }
+.lean::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border: 2px solid var(--line); border-radius: var(--lean-radius);
+  background: color-mix(in srgb, var(--ink) 4%, var(--surface-strong)); transform: skewX(var(--lean-angle)); transition: border-color 200ms ease, transform 120ms ease;
+}
+.lean:focus-within::before, .lean:hover::before, .lean:focus-visible::before { border-color: var(--brand); }
+.lean:active::before { transform: skewX(var(--lean-angle)) scale(0.98); }
+/* A leaning field: the input sits clear of the leaning ends */
+.lean-field { display: block; height: var(--ctl); }
+.lean-field input { position: absolute; inset: 2px 10px; width: auto; height: auto; min-height: 0; padding: 0 6px; border: 0; background: transparent; font-variant-numeric: tabular-nums; }
+.lean-field input:focus { outline: 0; }
+/* A leaning button (Max, Mine) */
+.lean-btn { height: var(--ctl); min-height: 0; padding: 0 20px; border: 0; background: none; color: var(--brand-strong); font: 800 14px/1 var(--font); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+.lean-btn::before { background: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
+.lean-btn:active::before { transform: skewX(var(--lean-angle)) scale(0.97); }
+
+/* ---- Added for the sign-up (Madden, Jan 2, 2027: "Keep the right side upright", "Make sure the highlight shape matches"):
+   .lean-left leans only the left edge. Two pieces make one shape: ::before is the wallet's leaning square, leaning 8deg from its
+   bottom corner and ending part way across; ::after is an upright box from there to the right edge, with the right corners rounded
+   and no left border, drawn over ::before's leaning right end. Nothing upright reaches left of the lean, so no corner shows, and
+   both take solid colours, so the shared top and bottom lines read as one. Hover, focus and a picked box colour both pieces. ---- */
+.lean-left::before { right: 45%; border-color: var(--lean-line); border-radius: var(--lean-radius) 0 0 var(--lean-radius); background: var(--lean-fill); transform: skewX(var(--lean-angle)); transform-origin: bottom left; }
+.lean-left::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 35%; right: 0; z-index: -1; border: 2px solid var(--lean-line); border-left: 0;
+  border-radius: 0 var(--lean-radius) var(--lean-radius) 0; background: var(--lean-fill); transition: border-color 200ms ease;
+}
+.lean-left:focus-within, .lean-left:hover, .lean-left:focus-visible { --lean-line: var(--brand); }
+.lean-left:focus-within::before, .lean-left:hover::before, .lean-left:focus-visible::before { border-color: var(--lean-line); }
+.lean-left:active::before { transform: skewX(var(--lean-angle)); }
+.lean-btn.lean-left { --lean-fill: color-mix(in srgb, var(--brand) 14%, var(--surface-strong)); }
+
+/* ================================================================
+   End of liquidity/lean.css
+   ================================================================ */

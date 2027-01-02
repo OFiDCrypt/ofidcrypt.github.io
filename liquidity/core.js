@@ -338,8 +338,11 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
 // For anything else, listen for the window's "liquidity:account" event ({ detail: { signedIn } }).
 // Only on our page domains (and preview addresses): Blinko, docs, blog and admin keep their own sign-ins.
 {
-  const SESSION = "/liquidity/points/site-session.js?v=2026-12-30c";
+  const SESSION = "/liquidity/points/site-session.js?v=2027-01-02a";
   const SERVERS = "/assets/js/site/servers.js";
+  // The shared account (Madden, Jan 2, 2027): the account service's sign-in, then its kept session, before the points session
+  const SIGN_IN = "/liquidity/account/sign-in.js?v=2027-01-02a";
+  const ACCOUNT = "/liquidity/account/session.js?v=2027-01-02a";
   const host = location.hostname;
   const ours = /(^|\.)(giddys\.ca|ofidcrypt\.com|cadgold\.ca|expb\.ca|expb\.fun|giddydollar\.(com|ca)|pages\.dev)$|^localhost$/.test(host)
     && !/^(blinko|docs|blog|admin)\./.test(host);
@@ -351,7 +354,7 @@ window.LiquidityPageLock = window.LiquidityPageLock || (() => {
   });
   // A page's own <script> tag for the session may still be loading: wait for it as well
   const settle = () => new Promise((ok) => (window.LiquiditySiteSession || document.readyState === "complete" ? ok() : addEventListener("load", () => ok(), { once: true })));
-  const ready = ours ? load(SERVERS).then(() => load(SESSION)).then(settle) : Promise.resolve();
+  const ready = ours ? load(SERVERS).then(() => load(SIGN_IN)).then(() => load(ACCOUNT)).then(() => load(SESSION)).then(settle) : Promise.resolve();
   window.LiquidityWhenSignedIn = (fn) => ready.then(() => {
     const S = window.LiquiditySiteSession;
     if (!S) return;

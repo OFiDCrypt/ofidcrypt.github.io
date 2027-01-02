@@ -1,0 +1,14 @@
+/* ================================================================
+   liquidity/signup/signup.css
+   What the sign-up page (pages/signup.html) adds: its account panel and spacing. The setup
+   card, step bar, fields and peel are liquidity/setup/setup.css; the lean and corner are liquidity/lean.css.
+   ================================================================ */
+.signup .section-head { margin-bottom: 18px; }
+.signup-account { display: grid; gap: 12px; margin: 0 0 28px; }
+.signup-account .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.signup-lead { margin: 0; color: var(--ink-soft); }
+.signup-start { margin-bottom: 18px; }
+
+/* ================================================================
+   End of liquidity/signup/signup.css
+   ================================================================ */

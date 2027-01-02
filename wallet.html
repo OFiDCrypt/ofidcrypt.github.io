@@ -38,7 +38,8 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-29a">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02a">
+  <link rel="stylesheet" href="/liquidity/lean.css?v=2027-01-02a">   <!-- the leaning shapes, shared with the sign-up -->
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02b">
   <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-31a">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
@@ -547,7 +548,9 @@
   <script src="https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js"></script>
   <!-- ?v= changes whenever swap-engine.js changes, so phones that kept the old copy (browsers keep it for 4 hours) load the new one -->
   <script src="/assets/js/webapp/swap-engine.js?v=2026-12-29a"></script>
-  <script src="/liquidity/points/site-session.js?v=2026-12-30c" defer></script>   <!-- the one website session (liquidity/core.js section 6 loads it on every page too) -->
+  <script src="/liquidity/account/sign-in.js?v=2027-01-02a" defer></script>
+  <script src="/liquidity/account/session.js?v=2027-01-02a" defer></script>   <!-- the shared account, kept between visits -->
+  <script src="/liquidity/points/site-session.js?v=2027-01-02a" defer></script>   <!-- the one website session (liquidity/core.js section 6 loads it on every page too) -->
   <script type="module" src="/assets/js/webapp/wallet.js"></script>
   <script type="module" src="/liquidity/wallet/wallet-page.js?v=2026-12-29a"></script>
   <script src="/liquidity/core.js?v=2026-12-29a"></script>

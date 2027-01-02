@@ -1,0 +1,193 @@
+/* ================================================================
+   liquidity/signup/signup.js
+   The sign-up page (pages/signup.html): one account, a checkout profile, opening a store and selling with Concierge.
+   Plan: "Sign-up build: one account, profile and store setup" in the Commerce plan Doc (Madden, Jan 2, 2027).
+   It only arranges the steps: the setup card is liquidity/setup/setup.js, the account is liquidity/account/session.js, and
+   the servers check everything again (the account service: /v1/me/profile; Commerce: /v1/commerce/..., /v1/concierge/me/seller).
+   1. State and helpers   2. Sign in   3. The three setups   4. The account panel   5. Demo mode   6. Start
+   Nothing here needs the points engine. Demo mode (?demo=1) fills test values and opens a test business that never goes live.
+   ================================================================ */
+(function (root) {
+  'use strict';
+  var A = root.LiquidityAccountSession, S = root.LiquiditySetup;
+  var page = root.document.getElementById('signup');
+  if (!page || !A || !S) return;
+  var ui = S.ui, esc = ui.esc;
+
+  // ====================== 1. STATE AND HELPERS ======================
+  var demo = /(?:^|[?&])demo=1(?:&|$)/.test(root.location.search);
+  var V = {};   // what's typed, kept across the setups (a profile filled in once shows in Concierge's first step)
+  var me = null, options = null, merchant = null, seller = null, payouts = null;
+  var v = function (k, d) { return V[k] == null || V[k] === '' ? (d == null ? '' : d) : V[k]; };
+  var need = function (k, field, message) { if (!String(v(k)).trim()) throw { field: field || k, message: message }; };
+  var PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
+  var country = function () { return (options && options.countries || []).filter(function (c) { return c.code === v('country', 'CA'); })[0]; };
+  /** A server's answer to a field ({ field }) shown on the field of this step that holds it */
+  var FIELD = { displayName: 'store', legalName: 'legal', businessType: 'type', address: 'slug', registration: 'registration', tax: 'tax', payoutEmail: 'interac' };
+  var onField = function (e) { throw { field: FIELD[e.field] || e.field, message: e.message }; };
+
+  // ====================== 2. SIGN IN ======================
+  // One step at the start of every setup while signed out: the email, then the six code boxes. Signed in, it's left out.
+  var sent = false;
+  var SIGN_IN = { name: 'Sign in', ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
+    body: function () {
+      return '<div class="setup-sign">' + ui.field('email', 'Email', { type: 'email', ph: 'you@example.com', ac: 'email' }) +
+        (sent ? ui.code() + '<button class="cq-link" type="button" data-again>Send a new code</button>' : '') + '</div>';
+    },
+    next: function () {
+      var email = v('email').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw { field: 'email', message: 'That doesn\u2019t look like an email address.' };
+      if (!sent) return A.start(email).then(function () { sent = true; S.toast('Code sent to ' + email); return 'redraw'; });
+      var code = ui.codeValue();
+      if (code.length !== 6) throw { field: 'code', message: 'Type the 6 digits from the email.' };
+      return A.verify(email, code).then(function () { sent = false; return load(); }).then(function () { S.skip(function (x) { return x === SIGN_IN; }); S.toast('Signed in'); return 'redraw'; },
+        function (e) { throw { field: 'code', message: e.message || 'That code didn\u2019t work. Try again.' }; });
+    } };
+  page.ownerDocument.addEventListener('click', function (e) { if (e.target.matches('[data-again]')) { sent = false; S.redraw(); } });
+
+  // ====================== 3. THE THREE SETUPS ======================
+  function profileSteps() {
+    return [
+      { name: 'You', ey: 'Your profile', h: 'Who\u2019s shopping?', p: 'Checkout fills these in, so you type them once.',
+        body: function () { return ui.field('name', 'Full name', { ph: 'First and last name', ac: 'name' }) + ui.field('phone', 'Phone', { type: 'tel', ph: 'For delivery updates', ac: 'tel' }); } },
+      { name: 'Address', ey: 'Delivery', h: 'Where should orders go?', p: 'You can change it at any checkout.',
+        body: function () { return ui.field('street', 'Street address', { ac: 'address-line1' }) + '<div class="cq-two">' + ui.field('unit', 'Unit', { ph: 'Optional', ac: 'address-line2' }) + ui.field('city', 'City', { ac: 'address-level2' }) + '</div><div class="cq-two">' + ui.select('region', 'Province', PROVINCES, 'BC') + ui.field('postal', 'Postal code', { ph: 'A1A 1A1', ac: 'postal-code' }) + '</div>'; },
+        next: function () {
+          return A.accounts('PUT', '/v1/me/profile', { name: v('name'), phone: v('phone'), street: v('street'), unit: v('unit'), city: v('city'), region: v('region', 'BC'), postal: v('postal') })
+            .then(function (r) { fromProfile(r.profile); return true; }, onField);
+        } },
+      { name: 'Ready', ey: 'All set', h: 'Checkout is ready for you', p: 'Your details fill in on Giddy\u2019s Shop, Concierge and every store.', last: 'Finish',
+        body: function () { return ui.sum([['Name', v('name')], ['Email', me && me.emailHint], ['Phone', v('phone')], ['Deliver to', [v('street'), v('city'), v('region'), v('postal')].filter(Boolean).join(', ')]]); } },
+    ];
+  }
+
+  function businessSteps() {
+    var plans = options ? options.plans : [];
+    return [
+      { name: 'Business', ey: 'Step by step', h: 'Tell us about your business', p: 'This goes on receipts and your store.',
+        body: function () { return ui.field('legal', 'Business name', { ph: 'As registered' }) + ui.field('store', 'Store name', { ph: 'What shoppers see' }) + ui.field('slug', 'Store address', { prefix: 'commerce.ofidcrypt.com/', ph: 'yourstore', small: 'Your own domain comes with Plus.' }); },
+        next: function () { need('store', 'store', 'Add your store\u2019s name.'); if (!v('slug')) V.slug = v('store').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return true; } },
+      { name: 'Type', ey: 'Business type', h: 'What kind of business?', p: 'Pick what fits today. You can change it later.',
+        body: function () { return ui.choice('type', 'Business type', options.businessTypes) + ui.choice('sells', 'What you sell', options.sells, true); },
+        next: function () { need('type', 'type', 'Pick what kind of business it is.'); if (!v('sells', []).length) throw { field: 'sells', message: 'Pick at least one thing you sell.' }; return true; } },
+      { name: 'Numbers', ey: 'Registration', h: 'Your business numbers', p: 'Leave them blank if you don\u2019t have them yet.',
+        body: function () {
+          var on = options.countries.filter(function (c) { return c.on && c.sell === 'ofid'; });
+          var c = country() || on[0];
+          return (on.length > 1 ? ui.select('country', 'Country', on.map(function (x) { return { id: x.code, name: x.name }; }), 'CA') : '') +
+            c.numbers.map(function (f) { return ui.field(f.id, f.label.charAt(0).toUpperCase() + f.label.slice(1) + ui.tag(demo), { ph: f.required ? '' : 'Optional', small: f.hint }); }).join('') +
+            (c.code === 'CA' ? ui.select('bregion', 'Province', PROVINCES, 'BC') : '');
+        } },
+      { name: 'Plan', ey: 'Your plan', h: 'Start free, grow when you\u2019re ready', p: 'No fee on token sales, on any plan. Nothing is charged today.',
+        body: function () {
+          return '<div class="setup-plans">' + plans.map(function (x) {
+            return '<label class="setup-plan lean lean-left"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (v('plan', 'starter') === x.id ? ' checked' : '') + '><div><b>' + esc(x.name) + '</b><span>' + esc(x.note) + '</span></div><div class="price">$' + x.monthlyCad + '<span style="display:block">a month</span></div></label>';
+          }).join('') + '</div>' +
+            '<fieldset class="cq-choice" data-f="adult"><legend>Age</legend><label class="lean lean-left"><input type="checkbox" name="adult" value="yes" data-k="adult"' + (v('adult', []).length ? ' checked' : '') + '>I\u2019m 18 or older</label></fieldset>';
+        },
+        next: function () { if (!v('adult', []).length) throw { field: 'adult', message: 'Tick the box to confirm you\u2019re 18 or older.' }; return true; } },
+      { name: 'Paid', ey: 'Getting paid', h: 'Money goes straight to you', p: 'OFiDCrypt never holds it.', last: 'Open my store',
+        body: function () {
+          var sq = payouts && payouts.square && payouts.square.offered;
+          return '<div class="list setup-pay lean lean-left">' +
+            '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>Tokens' + ui.tag(demo) + '</h4><div class="sub">Straight to your own Solana wallet, 0% fee</div></div><span class="ok">On</span></div>' +
+            '<div class="trow"><span class="setup-sq">\u25A0</span><div><h4>Cards' + ui.tag(demo) + '</h4><div class="sub">' + (sq ? 'Square sandbox' : 'Square comes soon. You can connect it later.') + '</div></div>' + (sq ? '<button class="lean lean-left lean-btn" type="button" data-square>Connect</button>' : '') + '</div></div>';
+        },
+        next: function () {
+          var c = country() || { code: 'CA' };
+          return A.commerce('POST', '/v1/commerce/merchants', {
+            displayName: v('store'), legalName: v('legal'), businessType: v('type'), sells: v('sells', []), country: c.code, region: v('bregion', 'BC'),
+            numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo,
+          }).then(function (r) { merchant = r.merchant; paint(); return true; }, function (e) {
+            if (e.field && !FIELD[e.field] && ['adult', 'plan', 'sells', 'country', 'region'].indexOf(e.field) < 0) throw e;
+            // A field from an earlier step: go back to it isn't possible from here, so say which one
+            throw { message: e.message + (e.field === 'address' || e.field === 'displayName' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
+          });
+        } },
+      { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is open' : 'Your store is open', p: 'Add products next. The store builder comes in the next step.', last: 'Finish',
+        body: function () {
+          var m = merchant || {}, s = (m.stores || [])[0] || {};
+          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
+        } },
+    ];
+  }
+
+  function conciergeSteps() {
+    return [
+      { name: 'You', ey: 'From your profile', h: 'Is this still you?', p: 'We use it to reach you about your items.',
+        body: function () { return ui.sum([['Name', v('name')], ['Email', me && me.emailHint], ['Phone', v('phone')]]) + '<button class="btn" type="button" data-go="profile">Edit profile</button>'; } },
+      { name: 'Handover', ey: 'Handover', h: 'Drop off, or we pick up', p: 'Pick what\u2019s easiest. You can change it per item.',
+        body: function () { return ui.choice('hand', 'How we get your items', [{ id: 'dropoff', name: 'Drop off' }, { id: 'pickup', name: 'Pick up' }]) + ui.field('town', 'Town', { ph: 'Where you are', ac: 'address-level2' }); },
+        next: function () { need('hand', 'hand', 'Pick drop-off or pick-up.'); need('town', 'town', 'Add your town or city.'); return true; } },
+      { name: 'Payouts', ey: 'Getting paid', h: 'Paid by Interac e-Transfer', p: 'After the return window ends.',
+        body: function () { return ui.field('interac', 'Interac email' + ui.tag(demo), { type: 'email', ph: 'Where your money goes', ac: 'email', small: demo ? 'Demo mode sends nothing.' : '' }); },
+        next: function () {
+          return A.commerce('PUT', '/v1/concierge/me/seller', { handover: v('hand'), town: v('town'), payoutEmail: v('interac') })
+            .then(function (r) { seller = r.seller; paint(); return true; }, function (e) { throw { field: e.field === 'handover' ? 'hand' : e.field === 'payoutEmail' ? 'interac' : e.field, message: e.message }; });
+        } },
+      { name: 'Ready', ey: 'All set', h: 'Send your first item', p: 'Photos and a few words. We reply with an offer.', last: 'Start a request',
+        body: function () { return ui.sum([['Handover', v('hand') === 'pickup' ? 'Pick up' : 'Drop off'], ['Town', v('town')], ['Payouts to', v('interac')]]); } },
+    ];
+  }
+
+  var FLOWS = {
+    profile: { title: 'Your account', steps: profileSteps, done: function () { S.toast('Profile saved'); } },
+    business: { title: 'Open a store', steps: businessSteps, done: function () { S.toast(demo ? 'Test store opened' : 'Store opened'); } },
+    concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
+  };
+  function open(id) {
+    var f = FLOWS[id];
+    if (id === 'business' && merchant) { S.toast('Your store is open. Changes come with the store builder.'); return; }
+    var steps = f.steps();
+    if (!A.signedIn()) steps.unshift(SIGN_IN);
+    S.open({ title: f.title, steps: steps, values: V, demo: demo, onDone: f.done });
+  }
+  page.ownerDocument.addEventListener('click', function (e) { var g = e.target.closest && e.target.closest('[data-go]'); if (g) { S.close(); root.setTimeout(function () { open(g.dataset.go); }, 320); } });
+  [].forEach.call(page.querySelectorAll('.peel'), function (wrap) { S.peel(wrap, function () { open(wrap.querySelector('[data-open]').dataset.open); }); });
+
+  // ====================== 4. THE ACCOUNT PANEL ======================
+  function fromProfile(p) { if (!p) return; ['name', 'phone', 'street', 'unit', 'city', 'region', 'postal'].forEach(function (k) { if (p[k] != null) V[k] = p[k]; }); }
+  function load() {
+    var calls = [A.commercePublic('GET', '/v1/commerce/setup/options').then(function (o) { options = o; }, function () { options = null; })];
+    if (A.signedIn()) calls.push(
+      A.me().then(function (m) { me = m; }, function () { me = null; }),
+      A.accounts('GET', '/v1/me/profile').then(function (r) { fromProfile(r.profile); }, function () {}),
+      A.commerce('GET', '/v1/commerce/me/merchant').then(function (r) { merchant = r.merchant; }, function () {}),
+      A.commerce('GET', '/v1/concierge/me/seller').then(function (r) { seller = r.seller; if (seller) { V.hand = seller.handover; V.town = seller.town; V.interac = seller.payoutEmail; } }, function () {}),
+      A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}));
+    return Promise.all(calls).then(paint);
+  }
+  function paint() {
+    var box = root.document.getElementById('signupAccount');
+    var on = A.signedIn();
+    if (!on) { box.innerHTML = '<p class="signup-lead">Sign in with your email. We send a 6-digit code, no password.</p><button class="btn btn-primary" type="button" data-go="profile">Sign in</button>'; return; }
+    var s = merchant && (merchant.stores || [])[0];
+    box.innerHTML = ui.sum([['Signed in as', me && me.emailHint], ['Profile', v('name') ? 'Saved' : 'Not set'],
+      ['Store', merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : '') + (s ? ' \u00b7 commerce.ofidcrypt.com/' + s.address : '') : 'None yet'],
+      ['Concierge', seller ? 'Ready to send items' : 'Not set up']]) +
+      '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
+    root.document.getElementById('signupOut').onclick = function () { A.signOut().then(reset); };
+    root.document.getElementById('signupOutAll').onclick = function () {
+      A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); }).then(reset);
+    };
+  }
+  function reset() { me = merchant = seller = payouts = null; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
+  A.onChange(function () { load(); });
+
+  // ====================== 5. DEMO MODE ======================
+  var TEST = { name: 'Demo Tester', phone: '250 555 0100', street: '100 Test Street', city: 'Kelowna', region: 'BC', postal: 'V1Y 0A1',
+    legal: 'Demo Toys', store: 'Demo Toy Shop', type: 'sole_proprietor', sells: ['physical'], bregion: 'BC', hand: 'dropoff', town: 'Kelowna' };
+  function fillTest() { Object.keys(TEST).forEach(function (k) { if (!V[k] || !V[k].length) V[k] = TEST[k]; }); V.slug = V.slug || 'demo-' + Math.random().toString(36).slice(2, 7); }
+  if (demo) {
+    fillTest();
+    var tab = root.document.getElementById('signupDemoTab');
+    if (tab) { tab.classList.add('on'); root.document.documentElement.setAttribute('data-demo-tab', ''); }
+  }
+
+  // ====================== 6. START ======================
+  A.ready.then(load);
+})(window);
+
+/* ================================================================
+   End of liquidity/signup/signup.js
+   ================================================================ */

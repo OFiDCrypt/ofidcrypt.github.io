@@ -79,6 +79,7 @@ export const PAGES = {
   'pages/commerce.html': 'ofidcrypt',
   'pages/concierge.html': 'ofidcrypt',
   'pages/concierge-request.html': 'ofidcrypt',
+  'pages/signup.html': 'ofidcrypt',
   'pages/merchant-services.html': 'ofidcrypt',
   'kincommunity.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',

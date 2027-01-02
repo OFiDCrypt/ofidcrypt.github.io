@@ -1,8 +1,13 @@
 /* The website's points-engine session for pages other than the Leaderboard: the same sign-in and the same saved key as
    leaderboard.html (site-board.js and the points panel keep them under lq:giddys-shop:account), so signing in on one page
    signs in on the other. Sign-in goes only through liquidity/account/sign-in.js (the account service, team 2's main sign-in):
-   email code, then the 60-second token for the engine's POST /v1/auth/account. The account session ends right after; this
-   browser keeps only the engine's own key, as the apps do. Later, site-board.js can use this file too, so there is one copy.
+   email code, then the 60-second token for the engine's POST /v1/auth/account.
+   THE ONE ACCOUNT (Madden, Jan 2, 2027: the Shop's sign-in moves onto the shared account; the points engine stays a plug-in).
+   Where the page has the shared account session (liquidity/account/session.js, loaded by liquidity/core.js), the sign-in is
+   kept there, so the Shop, Concierge and Commerce share it, and the engine's key is got from it when the engine answers.
+   With the engine off or unreachable, the person is still signed in; points join the next time the engine answers. Without
+   session.js (an older page), this file works as before: the account session ends and only the engine's key is kept.
+   Later, site-board.js can use this file too, so there is one copy.
 
      LiquiditySiteSession.call(method, path, body)   -> { status, body }  (signed in when this browser has a key)
      LiquiditySiteSession.signedIn()                 true when this browser is signed in to an email account (see below)
@@ -46,6 +51,7 @@
     return h;
   };
   var access = null;
+  var one = function () { return root.LiquidityAccountSession || null; };   // the shared account session, when the page has it
   var saved = function () { try { return JSON.parse(store.get(KEY) || 'null'); } catch (e) { return null; } };
   var keep = function (b) {
     if (b.accessToken) access = b.accessToken;
@@ -69,7 +75,7 @@
   }
   function signInNow() {
     var acc = saved();
-    if (!acc) return Promise.resolve(null);
+    if (!acc) return joinFromAccount();
     var p = acc.refreshToken ? raw('POST', '/v1/auth/refresh', { refreshToken: acc.refreshToken }) : Promise.resolve({ status: 401 });
     return p.then(function (r) { return r.status === 200 || !acc.playerKey ? r : raw('POST', '/v1/auth/player-key', { playerKey: acc.playerKey }); })
       .then(function (r) {
@@ -77,6 +83,17 @@
         var code = r.body && r.body.error && r.body.error.code;
         if (code === 'bad_player_key' || code === 'account_deleted') { store.remove(KEY); store.remove(FLAG); }
         return null;
+      });
+  }
+  /** Signed in to the shared account but no engine key here yet: join the engine quietly. A browser with points of its own
+   *  is left for the sign-in card to ask about (the engine answers with a preview), and no engine means no key, nothing more. */
+  function joinFromAccount() {
+    var A = one();
+    if (!A || !A.signedIn()) return Promise.resolve(null);
+    return A.engineToken().then(function (t) { return raw('POST', '/v1/auth/account', { token: t }); }, function () { return { status: 0 }; })
+      .then(function (r) {
+        if (r.status !== 200 || !r.body || !r.body.accessToken) return null;
+        keep(r.body); store.set(FLAG, '1'); return access;
       });
   }
   function call(method, path, body, retried) {
@@ -89,7 +106,7 @@
   var ME = 'lq:' + APP + ':me';            // the points panel's cached GET /v1/me (liquidity-panel.js CACHE), kept here too
   var hasAccount = function (m) { return !!(m && Array.isArray(m.apps) && m.apps.some(function (a) { return a && a.provider === 'account'; })); };
   var cachedMe = function () { try { return JSON.parse(store.get(ME) || 'null'); } catch (e) { return null; } };
-  function signedIn() { return !!saved() && (store.get(FLAG) === '1' || hasAccount(cachedMe())); }
+  function signedIn() { return !!(one() && one().signedIn()) || (!!saved() && (store.get(FLAG) === '1' || hasAccount(cachedMe()))); }
   var listeners = [];
   var lastSent = null;
   function notify() {
@@ -108,7 +125,18 @@
     if (root.LiquidityAccount) root.LiquidityAccount.set(p && signedIn() ? { name: p.guest ? 'Giddy\u2019s player' : p.name, picture: p.avatarUrl || '' } : null);
     notify();
   }
-  function refreshChip() { return call('GET', '/v1/me').then(function (r) { if (r.status === 200) showChip(r.body); return r.body; }); }
+  function refreshChip() {
+    return call('GET', '/v1/me').then(function (r) {
+      if (r.status === 200) { showChip(r.body); return r.body; }
+      // No points yet (engine off, or this account hasn't joined it): the chip shows the account itself
+      var A = one();
+      if (A && A.signedIn() && root.LiquidityAccount) {
+        A.accounts('GET', '/v1/me/profile').then(function (x) { return x.profile && x.profile.name; }, function () { return null; })
+          .then(function (name) { root.LiquidityAccount.set({ name: name || 'My account' }); notify(); });
+      }
+      return r.body;
+    });
+  }
 
   // ---- the sign-in card: the same steps and words as the Leaderboard's ----
   function el(tag, attrs, kids) {
@@ -165,7 +193,7 @@
     }
     function join(confirm) {
       busy(true);
-      return signIn.engineToken(step.session)
+      return (step.kept ? one().engineToken() : signIn.engineToken(step.session))
         .then(function (t) { return call('POST', '/v1/auth/account', confirm ? { token: t, confirm: true } : { token: t }); })
         .then(function (r) {
           if (r.status === 200) { keep(r.body); return done({ ok: true }); }
@@ -176,12 +204,15 @@
     }
     function verify(code) {
       busy(true);
-      signIn.emailVerify(step.email, code)
-        .then(function (acct) { step.session = acct.accessToken; return join(false); })
+      var A = one();
+      (A ? A.verify(step.email, code).then(function () { step.kept = true; return join(false); })
+        : signIn.emailVerify(step.email, code).then(function (acct) { step.session = acct.accessToken; return join(false); }))
         .catch(function (e) { busy(false, e.code === 'wrong_code' || e.code === 'bad_code' ? (e.message || 'Code not accepted. Check the email and try again.') : (e.message || 'Not signed in. Try again in a moment.')); });
     }
     function done(r) {
       if (step.session) { signIn.signOut(step.session).catch(function () {}); step.session = null; }   // only the engine's session stays
+      // Signed in to the shared account: that stands even if the engine said no or didn't answer; points join later
+      if (!r.ok && step.kept && r.code !== 'kept_apart' && r.code !== 'account_has_player') r = { ok: true };
       if (!r.ok) {
         step = { name: 'email', email: step.email, busy: false, message: '' };
         return busy(false, r.code === 'account_has_player'
@@ -218,6 +249,7 @@
     try { u = new root.URL(a.href, root.location.href); } catch (err) { return; }
     if (u.protocol !== 'https:' || u.host === root.location.host || OURS.indexOf(u.hostname) < 0 || !signedIn()) return;
     e.preventDefault();
+    if (one() && one().signedIn()) { one().goTo(u.href); return; }   // the shared account carries itself (#acct=); points join there
     var go = function (href) { root.location.href = href; };
     var gone = false;
     var timer = root.setTimeout(function () { gone = true; go(u.href); }, 2500);
@@ -252,8 +284,15 @@
     notify: notify,
     card: card,
     refreshChip: refreshChip,
-    signOut: function () { [KEY, FLAG, ME].forEach(store.remove); access = null; showChip(null); },
+    signOut: function () { [KEY, FLAG, ME].forEach(store.remove); access = null; if (one()) one().signOut(); showChip(null); },
   };
   lastSent = signedIn();
   takeCode();
+  // The shared account: signed out there (here, another tab, or Sign out everywhere) signs out here too; signed in there
+  // (a sign-in carried in with #acct=, or from the sign-up) joins the engine once, if the engine answers
+  var A = one();
+  if (A) {
+    A.onChange(function (on) { if (!on) { [KEY, FLAG, ME].forEach(store.remove); access = null; showChip(null); } else notify(); });
+    A.ready.then(function (on) { if (on && (!saved() || !root.LiquidityAccount || !root.LiquidityAccount.get())) refreshChip(); else notify(); });
+  }
 })(window);

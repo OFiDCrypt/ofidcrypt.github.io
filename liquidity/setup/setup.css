@@ -1,0 +1,148 @@
+/* ================================================================
+   liquidity/setup/setup.css
+   The setup card: a stepped card over the page for sign-in and the longer setups (the sign-up: your profile, opening a
+   store, selling with Concierge). It borrows Trip Sheet's welcome cards (app-source/src/css/app.css #welcome) and the cabin
+   calculator's step bar (app-source/keypad.css .kcc-steps), in the OFiDCrypt brand pack's colours. Every slanted shape
+   takes the one lean and corner from liquidity/lean.css; fields are the Concierge request page's (.cq-field).
+   1. The card and its step bar   2. Plans and getting paid   3. Leaning containers   4. The peel tab   5. Messages
+   Trip Sheet's names map to the brand pack: --acc = --brand, --accInk = #fff, --mut = --ink-muted.
+   ================================================================ */
+:root { --acc: var(--brand); --accInk: #fff; --mut: var(--ink-muted); }
+
+/* The number badge on a Get started card: the step bar's open step, upright number */
+.setup-pick { text-align: left; color: var(--ink); font: inherit; cursor: pointer; transition: border-color .2s ease, transform .2s ease; }
+.setup-pick:hover { transform: translateY(-1px); }
+.setup-pick:focus-visible { outline: 0; }   /* the lean's brand-coloured line shows focus, in the card's own shape */
+.setup-ico { width: 44px; height: 40px; flex: none; display: grid; place-items: center; border-radius: var(--lean-radius); transform: skewX(var(--lean-angle));
+  background: var(--brand); color: #fff; font-weight: 800; }
+.setup-ico > span { transform: skewX(var(--lean-unangle)); }
+
+/* ---- 1. The setup card (Trip Sheet #welcome), over the page ---- */
+.wel { position: fixed; inset: 0; z-index: 50; display: flex; justify-content: center; align-items: center; padding: 16px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  opacity: 0; transition: opacity .3s ease; }
+.wel[hidden] { display: none; }
+.wel.on { opacity: 1; }
+.wel .wi { width: 100%; max-width: 480px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface-strong); border: 2px solid var(--line); border-radius: 26px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  transform: translateY(16px); transition: transform .42s cubic-bezier(.2, .8, .2, 1); }
+.wel.on .wi { transform: none; }
+@media (max-width: 560px) { .wel { padding: 0; align-items: stretch; } .wel .wi { max-width: none; border-radius: 0; border: 0; } }
+.wtop { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; min-height: 58px; }
+.wbrand { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.wbrand i { display: block; width: 26px; height: 9px; background: var(--acc); border-radius: 3px; transform: skewX(var(--lean-angle)); }
+.wskip { font: 700 14px/1 var(--font); padding: 0 18px; min-height: 40px; border: 2px solid var(--line); border-radius: var(--radius-chip);
+  background: none; color: var(--ink); cursor: pointer; }
+
+/* The cabin calculator's step bar (Trip Sheet .kcc-steps): the open step is a wide slanted plate with its number and name; the
+   others are slanted plates of the same height with just the number (Madden, Jan 2: every step the same slanted shape), all with
+   the shared lean and corner (lean.css), done ones
+   in the brand colour with a tick; a drawn chevron sits between each pair with room on both sides */
+.steps { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 14px 14px 4px; }
+.st { flex: none; height: 40px; min-width: 40px; display: flex; align-items: center; justify-content: center; padding: 0 8px;
+  font-weight: 800; font-size: 15px; white-space: nowrap; border: 2px solid var(--lean-line); color: var(--mut); border-radius: var(--lean-radius);   /* the fields' and buttons' quiet line (Madden, Jan 2) */
+  transform: skewX(var(--lean-angle)); transition: min-width .38s cubic-bezier(.32, .72, 0, 1), background .3s, color .2s, border-color .2s; }
+.st span { display: inline-block; transform: skewX(var(--lean-unangle)); }
+.st.on { min-width: 112px; padding: 0 14px; background: var(--acc); border-color: var(--acc); color: var(--accInk); }
+.st.done { color: var(--acc); border-color: var(--acc); }
+.ch { flex: none; width: 14px; height: 12px; transform: skewX(var(--lean-angle)); fill: none; stroke: var(--acc); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .45; }
+
+.wcard { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 22px 8px; display: grid; gap: 14px; align-content: start; animation: setup-in .3s ease both; }
+.wcopy { padding: 6px 2px 0; }
+.we { margin: 0 0 8px; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); font-weight: 700; }
+.wcard h2 { margin: 0 0 8px; font-size: 31px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+.wp { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.45; max-width: 36ch; }
+.wp b { color: var(--ink); }
+.wbot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.wdots { display: flex; gap: 8px; align-items: center; }
+.wdot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); opacity: .6; transition: width .25s, border-radius .25s, opacity .25s; }
+.wdot.on { width: 30px; border-radius: 3px; background: var(--acc); opacity: 1; transform: skewX(var(--lean-angle)); }
+.wbtns { display: flex; gap: 8px; }
+.wb { font: 800 16px/1 var(--font); padding: 0 22px; min-height: 48px; display: flex; align-items: center; justify-content: center;
+  border-radius: 14px; background: var(--acc); color: var(--accInk); border: 2px solid var(--acc); white-space: nowrap; cursor: pointer; }
+.wb.g { background: transparent; color: var(--ink); border-color: var(--line); font-weight: 700; }
+.wb[hidden] { display: none; }
+@media (max-width: 400px) { .steps { gap: 4px; padding-inline: 8px; } .ch { width: 11px; } .st { height: 36px; min-width: 36px; padding: 0 6px; font-size: 14px; } .st.on { min-width: 100px; padding: 0 10px; } }
+@keyframes setup-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes setup-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .wcard, .acct, .wel, .wel .wi, .st { animation: none; transition: none; } }
+
+/* Fields inside the card: the Concierge request page's (.cq-field), one under another */
+.wel .cq { gap: 14px; max-width: none; margin-inline: 0; width: 100%; }   /* .cq's own margin auto centred and shrank it in the card */
+.wel .cq-field small { line-height: 1.35; }
+.wel .cq-field.is-bad .lean-field { --lean-line: var(--soon); }
+.wel .cq-field .setup-err { color: var(--soon); font-size: 14px; }
+.wel .setup-say { margin: 0; padding: 10px 14px; border-radius: var(--radius-chip); background: color-mix(in srgb, var(--soon) 14%, var(--surface-strong)); font-size: 15px; }
+.wb[aria-busy="true"] { opacity: .7; cursor: progress; }
+.setup-prefix { display: flex; align-items: center; gap: 0; }
+.setup-prefix em { font-style: normal; color: var(--mut); padding: 0 10px 0 0; white-space: nowrap; font-size: 15px; }
+.setup-sign { display: grid; gap: 10px; }
+.setup-sign .btn { width: 100%; }
+.setup-or { display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 13px; }
+.setup-or::before, .setup-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.setup-code { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.setup-code input { text-align: center; font-size: 22px !important; font-weight: 800 !important; padding: 0 !important; }
+
+/* ---- 2. Plans and getting paid ---- */
+.setup-plans { display: grid; gap: 10px; }
+.setup-plan { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 16px;
+  border: 2px solid var(--line); border-radius: 16px; background: var(--surface); cursor: pointer; }
+.setup-plan:has(input:checked) { border-color: var(--acc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc) 45%, transparent); }
+.setup-plan input { width: 20px; height: 20px; accent-color: var(--brand); }
+.setup-plan b { display: block; font-size: 16px; }
+.setup-plan span { font-size: 14px; color: var(--ink-soft); }
+.setup-plan .price { font-size: 16px; text-align: right; white-space: nowrap; }
+.setup-pay .trow { grid-template-columns: 40px minmax(0, 1fr) auto; }
+.setup-pay .trow .btn { min-height: 40px; padding: 0 14px; font-size: 14px; }
+.setup-pay .ok { color: var(--live); font-weight: 700; font-size: 14px; }
+.setup-sq { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: #fff; color: #000; font: 800 18px/1 var(--font); }
+.setup-tag { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-tag);
+  border: 1px solid var(--accent); color: var(--ink); margin-left: 6px; vertical-align: 2px; }
+
+/* ---- 3. Leaning containers (Madden, Jan 2: "make the containers slanted too using that step style", "Keep the right side
+   upright"): .lean with .lean-left (liquidity/lean.css) leans the left edge only; the wallet's .lean
+   (liquidity/lean.css) draws the leaning outline, so a box that leans drops its own border and fill, and its insides step in
+   to clear the lean, as the wallet's tiles do ---- */
+.lean.card, .list.lean, .dev.lean, .setup-plan.lean, .cq-choice label.lean { border: 0; background: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: visible; }
+.lean.card { padding-inline: 26px 20px; }
+.list.lean { padding-inline: 16px 8px; }
+.list.lean.sum { padding-inline: 30px 22px; }   /* a tall list's lean reaches further in at the top */
+.dev.lean { padding-inline: 24px 20px; }
+.cq-choice label.lean { padding-inline: 18px; }
+.cq-choice label.lean:has(input:checked), .setup-plan.lean:has(input:checked) { --lean-line: var(--acc); --lean-fill: color-mix(in srgb, var(--acc) 16%, var(--surface-strong)); }
+.setup-plan.lean { padding: 14px 22px; box-shadow: none; }
+.setup-plan.lean:has(input:checked) { box-shadow: none; }
+/* Fields: the input or select sits clear of the leaning ends (wallet .lean-field), so the request page's own box comes off */
+.wel .cq .lean-field input, .wel .cq .lean-field select { position: absolute; inset: 2px 10px 2px 16px; width: auto; height: auto; min-height: 0; padding: 0 6px;
+  border: 0; background: transparent; outline: 0; }
+.setup-code .lean-field input { inset: 2px 2px 2px 8px; }
+.setup-prefix .lean-field { flex: 1; }
+.setup-pay .lean-btn { height: 40px; padding: 0 16px; }
+.setup-sign .lean-btn { width: 100%; }
+
+/* ---- 4. Peel tab on the Get started cards (Madden, Jan 2: "a purple pull tab lower right corner and add a peel animation if
+   selected like the card peel animation, pull peel leave right and transition next screen"). The card's lower right corner is
+   folded back: --s is the fold's size. The card loses that corner (clip), and the tab shows the card's back, folded over along
+   the same line, so the corner reads as lifted. Tapping a card pulls the fold up, then the card leaves to the left
+   (setup.js, the peel, with Blinko's card peel timing). ---- */
+.peel { position: relative; --s: 22px; }
+.peel > .setup-pick { width: 100%; height: 100%; clip-path: polygon(-40px -4px, 100% -4px, 100% calc(100% - var(--s)), calc(100% - var(--s)) 100%, -40px 100%); }
+.peel-tab { position: absolute; right: 0; bottom: 0; width: var(--s); height: var(--s); pointer-events: none;
+  filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, .45)); }
+.peel-tab b { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 0 100%); border-radius: 0 0 0 4px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 55%, #000) 0%, var(--brand) 45%, var(--brand-strong) 100%); }
+.peel:not(.is-peeling) { transition: --s .2s ease; }
+.peel:hover { --s: 28px; }
+@property --s { syntax: "<length>"; inherits: true; initial-value: 22px; }
+.peel.is-back { animation: peel-back .4s ease both; }
+@keyframes peel-back { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .peel:not(.is-peeling), .peel.is-back { transition: none; animation: none; } }
+
+/* ---- 5. The little message, and a field's own error ---- */
+.setup-toast { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60; transform: translate(-50%, 20px); opacity: 0;
+  padding: 12px 18px; border-radius: 14px; background: var(--bar); border: 2px solid var(--line); font-weight: 700; transition: opacity .25s, transform .3s; pointer-events: none; }
+.setup-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ================================================================
+   End of liquidity/setup/setup.css
+   ================================================================ */

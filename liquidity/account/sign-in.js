@@ -7,6 +7,10 @@
      LiquiditySignIn.refresh(refreshToken)             -> a new { accessToken, refreshToken } (the old refresh token stops working)
      LiquiditySignIn.engineToken(accessToken)          -> the 60-second token the points engine takes (POST /v1/auth/account)
      LiquiditySignIn.signOut(accessToken)              ends the account session (the points engine keeps its own)
+     LiquiditySignIn.signOutAll(accessToken)           ends every session of the account, on every app and phone
+     LiquiditySignIn.handoffNew(accessToken, app)      -> { code } good once for 2 minutes, for another of our sites
+     LiquiditySignIn.handoff(code)                     -> an account session for that code (Google sign-in and #acct= use it)
+     LiquiditySignIn.request(method, path, body, token) any other account-service call (the profile: liquidity/account/session.js)
 
    Failures reject with { status, code, message } (status 0: no connection). Same calls as Giddy's Blinko (engineHost.js). */
 (function (root) {
@@ -36,5 +40,9 @@
     refresh: function (refreshToken) { return call('POST', '/v1/auth/refresh', { refreshToken: refreshToken }); },
     engineToken: function (accessToken) { return call('POST', '/v1/engine/token', {}, accessToken).then(function (r) { return r.token; }); },
     signOut: function (accessToken) { return call('POST', '/v1/auth/signout', {}, accessToken); },
+    signOutAll: function (accessToken) { return call('POST', '/v1/auth/signout-all', {}, accessToken); },
+    handoffNew: function (accessToken, app) { return call('POST', '/v1/auth/handoff/new', { app: app || APP }, accessToken); },
+    handoff: function (code) { return call('POST', '/v1/auth/handoff', { code: code }); },
+    request: call,
   };
 })(window);
