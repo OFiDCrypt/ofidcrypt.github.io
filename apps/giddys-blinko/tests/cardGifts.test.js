@@ -26,6 +26,14 @@ function setup({ answers = [], reply } = {}) {
   return { gifts, calls, shown, applied };
 }
 
+test('a gift with no message shows the general thanks under the card (Madden, Jan 2: optional, with a default)', async () => {
+  const t = setup();
+  t.gifts.take({ gifts: [Object.assign({}, GIFT, { id: 'g0', message: '  ' })] });
+  await settle();
+  assert.equal(t.shown[0].body, 'Thanks for playing at Giddy\u2019s!');
+  const admin = fs.readFileSync(path.join(root, '../../admin/gifts.js'), 'utf8');
+  assert.match(admin, /THANKS = 'Thanks for playing at Giddy\\u2019s!'/, 'the admin sends the same words when asked');
+});
 test('a waiting gift opens with the card from the game\'s own files and the message; COLLECT adds it and shows the account again', async () => {
   const t = setup();
   assert.equal(t.gifts.take({ gifts: [GIFT] }), 1);
@@ -267,6 +275,7 @@ test('the Giddy\u2019s Cards logo over the reveal (Tokin, Dec 30: "Both spots"):
   assert.match(read('src/plinkoBonus.js'), /logo: \(GB\.CONFIG\.gifts \|\| \{\}\)\.logo \|\| null/);
   assert.match(rev, /\.gr-logo\{[^}]*opacity:0;transition:opacity \.5s ease\}/, 'starts hidden and fades in');
   assert.match(rev, /img\.addEventListener\('load', show\)/, 'shown only once its picture has loaded');
+  assert.match(rev, /img\.style\.aspectRatio = String\(1 \/ LOGO_ASPECT\)/, 'its room kept before it loads, so nothing under it jolts down');
   assert.match(rev, /if \(!logoOn\) return null;/, 'no logo given, or a short screen: none drawn');
   assert.match(rev, /const logoOn = !!o\.logo && vh >= LOGO_MIN_H/, 'left out on short screens');
   assert.match(rev, /\(H - logoRoom\(W\)\) \* 0\.36/, 'the card gives up the logo\u2019s room so everything still fits');

@@ -145,7 +145,7 @@
 .admin-gift-from { margin: 2px 0 10px; color: #b9add9; font-size: 12px; }
 .admin-gift-window img { width: 56%; border-radius: 12px; display: block; margin: 0 auto; }
 .admin-gift-name { margin: 8px 0 0; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 14px; }
-.admin-gift-msg { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #241a47; border: 2px solid rgba(245, 194, 66, .35); font-size: 14px; text-align: left; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-gift-msg { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: #241a47; border: 2px solid rgba(245, 194, 66, .35); font-size: 14px; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
 .admin-gift-msg:empty { display: none; }
 .admin-gift-collect { display: block; margin-top: 12px; padding: 12px; border-radius: 999px; border: 3px solid #f5c242; background: #d6249f; font-weight: 800; letter-spacing: .06em; }
 .admin-gift-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
