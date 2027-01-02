@@ -19,8 +19,8 @@
   'use strict';
 
   // In fractions of the picture (assets/gifts/stage-lamps.webp, 1008 x 1792). The card stands with its bottom on the floor at `floor` and
-  // takes `cardH` of the picture's height, which puts it inside the two beams where they meet (brightest near 0.52, floor line 0.76).
-  const PICTURE = Object.freeze({ w: 1008, h: 1792, x: 0.5, floor: 0.80, cardH: 0.34, lenses: [[0.269, 0.334], [0.739, 0.331]], lens: 0.13 });
+  // takes `cardH` of the picture's height: inside the two beams where they meet (brightest near 0.52, floor line 0.76), with both lamps whole above it.
+  const PICTURE = Object.freeze({ w: 1008, h: 1792, x: 0.5, floor: 0.80, cardH: 0.40, lenses: [[0.269, 0.334], [0.739, 0.331]], lens: 0.13 });
 
   const CSS = `
 .gr-bd{position:absolute;left:0;top:0;pointer-events:none}
