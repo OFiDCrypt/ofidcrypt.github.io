@@ -20,8 +20,8 @@ const APP_NAMES = { blinko: "Giddy\u2019s Blinko", "trip-sheet": "Trip Sheet", "
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}\u2026${a.slice(-4)}` : a || "");
 const pretty = (c) => (c && c.length === 6 ? `${c.slice(0, 3)}-${c.slice(3)}` : String(c || ""));
-const TOO_MANY = "Too many sign-ins from this network. Try again in a few minutes.";   // the server's sign-in limit (HTTP 429), not a lost connection
-const fail = (e) => (e && e.status === 0 ? "No connection. Try again when you are online." : e && e.status === 429 ? TOO_MANY : (e && e.message) || "Try again in a moment.");
+// The session words each refusal (liquidity/points/session.js): a lost connection, the sign-in limit or too many taps (HTTP 429)
+const fail = (e) => (e && e.status === 0 ? "No connection. Try again when you are online." : (e && e.message) || "Try again in a moment.");
 
 // ---------- small builders ----------
 function h(tag, attrs = {}, kids = []) {

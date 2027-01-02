@@ -1247,3 +1247,46 @@ test('the bell: its list module, its style and the app notices on every page; he
   assert.match(n, /createDrawer/, 'the shared drawer, its page lock and swipe');
   assert.ok(!/addEventListener\([^)]*\bopen\b/.test(n.replace('btn.addEventListener("click", open)', '')), 'the list opens only from the bell');
 });
+
+test('points session: the same read asked again shares one answer, a change clears it, and the per-minute limit is not called a sign-in', async () => {
+  let wheel = 0;
+  const { win, calls, mem } = engineWindow({
+    'GET /v1/me': [200, ME('Tokin')],
+    'GET /v1/wheel': () => { wheel += 1; return [200, { enabled: true, n: wheel }]; },
+    'POST /v1/wheel/remind': [200, {}],
+    'GET /v1/me/share-card': [429, { error: { code: 'rate_limited', message: 'too many requests, try again shortly' } }],
+    'POST /v1/auth/refresh': [429, { error: { code: 'rate_limited' } }],
+  });
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));
+  win.fetch = ((f) => (url, o) => (/player-key/.test(url) ? Promise.resolve({ status: 200, ok: true, text: () => Promise.resolve('{"accessToken":"at"}') }) : f(url, o)))(win.fetch);
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  const [a, b] = await Promise.all([s.wheel(), s.wheel()]);
+  assert.strictEqual(a, b, 'two panels opening at once: one read');
+  assert.strictEqual((await s.wheel()).n, 1, 'asked again straight after: the same answer');
+  await s.wheelRemind(true);
+  assert.strictEqual((await s.wheel()).n, 2, 'a change asks afresh');
+  assert.strictEqual(calls.filter((c) => c.key === 'GET /v1/wheel').length, 2);
+  await assert.rejects(s.shareCard('giddys', 'week'), (e) => e.status === 429 && /Lots of taps just now/.test(e.message) && !/sign-ins/.test(e.message));
+  await assert.rejects(s.shareCard('giddys', 'week'), (e) => e.status === 429, 'a refused read is not kept: it asks again');
+  assert.strictEqual(calls.filter((c) => c.key === 'GET /v1/me/share-card').length, 2);
+});
+
+test('points session: the engine panel\'s reads through authFetch share too, each caller gets its own copy', async () => {
+  let n = 0;
+  const { win, mem } = engineWindow({});
+  win.Response = class { constructor(t, o) { this._t = t; this.status = o.status; this.ok = o.status < 300; this.headers = { get: () => 'application/json' }; } text() { return Promise.resolve(this._t); } };
+  win.fetch = () => { n += 1; return Promise.resolve(new win.Response(JSON.stringify({ n }), { status: 200 })); };
+  mem.set('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk' }));
+  mem.set('lq:giddys-shop:me', JSON.stringify(ME('Tokin')));
+  const s = win.LiquidityPointsSession.open({ engine: 'https://points.test', app: 'giddys-shop' });
+  await s.ready;
+  const init = { headers: { Authorization: 'Bearer at' } };
+  const [r1, r2] = await Promise.all([s.authFetch('https://points.test/v1/catalog', init), s.authFetch('https://points.test/v1/catalog', init)]);
+  assert.notStrictEqual(r1, r2, 'two copies');
+  assert.deepStrictEqual([await r1.text(), await r2.text()], ['{"n":1}', '{"n":1}'], 'one read, both readable');
+  assert.strictEqual(n, 1);
+  await s.authFetch('https://points.test/v1/me', { method: 'PATCH', headers: init.headers });
+  await s.authFetch('https://points.test/v1/catalog', init);
+  assert.strictEqual(n, 3, 'a change, then the read asks afresh');
+});
