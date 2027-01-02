@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 
 const root = path.join(__dirname, '..');
-['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/core/storage.js', 'src/core/linkHash.js', 'src/linkFlow.js', 'src/engineHost.js']
+['src/config.js', 'src/core/math.js', 'src/core/color.js', 'src/core/tokens.js', 'src/core/storage.js', 'src/core/linkHash.js', 'src/linkFlow.js', 'src/familyMode.js', 'src/engineHost.js']
   .forEach(f => vm.runInThisContext(fs.readFileSync(path.join(root, f), 'utf8'), { filename: f }));
 const GB = globalThis.GBlinko;
 GB.CONFIG.engine.accountsUrl = '';   // the shipped address is checked in engineHost.test.js; here each test says whether the account service is there
@@ -263,4 +263,26 @@ test('&from= and &acct= are taken out of the address with the code; broken ones 
   const w2 = { location: { get hash() { return b.hash; }, pathname: '/', search: '' }, history: { replaceState: (s, t, url) => { b.hash = new URL(url, b.origin).hash; } } };
   assert.deepEqual(GB.LinkHash.readFrom(w2), { from: null, acct: null });
   assert.equal(b.hash, '');
+});
+
+test('Family version (Madden, Jan 2): nobody types a name; Giddy picks one, ANOTHER NAME picks again, KEEP IT saves it, and it is not changed after', async () => {
+  GB.Family._reset(); GB.Family.turnOn();
+  try {
+    assert.equal(GB.Family.giddyName(0), 'Bouncy Otter');
+    assert.ok(GB.Family.NAME_WORDS.first.every(a => GB.Family.NAME_WORDS.second.every(b => `${a} ${b}`.length <= 20)), 'every name fits the engine\u2019s 20 letters');
+    const ui = fakeUi(['\u0000alt', true]);
+    const { host, E } = make({ ui });
+    host.options.onAction('sign-in', { provider: 'new' }); await settle();
+    host.options.onAction('pick-name', {}); await settle();
+    const asks = ui.shown.filter(s => s.title === 'Giddy picked your name');
+    assert.equal(asks.length, 2, 'ANOTHER NAME picked again');
+    assert.equal(ui.shown.filter(s => s.text || s.placeholder).length, 0, 'no typing box');
+    const patches = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
+    assert.equal(patches.length, 1); assert.match(patches[0].name, /^[A-Z][a-z]+ [A-Z][a-z]+$/);
+    assert.ok(asks[1].body.includes(patches[0].name), 'the name it saved is the one shown');
+    host.options.onAction('change-name', {}); await settle();
+    host.options.onAction('leaderboards-toggle', {}); await settle();
+    const after = E.calls.filter(c => c.route === 'PATCH /v1/me').map(c => c.body);
+    assert.deepEqual(after.slice(1), [{ onLeaderboards: true }], 'no rename; the switch turns on with the name Giddy picked');
+  } finally { GB.Family._reset(); }
 });
