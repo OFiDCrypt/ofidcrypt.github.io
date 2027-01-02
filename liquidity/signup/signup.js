@@ -103,9 +103,9 @@
       { name: 'Plan', ey: 'Your plan', h: 'Start free, grow when you\u2019re ready', p: 'Every store starts on Starter, free. Plus and Pro are coming soon. No fee on token sales, on any plan.',
         body: function () {
           return '<div class="setup-plans">' + plans.map(function (x) {
-            // A plan that's coming soon shows its price to testers only (Madden, Jan 2: "The pricing plans will be available only to
-            // testers that are set in the admin panel for now"); everyone else sees its name, what it adds and Coming soon
-            var price = !x.soon || player.tester ? '$' + x.monthlyCad + '<span style="display:block">a month</span>' : '';
+            // Commerce sends a coming-soon plan's price only to an account on the admin panel's tester list (Madden, Jan 2: "Hide
+            // them on the server"); everyone else gets its name, what it adds and Coming soon, with no price to show
+            var price = x.monthlyCad != null ? '$' + x.monthlyCad + '<span style="display:block">a month</span>' : '';
             // A plan that isn't open yet shows as Coming soon and can't be picked (Madden, Jan 2: "clarity on coming soon")
             return '<label class="setup-plan lean lean-left' + (x.soon ? ' is-soon' : '') + '"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (x.soon ? ' disabled' : (v('plan', 'starter') === x.id ? ' checked' : '')) + '><div><b>' + esc(x.name) + (x.soon ? '<span class="setup-soon">Coming soon</span>' : '') + '</b><span>' + esc(x.note) + '</span></div><div class="price">' + price + '</div></label>';
           }).join('') + '</div>' +
@@ -215,7 +215,7 @@
   // ====================== 4. THE ACCOUNT PANEL ======================
   // The player name lives on the points engine. With the engine plugged in and answering, it's read with the account and saved
   // from the You step; without it the row says so and the You step carries on without it.
-  var player = { read: false, name: '', tester: false };   // tester: on the admin panel's tester list (Testing), for plan prices
+  var player = { read: false, name: '' };
   function engine() { return root.LiquiditySiteSession || null; }
   function readPlayer() {
     var E = engine();
@@ -226,7 +226,6 @@
       player.read = true;
       player.name = p.guest || p.nameChosen === false ? '' : (p.name || '');
       if (V.player == null) V.player = player.name;
-      return E.call('GET', '/v1/me/features').then(function (f) { player.tester = !!(f && f.status === 200 && f.body && f.body.tester); }, function () {});
     }, function () {});
   }
   function savePlayer() {
@@ -273,7 +272,7 @@
       A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
     };
   }
-  function reset() { loaded = false; me = merchant = seller = payouts = null; player = { read: false, name: '', tester: false }; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
+  function reset() { loaded = false; me = merchant = seller = payouts = null; player = { read: false, name: '' }; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
   A.onChange(function (on) { if (on) load(); else reset(); });   // here, or another tab
 
   // ====================== 5. DEMO MODE ======================
