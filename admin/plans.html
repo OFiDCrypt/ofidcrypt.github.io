@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Store plans • Admin</title>
+  <!-- admin.ofidcrypt.com/plans (Madden, Jan 2, 2027: "lay that out and keep it for testers only for now so I can see and amend as
+       needed"): the store plans' names, prices, card fees, what each gives and Coming soon, kept in OFiDCrypt Commerce
+       (account-service/src/commerce/plans.js). The sign-up and the testers' plans page read them from there; Coming soon prices show
+       only to the admin panel's tester list (commerce/testers.js). Nothing here charges anyone. -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0616">
+  <link rel="icon" type="image/x-icon" href="/assets/icons/admin-favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/admin-icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/admin-apple-touch-icon.png">
+  <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
+  <link rel="stylesheet" href="/liquidity/core.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
+  <link rel="stylesheet" href="/admin/admin-nav.css">
+</head>
+<body>
+  <header class="header">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Admin home">
+        <img src="/assets/icons/admin-logo.webp" alt="" width="36" height="36">
+        Admin
+      </a>
+      <nav class="nav" aria-label="Main"></nav>   <!-- filled by admin/admin-nav.js: areas, menu and lower nav -->
+    </div>
+  </header>
+  <script src="/admin/admin-nav.js"></script>
+
+  <main class="wrap">
+    <section class="admin-head">
+      <p class="admin-crumb"><a href="/">Admin</a> / Store plans</p>
+      <h1>Store plans</h1>
+      <p>What each Commerce plan costs and gives. The sign-up and the testers' plans page read these, so a save shows there within a minute. Nothing charges anyone yet: a store only records its plan.</p>
+      <p id="status" class="admin-status" role="status">Loading…</p>
+    </section>
+
+    <section class="admin-card admin-card-quiet">
+      <p class="admin-sub">Who sees what: everyone sees Starter with its price. Plus and Pro show as Coming soon, and their prices show only to people on the <a href="https://admin.giddys.ca/testers">tester list</a>, signed in on the sign-up or the <a href="https://www.ofidcrypt.com/pages/plans">testers' plans page</a>. A Coming soon plan can't be picked.</p>
+    </section>
+
+    <div id="plans"></div>
+  </main>
+
+  <div class="admin-savebar" id="savebar" hidden><span>You have changes that aren't saved.</span><button class="btn" type="button" id="undo">Undo</button><button class="btn btn-primary" type="button" id="save">Save</button></div>
+
+  <dialog id="confirm" class="admin-dialog">
+    <form method="dialog">
+      <h3 id="confirmTitle">Save this change?</h3>
+      <p id="confirmBody"></p>
+      <div class="admin-dialog-actions"><button value="no" class="btn">Cancel</button><button value="yes" class="btn btn-primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <script src="/liquidity/core.js"></script>
+  <script src="/admin/admin-common.js"></script>
+  <script src="/admin/plans.js"></script>
+</body>
+</html>
