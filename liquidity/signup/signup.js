@@ -211,8 +211,9 @@
         body: function () {
           if (!koho) return '<p class="note">Cash-out help is loading.</p>';
           return '<div class="list setup-pay lean lean-left"><div class="trow"><img src="' + esc(koho.logo) + '" alt=""><div><h4>' + esc(koho.name) + '</h4>' +
-            '<div class="sub">' + esc(koho.points[0]) + '</div></div><a class="lean lean-left lean-btn" href="' + esc(koho.url) + '" target="_blank" rel="noopener">Open</a></div></div>' +
-            '<p class="note">' + esc(koho.offer) + ' OFiDCrypt may earn a reward when you join through this link.</p>';
+            '<div class="sub">' + esc(koho.points[0]) + '</div></div><a class="lean lean-left lean-btn" href="' + esc(koho.url) + '" target="_blank" rel="noopener">Sign up</a></div></div>' +
+            '<p class="note">' + esc(koho.offer) + ' This is a referral link: OFiDCrypt may earn a reward when you sign up through it. ' +
+            '<a href="/pages/get-sol">More ways to get and cash out SOL and USDC</a>.</p>';
         } },
     ];
   }
