@@ -4,7 +4,10 @@
    Plan: "Sign-up build: one account, profile and store setup" in the Commerce plan Doc (Madden, Jan 2, 2027).
    It only arranges the steps: the setup card is liquidity/setup/setup.js, the account is liquidity/account/session.js, and
    the servers check everything again (the account service: /v1/me/profile; Commerce: /v1/commerce/..., /v1/concierge/me/seller).
-   1. State and helpers   2. Sign in   3. The three setups and Delete account   4. The account panel   5. Demo mode   6. Start
+   1. State and helpers   2. Sign in   3. The three setups, Your wallets and Delete account   4. The account panel   5. Demo mode
+   6. Start
+   Your wallets (selling step 4): linked Solana wallets and what each is for (revenue, rewards, payment), on the account service's
+   /v1/me/wallets; the wallet app itself is reached through liquidity/account/wallet-link.js.
    Nothing here needs the points engine. Demo mode (?demo=1) fills test values and opens a test business that never goes live.
    ================================================================ */
 (function (root) {
@@ -17,7 +20,7 @@
   // ====================== 1. STATE AND HELPERS ======================
   var demo = /(?:^|[?&])demo=1(?:&|$)/.test(root.location.search);
   var V = {};   // what's typed, kept across the setups (a profile filled in once shows in Concierge's first step)
-  var me = null, options = null, merchant = null, seller = null, payouts = null;
+  var me = null, options = null, merchant = null, seller = null, payouts = null, wallets = null;
   var v = function (k, d) { return V[k] == null || V[k] === '' ? (d == null ? '' : d) : V[k]; };
   var need = function (k, field, message) { if (!String(v(k)).trim()) throw { field: field || k, message: message }; };
   var PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
@@ -127,7 +130,7 @@
         body: function () {
           var sq = payouts && payouts.square && payouts.square.offered;
           return '<div class="list setup-pay lean lean-left">' +
-            '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>Tokens' + ui.tag(demo) + '</h4><div class="sub">Straight to your own Solana wallet, 0% fee, once selling opens</div></div><span class="setup-soon">Coming soon</span></div>' +
+            tokensRow() +
             '<div class="trow"><span class="setup-sq">\u25A0</span><div><h4>Cards' + ui.tag(demo) + '</h4><div class="sub">' + (sq ? 'Square sandbox' : 'Card payments through Square') + '</div></div>' + (sq ? '<button class="lean lean-left lean-btn" type="button" data-square>Connect</button>' : '<span class="setup-soon">Coming soon</span>') + '</div></div>';
         },
         next: function () {
@@ -149,6 +152,97 @@
         } },
     ];
   }
+
+  /**
+   * The Tokens row of the Paid step: the revenue wallet token sales go to (Commerce /v1/commerce/me/payouts), or a button to
+   * link one. Either opens Your wallets; what's typed in the store setup is kept for when it opens again.
+   */
+  function tokensRow() {
+    var t = payouts && payouts.tokens, W = root.LiquidityWalletLink;
+    var ready = t && t.ready && W;
+    var sub = ready ? 'To your revenue wallet ' + esc(W.short(t.wallet)) + ', 0% fee' : 'Straight to your own Solana wallet, 0% fee';
+    return '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>Tokens' + ui.tag(demo) + '</h4><div class="sub">' + sub + '</div></div>' +
+      '<button class="lean lean-left lean-btn" type="button" data-go="wallets">' + (ready ? 'Change' : 'Link') + '</button></div>';
+  }
+
+  // Your wallets (selling step 4): link a wallet by signing a message in its own app, then say which wallet is for what. The
+  // first wallet linked holds every role; a role picked for another wallet moves there (the account service keeps one each).
+  var ROLES = [
+    { id: 'revenue', name: 'Revenue', h: 'Revenue wallet', small: 'Your store\u2019s token sales are paid here, straight from the buyer.' },
+    { id: 'rewards', name: 'Rewards', h: 'Rewards wallet', small: 'Giddy\u2019s rewards and cards you earn go here.' },
+    { id: 'payment', name: 'Payment', h: 'Payment wallet', small: 'The wallet you usually pay with at checkout.' },
+  ];
+  var linking = false;
+  function fromWallets(r) { wallets = r; ROLES.forEach(function (x) { V['role_' + x.id] = (r && r.roles[x.id]) || 'none'; }); }
+  function walletRows() {
+    var W = root.LiquidityWalletLink, list = (wallets && wallets.wallets) || [];
+    if (!list.length) return '<p class="note">No wallets linked yet.</p>';
+    return '<div class="list setup-pay lean lean-left">' + list.map(function (w) {
+      var badges = w.roles.map(function (id) { return '<span class="badge badge-live">' + esc(ROLES.filter(function (x) { return x.id === id; })[0].name) + '</span>'; }).join('');
+      return '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>' + esc(W ? W.short(w.address) : w.address) + badges + '</h4>' +
+        '<div class="sub">Linked ' + esc(new Date(w.linkedAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) + '</div></div>' +
+        '<button class="linkbtn" type="button" data-unlink="' + esc(w.address) + '">Remove</button></div>';
+    }).join('') + '</div>';
+  }
+  /** The wallet apps in this browser to link from, or, with none, the wallet apps this page can open in (phones) */
+  function walletApps() {
+    var W = root.LiquidityWalletLink;
+    if (!W) return '<p class="note">Wallets are loading\u2026</p>';
+    var found = W.found();
+    if (found.length) return '<div class="btn-row">' + found.map(function (w) {
+      return '<button class="lean lean-left lean-btn" type="button" data-link-wallet="' + esc(w.name) + '"' + (linking ? ' disabled' : '') + '>Link ' + esc(w.name) + '</button>';
+    }).join('') + '</div>';
+    return '<p class="note">No wallet app found in this browser. Open this page in your wallet app to link it.</p><div class="btn-row">' +
+      W.openInApp().map(function (w) { return '<a class="btn" href="' + esc(w.url) + '">Open in ' + esc(w.name) + '</a>'; }).join('') + '</div>';
+  }
+  function walletSteps() {
+    var koho = root.LiquidityWalletLink && root.LiquidityWalletLink.cashOut;
+    return [
+      { name: 'Wallets', ey: 'Your wallets', h: 'Link the wallets you use', p: 'Signing only proves a wallet is yours. It costs nothing and moves nothing.',
+        body: function () {
+          var list = (wallets && wallets.wallets) || [], W = root.LiquidityWalletLink;
+          var pick = list.map(function (w) { return { id: w.address, name: W ? W.short(w.address) : w.address }; }).concat([{ id: 'none', name: 'None' }]);
+          return walletRows() + walletApps() + (list.length ? ROLES.map(function (x) {
+            return ui.choice('role_' + x.id, x.h, pick) + '<p class="note">' + x.small + '</p>';
+          }).join('') : '');
+        },
+        next: saveRoles },
+      { name: 'Cash out', ey: 'Cash out in Canada', h: 'Turn SOL or USDC into dollars', p: 'Optional. Your wallet stays yours either way.', last: 'Done',
+        body: function () {
+          if (!koho) return '<p class="note">Cash-out help is loading.</p>';
+          return '<div class="list setup-pay lean lean-left"><div class="trow"><img src="' + esc(koho.logo) + '" alt=""><div><h4>' + esc(koho.name) + '</h4>' +
+            '<div class="sub">' + esc(koho.points[0]) + '</div></div><a class="lean lean-left lean-btn" href="' + esc(koho.url) + '" target="_blank" rel="noopener">Open</a></div></div>' +
+            '<p class="note">' + esc(koho.offer) + ' OFiDCrypt may earn a reward when you join through this link.</p>';
+        } },
+    ];
+  }
+  /** Saves the role picks: each wallet is sent the roles now pointing at it, only where that changed */
+  function saveRoles() {
+    var list = (wallets && wallets.wallets) || [];
+    var changed = list.filter(function (w) {
+      var now = ROLES.filter(function (x) { return v('role_' + x.id) === w.address; }).map(function (x) { return x.id; });
+      w.next = now;
+      return now.join() !== w.roles.join();
+    });
+    // Clearing first, then giving, so a role moving between two wallets never meets itself on the way
+    changed.sort(function (a, b) { return a.next.length - b.next.length; });
+    return changed.reduce(function (p, w) {
+      return p.then(function () { return A.accounts('PUT', '/v1/me/wallets/' + encodeURIComponent(w.address) + '/roles', { roles: w.next }); })
+        .then(function (r) { wallets = r; });
+    }, Promise.resolve()).then(function () { fromWallets(wallets); return true; }, function (e) { throw { message: e.message || 'Your wallet choices weren\u2019t saved. Try again.' }; });
+  }
+  page.ownerDocument.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[data-link-wallet], [data-unlink]');
+    if (!t || linking) return;
+    linking = true; S.redraw();
+    var call = t.hasAttribute('data-unlink')
+      ? A.accounts('DELETE', '/v1/me/wallets/' + encodeURIComponent(t.dataset.unlink))
+      : root.LiquidityWalletLink.link(t.dataset.linkWallet, A.accounts);
+    call.then(function (r) { fromWallets(r); S.toast(t.hasAttribute('data-unlink') ? 'Wallet removed' : 'Wallet linked'); },
+      function (err) { S.toast((err && err.message) || 'That didn\u2019t work. Try again.'); })
+      .then(function () { linking = false; S.redraw(); paint(); });
+  });
+  root.addEventListener('liquidity-wallets:found', function () { S.redraw(); });
 
   function conciergeSteps() {
     return [
@@ -196,6 +290,7 @@
     profile: { title: 'Your account', steps: profileSteps, done: function () { S.toast('Profile saved'); } },
     business: { title: 'Set up a store', steps: businessSteps, done: function () { S.toast(demo ? 'Test store set up' : 'Store set up'); } },
     concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
+    wallets: { title: 'Your wallets', steps: walletSteps, done: function () { load(); } },
     remove: { title: 'Delete account', steps: deleteSteps, done: function () { S.toast('Account deleted'); } },
   };
   var PRODUCTS = '/pages/products';   // the seller product editor (liquidity/seller/products.js, selling step 2)
@@ -248,6 +343,7 @@
       A.commerce('GET', '/v1/commerce/me/merchant').then(function (r) { merchant = r.merchant; }, function () {}),
       A.commerce('GET', '/v1/concierge/me/seller').then(function (r) { seller = r.seller; if (seller) { V.hand = seller.handover; V.town = seller.town; V.interac = seller.payoutEmail; } }, function () {}),
       A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}),
+      A.accounts('GET', '/v1/me/wallets').then(fromWallets, function () {}),
       readPlayer());
     loading = Promise.all(calls).then(function () { loaded = true; paint(); }).then(function () { loading = null; }, function () { loading = null; });
     return loading;
@@ -261,9 +357,9 @@
     box.innerHTML = ui.sum([['Signed in as', wait || (me && me.emailHint)], ['Profile', wait || (v('name') ? 'Saved' : 'Not set')],
       ['Player name', wait || player.name || (player.read || !engine() ? 'Not set' : 'Not reachable')],
       ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : ' (opens soon)') : 'None yet')],
-      ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
+      ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')], ['Wallets', wait || walletSummary()]]) +
       (merchant ? '<div class="btn-row"><a class="btn btn-primary" href="' + PRODUCTS + '">Your products</a></div>' : '') +
-      '<div class="btn-row"><button class="btn" type="button" data-go="profile">Change player name</button></div>' +
+      '<div class="btn-row"><button class="btn" type="button" data-go="profile">Change player name</button><button class="btn" type="button" data-go="wallets">Your wallets</button></div>' +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>' +
       '<div class="btn-row"><button class="btn" type="button" id="signupDelete" data-go="remove">Delete account</button></div>';
     root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page
@@ -271,7 +367,14 @@
       A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
     };
   }
-  function reset() { loaded = false; me = merchant = seller = payouts = null; player = { read: false, name: '' }; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
+  /** "2 linked, revenue 8czQ…vfGF", for the account panel */
+  function walletSummary() {
+    var n = wallets ? wallets.wallets.length : 0, W = root.LiquidityWalletLink;
+    if (!n) return 'None linked';
+    var rev = wallets.roles.revenue;
+    return n + ' linked' + (rev && W ? ', revenue ' + W.short(rev) : '');
+  }
+  function reset() { loaded = false; me = merchant = seller = payouts = wallets = null; player = { read: false, name: '' }; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
   A.onChange(function (on) { if (on) load(); else reset(); });   // here, or another tab
 
   // ====================== 5. DEMO MODE ======================
@@ -288,7 +391,7 @@
   // Arriving from a header's "Open a store" (liquidity/core.js): #store opens the store setup, as #concierge, #profile and #player
   // open theirs. The hash is taken off first, so a reload doesn't open it again. session.js has already taken any #acct=
   // hand-off code out of the address by now, so "#store&acct=..." reads as #store.
-  var ARRIVE = { store: 'business', concierge: 'concierge', profile: 'profile', player: 'profile' };   // #player: Blinko's CHANGE MY NAME
+  var ARRIVE = { store: 'business', concierge: 'concierge', profile: 'profile', player: 'profile', wallets: 'wallets' };   // #player: Blinko's CHANGE MY NAME
   var arriving = ARRIVE[(root.location.hash || '').replace(/^#/, '').split('&')[0]];
   if (arriving) {
     try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* old browser */ }
