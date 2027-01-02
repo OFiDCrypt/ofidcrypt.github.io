@@ -1,10 +1,10 @@
 # Pictures of the way in to the sign-up page (headers, phone menus, store setup's Store email) at 320 and 412 px, before
 # (redesign) and after (signup-way-in), plus the "Your store is set up" email sample. Side branch signup-way-in-shots only
-# (never merged). Pushes the pictures to player-name-mock-shots-pics. Builds and publishes nothing.
+# (never merged). Pushes the pictures to player-name-shots-pics. Builds and publishes nothing.
 name: Player name mock pictures
 on:
   push:
-    branches: [player-name-mock-shots]
+    branches: [player-name-shots]
   workflow_dispatch:
 permissions:
   contents: write
@@ -33,6 +33,6 @@ jobs:
       - name: Push the pictures
         if: always()
         run: |
-          cd /tmp/shots && git init -q && git checkout -q -b player-name-mock-shots-pics && cp /tmp/r.txt result.txt
+          cd /tmp/shots && git init -q && git checkout -q -b player-name-shots-pics && cp /tmp/r.txt result.txt
           git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" player-name-mock-shots-pics
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" player-name-shots-pics

@@ -14,6 +14,12 @@ const stand = (page) => page.route('**/*', (route) => {
     if (u.pathname === '/v1/me') return route.fulfill(json({ id: 'acct', emailHint: 's\u2022\u2022\u2022@example.com' }));
     if (u.pathname === '/v1/me/profile') return route.fulfill(json({ profile: { name: 'Sam Lee', phone: '250 555 0100' } }));
   }
+  if (u.host === 'points.giddys.ca') {
+    if (u.pathname === '/v1/auth/refresh' || u.pathname === '/v1/auth/player-key') return route.fulfill(json({ accessToken: 'pt', refreshToken: 'prt2' }));
+    if (u.pathname === '/v1/me') return route.fulfill(json({ profile: { id: 'p1', name: 'Bouncy Otter', guest: false, nameChosen: true, level: 3, points: 1250, onLeaderboards: true }, lifetimePoints: 1250, apps: [] }));
+    if (u.pathname.startsWith('/v1/leaderboard')) return route.fulfill(json({ rows: [{ rank: 1, name: 'Bouncy Otter', value: 1250, isYou: true }], you: { rank: 1, value: 1250 } }));
+    return route.fulfill(json({}));
+  }
   if (/railway\.app$/.test(u.host)) {
     if (u.pathname === '/v1/commerce/me/merchant') return route.fulfill(json({ merchant: null }));
     if (u.pathname === '/v1/concierge/me/seller') return route.fulfill(json({ seller: null }));
@@ -21,7 +27,8 @@ const stand = (page) => page.route('**/*', (route) => {
   }
   return route.abort();
 });
-const SIGNED_IN = () => { localStorage.setItem('ofid.account', JSON.stringify({ refreshToken: 'rt' })); localStorage.setItem('lq:account-chip', JSON.stringify({ name: 'Sam Lee' })); };
+const SIGNED_IN = () => { localStorage.setItem('ofid.account', JSON.stringify({ refreshToken: 'rt' })); localStorage.setItem('lq:account-chip', JSON.stringify({ name: 'Sam Lee' }));
+  localStorage.setItem('lq:giddys-shop:account', JSON.stringify({ playerKey: 'pk', refreshToken: 'prt' })); };
 
 // The idea: the overview gains a Player name row, and the You step gains a Player name box under Full name.
 const OVERVIEW = () => {
@@ -47,21 +54,21 @@ const YOU_STEP = () => {
   full.after(pn);
 };
 
+// Real pages on this branch (player-name): no drawing in; 'after' = as built. Leaderboard is giddys.ca's page served locally.
 (async () => {
   const browser = await chromium.launch();
-  const shot = async (name, url, change) => {
-    const ctx = await browser.newContext({ viewport: { width: 412, height: 860 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+  const shot = async (name, url, h = 860, scroll = null) => {
+    const ctx = await browser.newContext({ viewport: { width: 412, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
     const page = await ctx.newPage();
     await page.addInitScript(SIGNED_IN); await stand(page);
-    await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(2500);
-    for (const tag of ['before', 'after']) {
-      if (tag === 'after') { await page.evaluate(change); await page.waitForTimeout(300); }
-      await page.screenshot({ path: path.join(out, `${tag}-${name}.png`) });
-      console.log(tag, name);
-    }
+    await page.goto(url, { waitUntil: 'load' }); await page.waitForTimeout(3000);
+    if (scroll) { await page.evaluate((sel) => { const e = document.querySelector(sel); if (e) e.scrollIntoView({ block: 'center' }); }, scroll); await page.waitForTimeout(500); }
+    await page.screenshot({ path: path.join(out, `real-${name}.png`) });
+    console.log('real', name);
     await ctx.close();
   };
-  await shot('account-overview', `${base}/pages/signup.html`, OVERVIEW);
-  await shot('you-step', `${base}/pages/signup.html#profile`, YOU_STEP);
+  await shot('account-overview', `${base}/pages/signup.html`);
+  await shot('you-step', `${base}/pages/signup.html#player`);
+  await shot('leaderboard-panel', `${base}/leaderboard.html#points`, 860, '.lq-optin');
   await browser.close();
 })();
