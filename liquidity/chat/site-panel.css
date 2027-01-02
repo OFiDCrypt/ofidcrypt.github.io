@@ -28,6 +28,8 @@
 @keyframes askgDot { 0%, 80%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
 .askg-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -2px; }
 .askg-links a { font-size: 13px; padding: 5px 11px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); color: var(--ink); text-decoration: none; }
+.askg-links .askg-report { margin-left: auto; font-size: 12px; color: var(--ink-muted); }   /* small, at the row's end, under each answer */
+.askg-links .askg-report:disabled { text-decoration: none; cursor: default; }
 .askg-form { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .askg-form input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
 .askg-form button { padding: 0 16px; border-radius: 12px; border: 0; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
