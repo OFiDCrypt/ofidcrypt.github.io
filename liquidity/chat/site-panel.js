@@ -10,6 +10,11 @@
    and turns the check's own answers into lines the core already shows. Turnstile loads only when required
    (liquidity/chat/turnstile.js, removable). What should move into the core one day is marked "core:" below.
 
+   Kept chats (Madden, Jan 2, 2027): a signed-in account's chat carries across pages, with History, a restore prompt in a new visit and
+   an email transcript (chat-history.js keeps them on the points engine, chat-history-view.js shows History and Email inside this
+   drawer). A guest's chat is never kept, as before. The header: Online on the left, the title in the middle, Email and History on the
+   right (History is the round clock button of the wallet and Leaderboard, liquidity/history/history.css .hist-btn).
+
    Files beside this one: site-panel.css (the look), keyboard-pin.js (keeps the drawer on top of a phone keyboard while the
    text box has the cursor; loaded with this file, so it is ready before the keyboard starts to open), turnstile.js (the
    human check). The drawer itself (shade, page lock, closing by the line, the shade, a touch outside or Escape, the swipe
@@ -20,6 +25,8 @@
 import { pinAboveKeyboard } from "./keyboard-pin.js";
 import { readChosenCurrency } from "../currency.js"; // the currency the visitor chose in the wallet (CAD when none)
 import { createDrawer } from "../drawer.js"; // the shared drawer: shade, page lock, closing, swipe down (liquidity/drawer.js)
+import { createChatKeeper } from "./chat-history.js"; // kept chats for a signed-in account (points engine /v1/me/chats)
+import { mountHistoryView } from "./chat-history-view.js"; // History and Email, inside this drawer
 await import(new URL("../../apps/giddys-blinko/src/chat/chatCore.js", import.meta.url).href);
 const Core = globalThis.GiddyChatCore;
 
@@ -30,6 +37,14 @@ const WORDS = {
   send: "Send",
   off: "Chat isn't switched on yet. Check back soon. The docs have the basics in the meantime.",
   resting: "Giddy is resting for today. Check back tomorrow. The docs have the basics in the meantime.",
+  restore: "Pick up your last chat from",
+  restoreYes: "Restore",
+  restoreNo: "Start fresh",
+};
+// The header's two round buttons: the clock is history.css's (the wallet's and Leaderboard's history button), the envelope its pair
+const ICON = {
+  history: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  email: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg>',
 };
 // Email addresses an answer may turn into mail buttons (core: these could move into the core's WORDS one day so the game's
 // panel gets them too). Add an address here when Giddy is told about a new one in giddy-key-swaps knowledge.js.
@@ -109,6 +124,12 @@ function addStyles() {
   link.rel = "stylesheet";
   link.href = new URL("site-panel.css", import.meta.url).href;
   document.head.append(link);
+  const hist = new URL("../history/history.css", import.meta.url).href; // .hist-btn, the round clock button's look
+  if (![...document.querySelectorAll('link[rel="stylesheet"]')].some((l) => l.href === hist)) {
+    const h = document.createElement("link");
+    h.rel = "stylesheet"; h.href = hist;
+    document.head.append(h);
+  }
 }
 
 export function mount({ anchor, fetch } = {}) {
@@ -124,7 +145,7 @@ export function mount({ anchor, fetch } = {}) {
     lock: "ask-giddy",
     onToggle: (on) => onToggle(on),
     html: `<button class="tabs-drawer-line" type="button" aria-label="Close"></button>
-    <header><span class="askg-side" aria-hidden="true"></span><h2 id="askgT"><span class="askg-emoji" aria-hidden="true">💬</span>Ask Giddy</h2><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span></header>
+    <header><span class="askg-dot" aria-live="polite"><i></i><b>Offline</b></span><h2 id="askgT"><span class="askg-emoji" aria-hidden="true">💬</span>Ask Giddy</h2><span class="askg-tools"><button class="hist-btn askg-tool" type="button" data-askg="email" title="Email transcript" aria-label="Email transcript">${ICON.email}</button><button class="hist-btn askg-tool" type="button" data-askg="history" title="Chat history" aria-label="Chat history">${ICON.history}</button></span></header>
     <div class="askg-log" aria-live="polite"></div>
     <form class="askg-form"><input name="q" maxlength="${Core.MAX_CHARS}" autocomplete="off" enterkeyhint="send" aria-label="Your question"><button type="submit">${WORDS.send}</button></form>`,
   });
@@ -142,6 +163,7 @@ export function mount({ anchor, fetch } = {}) {
   form.before(checkBox); // Turnstile's box, if it ever has to be ticked, sits just above the text box
   const guarded = guardedFetch(withCurrency(fetch || globalThis.fetch.bind(globalThis)), checkBox);
 
+  const keeper = createChatKeeper({ place: PLACE });
   const talk = new Core.Conversation({
     url: Core.DEFAULT_URL,
     place: PLACE,
@@ -191,6 +213,7 @@ export function mount({ anchor, fetch } = {}) {
       if (row) log.append(row);
       if (item.who === "giddy" && item.at && !item.thinking) typeOut(b, item, row);
     }
+    if (keeper.offer && !talk.said.length) log.append(offerRow(keeper.offer));
     busy(talk.busy);
     log.scrollTop = log.scrollHeight;
   }
@@ -209,6 +232,34 @@ export function mount({ anchor, fetch } = {}) {
     step();
   }
   function busy(on) { sendBtn.disabled = on; }
+
+  // ---------- kept chats (signed-in accounts only) ----------
+  // core: Conversation has no way to be handed earlier lines yet, so a kept chat goes into its `said` list here (the same shape it keeps)
+  const showKept = (lines) => { talk.said = (lines || []).map((l) => ({ who: l.who, text: l.text })); render(); };
+  // The restore prompt, once in a new visit, under the greeting while nothing has been asked
+  function offerRow(chat) {
+    const row = document.createElement("div");
+    row.className = "askg-offer";
+    const words = document.createElement("span");
+    words.textContent = `${WORDS.restore} ${new Date(chat.updatedAt).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}?`;
+    const yes = document.createElement("button"); yes.type = "button"; yes.className = "askg-act primary"; yes.textContent = WORDS.restoreYes;
+    const no = document.createElement("button"); no.type = "button"; no.className = "askg-act"; no.textContent = WORDS.restoreNo;
+    yes.addEventListener("click", async () => { yes.disabled = true; try { showKept(await keeper.use(chat.id)); } catch { keeper.answered(); render(); } });
+    no.addEventListener("click", () => { keeper.answered(); render(); });
+    row.append(words, yes, no);
+    return row;
+  }
+  const view = mountHistoryView({ box: el, keeper, line, onContinue: showKept });
+  el.querySelector('[data-askg="history"]').addEventListener("click", () => view.history());
+  el.querySelector('[data-askg="email"]').addEventListener("click", () => view.email());
+  let resumed = false;
+  const resume = async () => { if (resumed) return; resumed = true; const lines = await keeper.resume(); if (lines) showKept(lines); else render(); };
+  // Signed out (here or in another tab): the kept chat leaves the screen, so the next person on this device doesn't see it
+  keeper.onAccount(() => {
+    if (keeper.account().signedIn) return;
+    if (keeper.current() || keeper.offer) { keeper.clear(); keeper.offer = null; showKept([]); }
+    view.close();
+  });
   function showService(state) {
     dot.classList.toggle("on", state === "online");
     dot.querySelector("b").textContent = state === "online" ? talk.words.online : talk.words.offline;
@@ -219,7 +270,7 @@ export function mount({ anchor, fetch } = {}) {
     const q = input.value.trim();
     if (!q || talk.busy) return;
     input.value = "";
-    talk.send(q);
+    talk.send(q).then((item) => keeper.save(q, item));
   });
 
   // ---------- opening and closing ----------
@@ -253,8 +304,10 @@ export function mount({ anchor, fetch } = {}) {
     btn?.setAttribute("aria-expanded", String(on)); // the lower nav's chat button shows as on while the chat is open
     if (on) {
       talk.checkService(); // a GET, never a question: free, counts against no limit
+      resume(); // the first open on a page: this tab's kept chat, or the restore prompt in a new visit
       el.focus({ preventScroll: true }); // the drawer, not the text box: no keyboard until the text box is tapped
     } else {
+      view.close();
       if (document.activeElement === input) input.blur();
       unpinKeys();
       if (el.contains(document.activeElement)) btn?.focus({ preventScroll: true });

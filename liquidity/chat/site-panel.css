@@ -1,12 +1,15 @@
 /* Ask Giddy, the website's panel (liquidity/chat/site-panel.js). The drawer itself is .tabs-drawer in liquidity/tabs.css.
    --lift and --room are set by the keyboard pin (liquidity/chat/keyboard-pin.js) while a keyboard is up. */
 .askg { display: flex; flex-direction: column; height: min(62vh, 520px, var(--room, 100vh)); padding-bottom: 12px; bottom: calc(var(--tabs-h, 0px) + var(--lift, 0px)); }
-/* Header: "💬 Ask Giddy" in the middle, the Online dot on the right, no close button (the line, the shade, a swipe down
-   or the chat button close it). The empty left column matches the right one so the title stays centred. */
+/* Header: the Online dot on the left, "💬 Ask Giddy" in the middle, Email and History on the right (Madden, Jan 2, 2027), no close
+   button (the line, the shade, a swipe down or the chat button close it). Equal side columns keep the title centred. */
 .askg header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 0 0 10px; cursor: grab; user-select: none; -webkit-user-select: none; }
+.askg-tools { justify-self: end; display: inline-flex; gap: 6px; }
+.askg-tool { width: 34px; height: 34px; }
+.askg-tool svg { width: 16px; height: 16px; }
 .askg h2 { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: 700; color: var(--ink); white-space: nowrap; }
 .askg-emoji { font-size: 17px; line-height: 1; }
-.askg-dot { justify-self: end; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); }
+.askg-dot { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); }
 .askg-dot i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-muted); opacity: .6; transition: background .3s ease, opacity .3s ease; }
 .askg-dot.on i { background: #3ddc84; opacity: 1; }
 .askg-dot b { font-weight: 400; }
@@ -40,3 +43,31 @@
 .tabs a[data-ask-giddy][aria-expanded="true"] { color: #fff; transition-delay: 0s; }
 .tabs a[data-ask-giddy][aria-expanded="true"]::before { opacity: 1; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .tabs a[data-ask-giddy], .tabs a[data-ask-giddy]::before { transition: none; } }
+/* Kept chats (chat-history.js, chat-history-view.js): the restore prompt under the greeting, and the History / Email views that
+   take the log's place inside the drawer. Site colours only. */
+.askg-offer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 14px; font-size: 14px; color: var(--ink-soft); }
+.askg-offer span { flex: 1 1 100%; }
+.askg-act { min-height: 34px; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.askg-act.primary { border-color: transparent; background: var(--brand); color: #fff; }
+.askg-act:disabled { opacity: .5; cursor: default; }
+.askg-link { padding: 4px 2px; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.askg-danger.askg-link { color: var(--ink-soft); }
+.askg-act.askg-danger { border-color: #e5484d; color: #e5484d; background: transparent; }
+.askg-view { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.askg-view[hidden], .askg-log[hidden], .askg-form[hidden], .askg-check[hidden] { display: none; }
+.askg-view-top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; margin-bottom: 8px; }
+.askg-view-top h3 { margin: 0; font-size: 15px; text-align: center; color: var(--ink); }
+.askg-view-top::after { content: ""; width: 40px; }   /* balances Back, so the heading stays centred */
+.askg-view-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.askg-view-note { margin: 0; font-size: 14px; line-height: 1.4; color: var(--ink-soft); }
+.askg-view-note:empty { display: none; }
+.askg-chats { display: grid; gap: 8px; }
+.askg-chat { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.askg-chat b { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.askg-chat span { font-size: 12px; color: var(--ink-muted); }
+.askg-view-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-muted); }
+.askg-kept { flex: none; overflow: visible; padding-right: 0; }
+.askg-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.askg-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); }
+.askg-mail { border-top: 0; padding-top: 0; }
+.askg-signin { max-width: none; }
