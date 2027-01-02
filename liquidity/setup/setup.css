@@ -156,6 +156,12 @@
 .wel .wi { position: relative; }
 .wel .wbot { position: relative; z-index: 1; background: var(--surface-strong); }
 .wel .wi > .nav-pop { position: absolute; z-index: 0; }
+/* The same words in the step itself, where a risen message would cover a field (setup.js note) */
+.setup-note { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--ink); font: 700 15px/1.3 var(--font); animation: setup-fade .3s ease both; transition: opacity .4s ease; }
+.setup-note::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--live); }
+.setup-note.is-gone { opacity: 0; }
+/* The hidden number field that keeps the number pad up while the code is emailed (setup.js carryKeyboard) */
+.setup-carry { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; font-size: 16px; pointer-events: none; }
 
 /* ================================================================
    End of liquidity/setup/setup.css

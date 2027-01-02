@@ -70,7 +70,7 @@
     $('setupClose').addEventListener('click', function () { keep(); close(); });
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { keep(); close(); } });
     wireCode($('setupBody'));
-    if (coarse) { $('setupCardBody').addEventListener('focusin', keepInSight); $('setupCardBody').addEventListener('focusout', typed); holdFoot(); }
+    if (coarse) { el.addEventListener('pointerdown', function () { tapped = Date.now(); }, true); $('setupCardBody').addEventListener('focusin', keepInSight); $('setupCardBody').addEventListener('focusout', typed); holdFoot(); }
   }
   // While open on a phone, the card follows what's visible (the keyboard shrinks it), so nothing scrolls out at the top
   var vv = root.visualViewport;
@@ -96,8 +96,10 @@
     if (on && !told()) { el.classList.add('is-typing'); el.style.setProperty('--setup-top', '0px'); el.style.setProperty('--setup-h', Math.round(root.innerHeight * KEYBOARD_LINE) + 'px'); }
     if (!on && el.classList.contains('is-typing')) { el.classList.remove('is-typing'); el.style.removeProperty('--setup-h'); fit(); }
   }
+  var tapped = 0;   // when a finger last went down on the card: focus that follows it opens the keyboard; a focus set by the page alone doesn't
   function keepInSight(e) {
     var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f || !e.target.matches('input, select, textarea')) return;
+    if (!carried && !told() && Date.now() - tapped > 1200) return;   // no keyboard came up, so nothing moves
     var card = $('setupCardBody');
     root.setTimeout(function () {   // after the keyboard has come up
       if (!el || el.hidden || !card.contains(doc.activeElement)) return;
@@ -164,6 +166,8 @@
     // On a computer the first field takes the cursor. On a phone only the code boxes do (the keyboard would otherwise jump up on
     // every step and push the step's words out of sight)
     if (first && !say && (!coarse || first.dataset.code != null)) first.focus({ preventScroll: true });
+    else if (carried && doc.activeElement === carry) carry.blur();
+    carried = false;
   }
   function keep() {
     if (!el) return;
@@ -184,10 +188,20 @@
     var p = doc.createElement('small'); p.className = 'setup-err'; p.setAttribute('role', 'alert'); p.textContent = msg; f.appendChild(p);
     var input = f.querySelector('input, select'); if (input) input.focus();
   }
+  // iPhone opens a keyboard only inside a tap, and the code boxes appear after the code is emailed, well after the tap. So a step
+  // whose Next brings up the code boxes (keepKeyboard) puts the cursor in a hidden number field during the tap, and draw()
+  // moves it on to the first box: the number pad stays up and can offer the code from Mail (Madden, Jan 2).
+  var carry = null;
+  function carryKeyboard() {
+    if (!carry) { carry = doc.createElement('input'); carry.type = 'text'; carry.setAttribute('inputmode', 'numeric'); carry.setAttribute('aria-hidden', 'true'); carry.tabIndex = -1; carry.className = 'setup-carry'; el.appendChild(carry); }
+    carry.focus({ preventScroll: true }); carried = true;
+  }
+  var carried = false;
   function next() {
     if (busy) return;
     keep();
     var st = flow.steps[at], go;
+    if (coarse && st.keepKeyboard && st.keepKeyboard()) carryKeyboard();
     try { go = st.next ? st.next(V) : true; } catch (e) { showError(e); return; }
     busy = true; $('setupNext').setAttribute('aria-busy', 'true');
     Promise.resolve(go).then(function (ok) {
@@ -256,9 +270,22 @@
     if (!pops[where]) pops[where] = import(new root.URL('../nav-pop.js', here).href).then(function (m) { return m.createNavPop(box, { from: from }); }, function () { return null; });
     return pops[where];
   }
+  // In the card it rises from behind Back and Next only where that leaves every field clear; otherwise the words show in the
+  // step itself, under its fields, and fade after a moment (Madden, Jan 2: the message covered the code boxes)
+  var POP_ROOM = 64;   // px the risen message takes above the Back and Next row
+  function covers() {
+    var line = el.querySelector('.wbot').getBoundingClientRect().top - POP_ROOM;
+    return [].some.call($('setupBody').querySelectorAll('.cq-field, .cq-choice, .setup-plan, button'), function (f) { var r = f.getBoundingClientRect(); return r.height && r.bottom > line && r.top < line + POP_ROOM; });
+  }
+  function note(text) {
+    var n = doc.createElement('p'); n.className = 'setup-note'; n.setAttribute('role', 'status'); n.textContent = text;
+    $('setupBody').appendChild(n);
+    root.setTimeout(function () { n.classList.add('is-gone'); root.setTimeout(function () { n.remove(); }, 400); }, 2400);
+  }
   function toast(text) {
     if (!here) return;
     var inCard = el && el.classList.contains('on'), box;
+    if (inCard && covers()) { note(text); return; }
     if (inCard && !pops.card) { box = doc.createElement('div'); box.setAttribute('role', 'status'); el.querySelector('.wi').insertBefore(box, el.querySelector('.wbot')); }
     if (!inCard && !pops.page) { box = doc.createElement('div'); box.setAttribute('role', 'status'); doc.body.appendChild(box); }
     pop(inCard ? 'card' : 'page', box, inCard ? el.querySelector('.wbot') : null).then(function (say) { if (say) say(text); });

@@ -30,7 +30,7 @@
   // One step at the start of every setup while signed out: the email, then the six code boxes. Once signed in it stays in the
   // bar as done (Back doesn't return to it), so the step bar and the dots keep counting on. Signed in already, it's left out.
   var sent = false;
-  var SIGN_IN = { name: 'Sign in', once: true, ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
+  var SIGN_IN = { name: 'Sign in', once: true, keepKeyboard: function () { return !sent; }, ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
     body: function () {
       return '<div class="setup-sign">' + ui.field('email', 'Email', { type: 'email', ph: 'you@example.com', ac: 'email' }) +
         (sent ? ui.code() + '<button class="setup-again" type="button" data-again>Send a new code</button>' : '') + '</div>';
