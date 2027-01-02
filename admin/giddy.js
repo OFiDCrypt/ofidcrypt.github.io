@@ -40,7 +40,11 @@
   $('undo').addEventListener('click', () => { fill(saved); changed(); });
   $('save').addEventListener('click', async () => {
     const n = read();
-    const what = `${n.pauseBelowCad > 0 ? `Checkout pauses GIDDY while it trades under $${n.pauseBelowCad.toFixed(2)} CAD` : 'Checkout never pauses GIDDY'}, ${n.maxOrderCad > 0 ? `and GIDDY pays orders up to $${n.maxOrderCad.toFixed(2)} CAD` : 'with no order cap'}. GIDDY stays at 1 CAD.`;
+    const pause = n.pauseBelowCad > 0
+      ? `Checkout pauses GIDDY while it trades under $${n.pauseBelowCad.toFixed(2)} CAD`
+      : 'Checkout never pauses GIDDY';
+    const cap = n.maxOrderCad > 0 ? `and GIDDY pays orders up to $${n.maxOrderCad.toFixed(2)} CAD` : 'with no order cap';
+    const what = `${pause}, ${cap}. GIDDY stays at 1 CAD.`;
     if (!(await confirmChange('Save the GIDDY guards?', what))) return;
     $('save').disabled = true;
     try {

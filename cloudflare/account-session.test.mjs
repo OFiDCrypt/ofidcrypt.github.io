@@ -54,7 +54,10 @@ test('#acct=CODE leaves the address before anything is asked, then signs in', as
 });
 
 test('goTo carries the sign-in to our own sites only', async () => {
-  const p = load({ mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) }, answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : path === '/v1/auth/handoff/new' ? { status: 200, body: { code: 'ho_abc' } } : { status: 404, body: {} }) });
+  const p = load({
+    mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) },
+    answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : path === '/v1/auth/handoff/new' ? { status: 200, body: { code: 'ho_abc' } } : { status: 404, body: {} }),
+  });
   await p.A.ready;
   p.A.goTo('https://example.com/x');
   p.A.goTo('https://shop.giddys.ca/#cart');
@@ -63,7 +66,10 @@ test('goTo carries the sign-in to our own sites only', async () => {
 });
 
 test('signed out everywhere: the kept sign-in goes, even if the server can\u2019t be reached', async () => {
-  const p = load({ mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) }, answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : { status: 200, body: { signedOut: true, sessions: 3 } }) });
+  const p = load({
+    mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) },
+    answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : { status: 200, body: { signedOut: true, sessions: 3 } }),
+  });
   await p.A.ready;
   assert.equal((await p.A.signOutAll()).sessions, 3);
   assert.equal(p.mem[KEY], undefined);
@@ -71,7 +77,11 @@ test('signed out everywhere: the kept sign-in goes, even if the server can\u2019
 });
 
 test('the website counts the shared account as signed in with the points engine off', async () => {
-  const p = load({ withSite: true, mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) }, answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : { status: 200, body: { token: 'et' } }) });
+  const p = load({
+    withSite: true,
+    mem: { [KEY]: JSON.stringify({ refreshToken: 'rt_0' }) },
+    answer: (path) => (path === '/v1/auth/refresh' ? fresh(1) : { status: 200, body: { token: 'et' } }),
+  });
   await p.A.ready;
   assert.equal(p.S.signedIn(), true);
   const r = await p.S.call('GET', '/v1/me');

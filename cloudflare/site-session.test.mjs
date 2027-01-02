@@ -71,7 +71,10 @@ test('signed in = a key here and an email account (the flag, or the cached accou
 });
 
 test('arriving with #signin=CODE: the code leaves the address at once, signs in, and the page hears it', async () => {
-  const p = loadPage({ hash: '#points&signin=AB12CD', answer: (path) => (path === '/v1/link/redeem' ? { status: 200, body: { accessToken: 'at', refreshToken: 'rt', playerKey: 'pk_new', me: emailMe } } : { status: 404, body: {} }) });
+  const p = loadPage({
+    hash: '#points&signin=AB12CD',
+    answer: (path) => (path === '/v1/link/redeem' ? { status: 200, body: { accessToken: 'at', refreshToken: 'rt', playerKey: 'pk_new', me: emailMe } } : { status: 404, body: {} }),
+  });
   assert.equal(p.replaced(), '/wallet.html#points', 'the code is out of the address before anything is asked');
   await new Promise((r) => setTimeout(r, 10));
   assert.deepEqual(p.calls.map((c) => [c.m, c.path, c.body && c.body.code]), [['POST', '/v1/link/redeem', 'AB12CD']]);
@@ -92,7 +95,10 @@ test('a browser already signed in ignores a carried code; a wrong-looking code i
 
 test('a tap on a link to another of our sites, while signed in, carries a one-time code; other links are left alone', async () => {
   const p = loadPage({ mem: { [KEY]: JSON.stringify({ playerKey: 'pk', refreshToken: 'rt' }), [FLAG]: '1' }, answer: (path) => (
-    path === '/v1/auth/refresh' ? { status: 200, body: { accessToken: 'at', refreshToken: 'rt2' } } : path === '/v1/link/code' ? { status: 201, body: { code: 'ZX98QW' } } : { status: 404, body: {} }) });
+    path === '/v1/auth/refresh' ? {
+      status: 200,
+      body: { accessToken: 'at', refreshToken: 'rt2' },
+    } : path === '/v1/link/code' ? { status: 201, body: { code: 'ZX98QW' } } : { status: 404, body: {} }) });
   const tap = (href) => {
     let stopped = false;
     const a = { href, target: '', hasAttribute: () => false };

@@ -80,7 +80,11 @@ assert.doesNotMatch(doorRobots.body, /Sitemap:/);
 assert.equal((await run('https://blog.giddys.ca/sitemap.xml')).status, 404);
 
 // The blog's latest.json can be read from another address (the Giddy's Shop app's Read list); other files can't
-const openFeed = async (address) => (await onRequest({ request: new Request(address), env: { ASSETS }, next: async () => ASSETS.fetch(new Request(address)) })).headers.get('Access-Control-Allow-Origin');
+const openFeed = async (address) => (await onRequest({
+  request: new Request(address),
+  env: { ASSETS },
+  next: async () => ASSETS.fetch(new Request(address)),
+})).headers.get('Access-Control-Allow-Origin');
 assert.equal(await openFeed('https://blog.ofidcrypt.com/latest.json'), '*');
 assert.equal(await openFeed('https://blog.giddys.ca/latest.json'), '*');
 assert.equal(await openFeed('https://blog-x.giddys-ofidcrypt.pages.dev/blog/latest.json'), '*');
@@ -168,7 +172,11 @@ assert.equal(isAdminPath('/cashlinks'), false);
 
 // A stand-in Cloudflare Access: one RSA key, its certs address, and signed tokens
 const TEAM = 'giddys.cloudflareaccess.com', AUD = 'aud-test-123';
-const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+const { publicKey, privateKey } = await crypto.subtle.generateKey(
+  { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+  true,
+  ['sign', 'verify'],
+);
 const jwk = { ...(await crypto.subtle.exportKey('jwk', publicKey)), kid: 'k1', alg: 'RS256' };
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (u) => String(u) === `https://${TEAM}/cdn-cgi/access/certs` ? new Response(JSON.stringify({ keys: [jwk] }), { status: 200 }) : new Response('no', { status: 404 });

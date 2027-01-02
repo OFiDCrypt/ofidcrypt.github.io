@@ -27,6 +27,18 @@
     $('saveBarText').textContent = dirty ? `Not saved yet: ${bank.quizzes.length} quizzes, ${countQs(bank)} questions` : '';
     renderQuizzes();
   }
+  // The True and False choices of a true-or-false question, with its answer picked.
+  const trueFalseOptions = (q) => ['True', 'False']
+    .map((v) => `<option value="${v}"${q.choices[0] === v ? ' selected' : ''}>${v}</option>`).join('');
+  // A question's answers as the list shows them: the right one first, ticked.
+  const answersLine = (q, tf) => {
+    const right = `<span class="is-right">✓ ${esc(q.choices[0])}</span>`;
+    return tf ? `${right} <span class="admin-tag">True or false</span>` : `${right} · ${q.choices.slice(1).map(esc).join(' · ')}`;
+  };
+  // The buttons under an open quiz.
+  const QUIZ_BUTTONS = '<button class="btn z-add" type="button">Add a question</button>'
+    + '<button class="btn z-addtf" type="button">Add true or false</button>'
+    + '<button class="btn btn-ghost z-del" type="button">Delete quiz</button>';
   function questionRow(z, q, i) {
     const key = `${z.id}:${i}`;
     if (editing === key) {
@@ -34,7 +46,7 @@
       return `<div class="admin-q admin-q-edit" data-q="${i}">
         <textarea class="admin-input q-text" rows="2" maxlength="300" placeholder="Question">${esc(q.q)}</textarea>
         ${tf ? `<label class="admin-field">The statement is
-            <select class="admin-input q-tf"><option value="True"${q.choices[0] === 'True' ? ' selected' : ''}>True</option><option value="False"${q.choices[0] === 'False' ? ' selected' : ''}>False</option></select></label>`
+            <select class="admin-input q-tf">${trueFalseOptions(q)}</select></label>`
           : q.choices.map((c, k) => `<input class="admin-input q-choice" data-k="${k}" maxlength="120" value="${esc(c)}" placeholder="${k ? 'Wrong answer' : 'Right answer'}">`).join('')}
         <input class="admin-input q-note" maxlength="300" value="${esc(q.note)}" placeholder="Why (shown after the answer, optional)">
         <div class="admin-row"><button class="btn btn-primary q-done" type="button">Done</button><button class="btn btn-ghost q-cancel" type="button">Cancel</button></div>
@@ -44,7 +56,7 @@
     return `<div class="admin-q${q.on === false ? ' is-off' : ''}" data-q="${i}">
       <div class="admin-q-top"><strong>${esc(q.q)}</strong>
         <label class="admin-toggle admin-toggle-sm" title="Ask this question"><input type="checkbox" class="q-on" ${q.on !== false ? 'checked' : ''}><span class="admin-switch"></span></label></div>
-      <p class="admin-q-answers">${tf ? `<span class="is-right">✓ ${esc(q.choices[0])}</span> <span class="admin-tag">True or false</span>` : `<span class="is-right">✓ ${esc(q.choices[0])}</span> · ${q.choices.slice(1).map(esc).join(' · ')}`}</p>
+      <p class="admin-q-answers">${answersLine(q, tf)}</p>
       ${q.note ? `<p class="admin-q-note">💡 ${esc(q.note)}</p>` : ''}
       <div class="admin-row admin-q-btns"><button class="btn btn-ghost q-edit" type="button">Edit</button><button class="btn btn-ghost q-del" type="button">Delete</button></div>
     </div>`;
@@ -64,7 +76,7 @@
             <label class="admin-field">Asked in <select class="admin-input z-where">${Object.entries(WHERE).map(([k, v]) => `<option value="${k}"${z.where === k ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
           </div>
           <div class="admin-qs">${z.questions.map((q, i) => questionRow(z, q, i)).join('') || '<p class="admin-empty">No questions yet.</p>'}</div>
-          <div class="admin-row"><button class="btn z-add" type="button">Add a question</button><button class="btn z-addtf" type="button">Add true or false</button><button class="btn btn-ghost z-del" type="button">Delete quiz</button></div>
+          <div class="admin-row">${QUIZ_BUTTONS}</div>
         </div>` : ''}
       </div>`).join('') : '<p class="admin-empty">No quizzes yet. Make one with Grok, import questions, or start a new quiz.</p>';
   }
@@ -124,7 +136,10 @@
   // ---------- import ----------
   $('importOpen').addEventListener('click', () => { $('importCard').hidden = false; $('importCard').scrollIntoView({ behavior: 'smooth' }); });
   $('importClose').addEventListener('click', () => { $('importCard').hidden = true; });
-  $('importFile').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('importText').value = await f.text(); if (!$('importName').value) $('importName').value = f.name.replace(/\.[^.]+$/, ''); });
+  $('importFile').addEventListener(
+    'change',
+    async e => { const f = e.target.files[0]; if (!f) return; $('importText').value = await f.text(); if (!$('importName').value) $('importName').value = f.name.replace(/\.[^.]+$/, ''); },
+  );
   $('importGo').addEventListener('click', () => {
     const r = window.TriviaImport.parse($('importText').value);
     if (r.error) return void ($('importStatus').textContent = r.error);
@@ -198,7 +213,10 @@
   });
   $('savePoints').addEventListener('click', async () => {
     const activities = {};
-    document.querySelectorAll('#points [data-t]').forEach(r => { activities[r.dataset.t] = { points: Number(r.querySelector('.p-pts').value), perDay: Number(r.querySelector('.p-day').value) }; });
+    document.querySelectorAll('#points [data-t]').forEach(r => { activities[r.dataset.t] = {
+      points: Number(r.querySelector('.p-pts').value),
+      perDay: Number(r.querySelector('.p-day').value),
+    }; });
     const dailyCap = { points: Number($('capPts').value), events: Number($('capEv').value) };
     const lines = Object.entries(activities).map(([t, a]) => `${ACTIVITY_NAMES[t] || t}: ${a.points} points, up to ${a.perDay} a day`).join('\n') + `\nDaily cap: ${dailyCap.points} points, ${dailyCap.events} paid events`;
     if (!(await confirmChange('Save the trivia points?', lines))) return renderSettings();

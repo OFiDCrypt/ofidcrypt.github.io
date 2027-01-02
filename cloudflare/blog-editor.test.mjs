@@ -85,10 +85,17 @@ globalThis.fetch = async (input, init = {}) => {
     if (!decide && method === 'GET') return d ? reply(200, { draft: d }) : reply(404, { error: { message: 'no draft' } });
     if (!decide && method === 'POST') {
       const b = JSON.parse(init.body);
-      held.set(slug, { slug, title: b.title, meta: b.meta, md: b.md, source: b.source, status: 'waiting', note: d?.note || null, updatedAt: new Date().toISOString() });
+      held.set(
+        slug,
+        { slug, title: b.title, meta: b.meta, md: b.md, source: b.source, status: 'waiting', note: d?.note || null, updatedAt: new Date().toISOString() },
+      );
       return reply(200, { draft: held.get(slug) });
     }
-    if (!decide && method === 'DELETE') { if (!d || d.status === 'approved') return reply(409, { error: { message: 'no' } }); held.delete(slug); return reply(200, { deleted: slug }); }
+    if (!decide && method === 'DELETE') {
+      if (!d || d.status === 'approved') return reply(409, { error: { message: 'no' } });
+      held.delete(slug);
+      return reply(200, { deleted: slug });
+    }
     const b = JSON.parse(init.body);
     if (!d || (b.decision === 'sent_back' && d.status !== 'waiting') || d.status === 'approved') return reply(409, { error: { message: `this draft is already ${d?.status}` } });
     Object.assign(d, { status: b.decision, note: b.note || d.note, ...(b.decision === 'approved' ? { md: '' } : {}) });
@@ -104,7 +111,11 @@ globalThis.fetch = async (input, init = {}) => {
 // ---------- R2 stand-in ----------
 const bucket = new Map();
 const MEDIA = {
-  async put(key, body, opts) { const bytes = new Uint8Array(await new Response(body).arrayBuffer()); bucket.set(key, { bytes, opts }); return { key, size: bytes.length }; },
+  async put(key, body, opts) {
+    const bytes = new Uint8Array(await new Response(body).arrayBuffer());
+    bucket.set(key, { bytes, opts });
+    return { key, size: bytes.length };
+  },
   async delete(key) { bucket.delete(key); },
 };
 

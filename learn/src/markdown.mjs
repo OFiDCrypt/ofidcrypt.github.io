@@ -34,4 +34,3 @@ export function inline(text, ctx = { prefix: '' }) {
   s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${esc(codes[+i])}</code>`);
   return s;
 }
-

@@ -43,7 +43,11 @@ await ok('no box when the server does not ask for one, or cannot be reached', as
 await ok('the box is shown with the server\'s site key, and gives and resets its answer', async () => {
   const box = { hidden: true };
   const calls = [];
-  const g = { render: (el, opts) => { calls.push(['render', el, opts.sitekey]); return 7; }, getResponse: (id) => (calls.push(['get', id]), 'answer'), reset: (id) => calls.push(['reset', id]) };
+  const g = {
+    render: (el, opts) => { calls.push(['render', el, opts.sitekey]); return 7; },
+    getResponse: (id) => (calls.push(['get', id]), 'answer'),
+    reset: (id) => calls.push(['reset', id]),
+  };
   const seen = [];
   const f = async (url) => { seen.push(String(url)); return { json: async () => ({ success: true, captcha: { required: true, siteKey: 'site-key' } }) }; };
   const b = await R.mountRedeemCheck(box, { fetch: f, load: async () => g });
@@ -55,7 +59,10 @@ await ok('the box is shown with the server\'s site key, and gives and resets its
 });
 
 await ok('a box that cannot load still counts as required, so no try goes without an answer', async () => {
-  const b = await R.mountRedeemCheck({ hidden: true }, { fetch: reply({ success: true, captcha: { required: true, siteKey: 'k' } }), load: async () => { throw new Error('blocked'); } });
+  const b = await R.mountRedeemCheck(
+    { hidden: true },
+    { fetch: reply({ success: true, captcha: { required: true, siteKey: 'k' } }), load: async () => { throw new Error('blocked'); } },
+  );
   assert.equal(b.required, true); assert.equal(b.token(), '');
 });
 

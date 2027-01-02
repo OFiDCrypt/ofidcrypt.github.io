@@ -16,7 +16,10 @@
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(
+        k,
+        v === true ? '' : v,
+      );
     }
     for (const c of kids) if (c) n.append(c);
     return n;
@@ -36,7 +39,13 @@
     return el('div', { class: 'cq-photos' }, r.photos.map((p) => {
       const img = el('img', { alt: `Photo ${p.position} of ${r.title}` });
       picture(r.id, p.id).then((u) => { if (u) img.src = u; });
-      return el('button', { type: 'button', 'aria-label': `Open photo ${p.position}`, onclick: () => { const d = $('photo'); d.querySelector('img').src = img.src; d.querySelector('img').alt = img.alt; d.showModal(); } }, [img]);
+      const open = () => {
+        const d = $('photo');
+        d.querySelector('img').src = img.src;
+        d.querySelector('img').alt = img.alt;
+        d.showModal();
+      };
+      return el('button', { type: 'button', 'aria-label': `Open photo ${p.position}`, onclick: open }, [img]);
     }));
   }
 

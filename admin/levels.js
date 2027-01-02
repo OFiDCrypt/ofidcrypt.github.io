@@ -12,7 +12,10 @@
   const el = (tag, attrs = {}, kids = []) => {
     const n = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
-      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+      if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(
+        k,
+        v === true ? '' : v,
+      );
     }
     for (const c of kids) if (c) n.append(c);
     return n;
@@ -56,7 +59,14 @@
       try {
         const one = await full();
         const slug = String(one.name || 'level').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'level';
-        download(`${slug}-${one.id}.json`, JSON.stringify({ format: 'blinko-level/1', name: one.name, palette: one.palette, swap: one.swap, level: Object.assign({ id: `built-${slug}`, version: 1 }, one.level) }, null, 2));
+        const file = {
+          format: 'blinko-level/1',
+          name: one.name,
+          palette: one.palette,
+          swap: one.swap,
+          level: Object.assign({ id: `built-${slug}`, version: 1 }, one.level),
+        };
+        download(`${slug}-${one.id}.json`, JSON.stringify(file, null, 2));
       } catch (err) { status(err.message, 'bad'); }
     };
     return el('div', { class: 'lv-btns' }, [open, file]);

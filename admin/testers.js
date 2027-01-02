@@ -49,7 +49,12 @@
   // Names for the rows tied to a player, from the live player table (an id ending finds its player)
   async function loadNames() {
     const ids = [...new Set(saved.map((r) => r.playerId).filter(Boolean))];
-    await Promise.all(ids.map(async (id) => { try { const [p] = await window.Admin.searchPlayers(id); if (p && p.id === id) names[id] = p.name; } catch { /* the id stays */ } }));
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const [p] = await window.Admin.searchPlayers(id);
+        if (p && p.id === id) names[id] = p.name;
+      } catch { /* the id stays */ }
+    }));
     if (ids.length) draw();
   }
   async function load() {
