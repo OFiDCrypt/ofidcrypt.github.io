@@ -32,7 +32,7 @@
   var SIGN_IN = { name: 'Sign in', ey: 'One account', h: 'Sign in once, use it everywhere', p: 'Giddy\u2019s, Concierge and your store all use it.',
     body: function () {
       return '<div class="setup-sign">' + ui.field('email', 'Email', { type: 'email', ph: 'you@example.com', ac: 'email' }) +
-        (sent ? ui.code() + '<button class="cq-link" type="button" data-again>Send a new code</button>' : '') + '</div>';
+        (sent ? ui.code() + '<button class="setup-again" type="button" data-again>Send a new code</button>' : '') + '</div>';
     },
     next: function () {
       var email = v('email').trim();
