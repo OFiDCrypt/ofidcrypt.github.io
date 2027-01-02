@@ -43,9 +43,10 @@
       { path: '/levels', name: 'Builder levels', edge: 'giddys', admin: 'giddys', desc: 'Levels testers sent from Blinko\u2019s world builder. Play one, then approve it or decline with a note.', related: [['https://blinko.giddys.ca/builder/', 'Builder'], ['/testing', 'Testing']] },
       { path: '/trivia', name: 'Trivia setup', edge: 'giddys', admin: 'giddys', desc: 'Quizzes, questions, points and Telegram sign-up for Giddy\u2019s trivia. Grok can draft a quiz.' }
     ] },
-    { id: 'content', name: 'Content', desc: 'The blog editor and the post ideas readers send.', pages: [
+    { id: 'content', name: 'Content', desc: { giddys: 'The blog editor and the post ideas readers send.', ofidcrypt: 'The blog editor, the post ideas readers send and the newsletter.' }, pages: [
       { path: '/blog', name: 'Blog editor', edge: 'both', desc: 'Write, publish and edit OFiDCrypt and Giddy\u2019s posts, with pictures and videos. Drafts stay off the blog.', related: [['https://blog.ofidcrypt.com/', 'Blog']] },
-      { path: '/suggestions', name: 'Blog suggestions', edge: 'ofid', desc: 'Post ideas from signed-in readers. Turn one into a draft, or decline with a note they see.', related: [['/blog', 'Blog editor'], ['https://blog.ofidcrypt.com/suggest', 'Suggest page']] }
+      { path: '/suggestions', name: 'Blog suggestions', edge: 'ofid', desc: 'Post ideas from signed-in readers. Turn one into a draft, or decline with a note they see.', related: [['/blog', 'Blog editor'], ['https://blog.ofidcrypt.com/suggest', 'Suggest page']] },
+      { path: '/newsletter', name: 'Newsletter', edge: 'ofid', admin: 'ofidcrypt', desc: 'Send yourself the test copy of the newsletter, to one address. Nothing goes to subscribers yet.' }
     ] },
     { id: 'testing', name: 'Testing', desc: 'Demo mode: testers, test wallets, the test shop and the test pages.', pages: [
       { path: '/testing', name: 'Testing', edge: 'both', admin: 'giddys', desc: 'Testers, test card drops, test token amounts, card series and NFT classes, with what\u2019s Demo and what\u2019s Live.' },
