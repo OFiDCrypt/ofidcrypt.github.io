@@ -5,10 +5,17 @@ A separate page for laying out levels: `apps/giddys-blinko/builder/index.html`. 
 ## What it does (first build)
 
 - Place **shelves** (any length 60 to 180), **spinners** (spinning clockwise or anticlockwise at slow, medium or fast, or stationary), **spikes** (start left or right, speed, random start spot) and **crates** on the game's 360 x 640 screen. Drag to move, with a 4 px snap.
-- **Themes** from the first build kit (asset sheets page 27): Giddy, Buster and Rex as they are today, plus Aurora, Sunset and Candy night. Each theme's shelf, spinner and spike look can be swapped.
+- **Themes** from the first build kit (asset sheets page 27): Giddy, Buster and Rex as they are today, plus Aurora, Sunset, Emerald, Deep sea, Candy night and Ringed planet. Each theme's shelf, spinner and spike look can be swapped.
 - **Rules check** as you build (asset sheets pages 16 to 18): spinner sweeps never overlap, wall, sky and character-line gaps, spike lanes, shelf spacing, crates on long enough shelves, object limits, and no trapped pockets. A failing piece is outlined in red; tapping a problem selects it.
 - **Test play** runs the level in the real game as a practice round, with nothing counted. It works even when a rule fails, after a warning, to see how it plays.
 - **Save and open** on this device, **export and import** a file in the same shape as level 1 plus its theme, **undo**, **mirror** left to right, start from **level 1** or **empty**.
+
+## Random, nubs and the ninth theme (Jan 2 2027)
+
+- **Random** (tool row, `js/random.js`): a level made on this device, free, no server. It lays out 2 to 4 shelves (sometimes a nub) and 1 to 3 crates, retried until they pass, then adds 2 to 4 spinners and 0 to 2 spikes one at a time, keeping each only while every rule in `js/rules.js` still passes. So a random level always passes the rules check. Each press is a new level; Undo brings back the last one.
+- **Nubs**: a shelf can be as short as 40. One shorter than 60 has to touch a side wall (rule "nub"). A crate still needs a shelf at least 80 long.
+- **Ringed planet** theme (PAL-09, asset sheets page 12) with its wallpaper WP-06 and ground GR-09.
+- The lopsided Crystal cluster spike (shape E) left the kit earlier on Jan 2; the seven shapes left are symmetrical, or turn evenly by design (shuriken, saw).
 
 ## Submit for review (Dec 29)
 
@@ -24,9 +31,10 @@ Spinner sizes (S, L, XL), alternating spinners, varying spikes, a fixed angle fo
 
 ## How it is put together
 
-- `js/loader.js` reads the script list from `../index.html` and loads the game's files in that order (so it never goes stale), then `js/kit.js`, `js/rules.js`, `js/app.js`, `js/review.js` and `js/submit.js`.
+- `js/loader.js` reads the script list from `../index.html` and loads the game's files in that order (so it never goes stale), then `js/kit.js`, `js/rules.js`, `js/random.js`, `js/app.js`, `js/review.js` and `js/submit.js`.
 - `js/kit.js`: the looks on offer, and a helper that turns a theme choice into a theme object the game already understands.
 - `js/rules.js`: the placement rules; also used by `tests/builder.test.js`.
+- `js/random.js`: the Random level, built only from pieces that pass `js/rules.js`; also run by `tests/builder.test.js`.
 - `assets/`: the kit's pictures (WebP). Bar and spike pictures are drawn at 4 art pixels per game pixel (`CONFIG.art.objectArtScale`).
 
 ## The two game hooks

@@ -13,7 +13,7 @@
 
   // The builder's own files, in order. review.js and submit.js only use what app.js puts on GBlinko.BuilderApp.
   // The ?v= on the newer files makes a phone fetch them fresh after a change (the page itself has no build number).
-  const OWN = ['js/kit.js?v=lq2', 'js/rules.js', 'js/app.js?v=lq2', 'js/review.js?v=1', 'js/submit.js?v=1'];
+  const OWN = ['js/kit.js?v=lq2', 'js/rules.js?v=2', 'js/random.js?v=1', 'js/app.js?v=lq3', 'js/review.js?v=1', 'js/submit.js?v=1'];
 
   const LOADING = globalThis.BlinkoBuilderLoading;   // js/loading.js: the loading screen's bar (absent: the bar just stays still)
   let ran = 0, total = 0;
