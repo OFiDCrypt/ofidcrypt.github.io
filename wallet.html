@@ -37,7 +37,7 @@
   <link rel="stylesheet" href="/brands/ofidcrypt/brand.css">
   <link rel="stylesheet" href="/liquidity/core.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/tabs.css?v=2026-12-27c">
-  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2026-12-27f">
+  <link rel="stylesheet" href="/liquidity/wallet/wallet.css?v=2027-01-02a">
   <link rel="stylesheet" href="/liquidity/history/history.css?v=2026-12-30h">   <!-- the wallet history drawer and its clock button (liquidity/wallet/activity.js) -->
   <link rel="stylesheet" href="/liquidity/demo-tab.css?v=2026-12-27f">
   <link rel="stylesheet" href="/liquidity/wallet/address-pill.css?v=2026-12-30h">
@@ -263,7 +263,7 @@
             </div>
             <div class="row-actions">
               <button class="btn btn-primary btn-sm" type="button" onclick="openSwap('SOL', 'EXPB')">Buy</button>
-              <button class="btn btn-sm" type="button" onclick="openSwap('EXPB', 'GIDDY')">Lock value</button>
+              <button class="btn btn-sm" type="button" onclick="openSwap('EXPB', 'GIDDY')">Swap</button>
               <a class="btn btn-sm" href="/tokens#expb">Details</a>
             </div>
           </article>
@@ -275,7 +275,7 @@
               <div><span>Value</span><b id="value-GIDDY">$0.00</b></div>
             </div>
             <div class="row-actions">
-              <button class="btn btn-primary btn-sm" type="button" onclick="openSwap('GIDDY', 'EXPB')">Unlock value</button>
+              <button class="btn btn-primary btn-sm" type="button" onclick="openSwap('GIDDY', 'EXPB')">Swap</button>
               <a class="btn btn-sm" href="/tokens#giddy">Details</a>
             </div>
           </article>
@@ -453,7 +453,7 @@
       <p class="lead">Send SOL or a token to another Solana wallet. Your own wallet signs it.</p>
 
       <div class="send-step" id="sendForm">
-        <label class="swap-token lean send-token"><img id="sendLogo" alt="" width="44" height="44" hidden><span><small>Token</small><select id="sendToken"></select></span><span class="send-have"><i id="sendHaveLabel" hidden>You have</i><em class="lq-tick" id="sendHave"></em></span></label>
+        <label class="swap-token lean send-token"><img id="sendLogo" alt="" width="44" height="44" hidden><span><small>Sending</small><select id="sendToken"></select></span><span class="send-have"><i id="sendHaveLabel" hidden>You have</i><em class="lq-tick" id="sendHave"></em></span></label>
         <div class="field"><label for="sendTo">To</label>
           <span class="hug-row"><span class="hug-box"><input type="text" id="sendTo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Their Solana wallet address"></span><button type="button" class="lean lean-btn" id="sendPaste">Paste</button></span>
         </div>
