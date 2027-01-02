@@ -23,7 +23,7 @@
   var PROVINCES = ['AB', 'BC', 'MB', 'NB', 'NL', 'NS', 'NT', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT'];
   var country = function () { return (options && options.countries || []).filter(function (c) { return c.code === v('country', 'CA'); })[0]; };
   /** A server's answer to a field ({ field }) shown on the field of this step that holds it */
-  var FIELD = { displayName: 'store', legalName: 'legal', businessType: 'type', address: 'slug', registration: 'registration', tax: 'tax', payoutEmail: 'interac' };
+  var FIELD = { displayName: 'store', legalName: 'legal', businessType: 'type', address: 'slug', contactEmail: 'semail', registration: 'registration', tax: 'tax', payoutEmail: 'interac' };
   var onField = function (e) { throw { field: FIELD[e.field] || e.field, message: e.message }; };
 
   // ====================== 2. SIGN IN ======================
@@ -49,8 +49,13 @@
   // ====================== 3. THE THREE SETUPS ======================
   function profileSteps() {
     return [
+      // Two names (Madden, Jan 2, 2027): Full name stays private for checkout and delivery; Player name is the public one on
+      // leaderboards and in Giddy's games, kept by the points engine (GET/PATCH /v1/me through liquidity/points/site-session.js).
       { name: 'You', ey: 'Your profile', h: 'Who\u2019s shopping?', p: 'Checkout fills these in, so you type them once.',
-        body: function () { return ui.field('name', 'Full name', { ph: 'First and last name', ac: 'name' }) + ui.field('phone', 'Phone', { type: 'tel', ph: 'For delivery updates', ac: 'tel' }); } },
+        body: function () { return ui.field('name', 'Full name', { ph: 'First and last name', ac: 'name', small: 'Private. Only used for checkout and delivery.' }) +
+          ui.field('player', 'Player name', { ph: 'The name other players see', max: 20, small: 'Shown on leaderboards and in Giddy\u2019s games. Don\u2019t use your real name.' }) +
+          ui.field('phone', 'Phone', { type: 'tel', ph: 'For delivery updates', ac: 'tel' }); },
+        next: savePlayer },
       { name: 'Address', ey: 'Delivery', h: 'Where should orders go?', p: 'You can change it at any checkout.',
         body: function () { return ui.field('street', 'Street address', { ac: 'address-line1' }) + '<div class="cq-two">' + ui.field('unit', 'Unit', { ph: 'Optional', ac: 'address-line2' }) + ui.field('city', 'City', { ac: 'address-level2' }) + '</div><div class="cq-two">' + ui.select('region', 'Province', PROVINCES, 'BC') + ui.field('postal', 'Postal code', { ph: 'A1A 1A1', ac: 'postal-code' }) + '</div>'; },
         next: function () {
@@ -58,16 +63,21 @@
             .then(function (r) { fromProfile(r.profile); return true; }, onField);
         } },
       { name: 'Ready', ey: 'All set', h: 'Checkout is ready for you', p: 'Your details fill in on Giddy\u2019s Shop, Concierge and every store.', last: 'Finish',
-        body: function () { return ui.sum([['Name', v('name')], ['Email', me && me.emailHint], ['Phone', v('phone')], ['Deliver to', [v('street'), v('city'), v('region'), v('postal')].filter(Boolean).join(', ')]]); } },
+        body: function () { return ui.sum([['Name', v('name')], ['Player name', v('player')], ['Email', me && me.emailHint], ['Phone', v('phone')], ['Deliver to', [v('street'), v('city'), v('region'), v('postal')].filter(Boolean).join(', ')]]); } },
     ];
   }
 
   function businessSteps() {
     var plans = options ? options.plans : [];
+    if (!V.semail && V.email) V.semail = V.email;   // the store email starts as the sign-in email typed on this visit
     return [
       { name: 'Business', ey: 'Step by step', h: 'Tell us about your business', p: 'This goes on receipts and your store.',
-        body: function () { return ui.field('legal', 'Business name', { ph: 'As registered' }) + ui.field('store', 'Store name', { ph: 'What shoppers see' }) + ui.field('slug', 'Store address', { prefix: 'commerce.ofidcrypt.com/', ph: 'yourstore', small: 'Your own domain comes with Plus.' }); },
-        next: function () { need('store', 'store', 'Add your store\u2019s name.'); if (!v('slug')) V.slug = v('store').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return true; } },
+        body: function () { return ui.field('legal', 'Business name', { ph: 'As registered' }) + ui.field('store', 'Store name', { ph: 'What shoppers see' }) + ui.field('slug', 'Store address', { prefix: 'commerce.ofidcrypt.com/', ph: 'yourstore', small: 'Your own domain comes with Plus.' }) +
+            // The store email (Jan 2, 2027): "Your store is set up" and later store news go here. Filled with the email just
+            // used to sign in, when this visit signed in; the account service keeps only a hash of that, so it can't fill it later.
+            ui.field('semail', 'Store email', { type: 'email', ph: 'you@example.com', ac: 'email', small: 'We send store news here, starting with a note that it\u2019s set up.' }); },
+        next: function () { need('store', 'store', 'Add your store\u2019s name.');
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('semail').trim())) throw { field: 'semail', message: 'Add an email address for your store.' }; if (!v('slug')) V.slug = v('store').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); return true; } },
       { name: 'Type', ey: 'Business type', h: 'What kind of business?', p: 'Pick what fits today. You can change it later.',
         body: function () { return ui.choice('type', 'Business type', options.businessTypes) + ui.choice('sells', 'What you sell', options.sells, true); },
         next: function () { need('type', 'type', 'Pick what kind of business it is.'); if (!v('sells', []).length) throw { field: 'sells', message: 'Pick at least one thing you sell.' }; return true; } },
@@ -99,17 +109,17 @@
           var c = country() || { code: 'CA' };
           return A.commerce('POST', '/v1/commerce/merchants', {
             displayName: v('store'), legalName: v('legal'), businessType: v('type'), sells: v('sells', []), country: c.code, region: v('bregion', 'BC'),
-            numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo,
+            numbers: { registration: v('registration'), tax: v('tax') }, plan: v('plan', 'starter'), adult: true, address: v('slug'), isTest: demo, contactEmail: v('semail').trim(),
           }).then(function (r) { merchant = r.merchant; paint(); return true; }, function (e) {
             if (e.field && !FIELD[e.field] && ['adult', 'plan', 'sells', 'country', 'region'].indexOf(e.field) < 0) throw e;
             // A field from an earlier step: go back to it isn't possible from here, so say which one
-            throw { message: e.message + (e.field === 'address' || e.field === 'displayName' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
+            throw { message: e.message + (e.field === 'address' || e.field === 'displayName' || e.field === 'contactEmail' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
           });
         } },
       { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'Adding products and selling are coming soon. We\u2019ll email you when your store can open.', last: 'Finish',
         body: function () {
           var m = merchant || {}, s = (m.stores || [])[0] || {};
-          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
+          return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Store email', m.contactEmail || v('semail')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
         } },
     ];
   }
@@ -149,6 +159,32 @@
   [].forEach.call(page.querySelectorAll('.peel'), function (wrap) { S.peel(wrap, function () { open(wrap.querySelector('[data-open]').dataset.open); }); });
 
   // ====================== 4. THE ACCOUNT PANEL ======================
+  // The player name lives on the points engine. With the engine plugged in and answering, it's read with the account and saved
+  // from the You step; without it the row says so and the You step carries on without it.
+  var player = { read: false, name: '' };
+  function engine() { return root.LiquiditySiteSession || null; }
+  function readPlayer() {
+    var E = engine();
+    if (!E) return Promise.resolve();
+    return E.call('GET', '/v1/me').then(function (r) {
+      var p = r && r.status === 200 && r.body && r.body.profile;
+      if (!p) return;
+      player.read = true;
+      player.name = p.guest || p.nameChosen === false ? '' : (p.name || '');
+      if (V.player == null) V.player = player.name;
+    }, function () {});
+  }
+  function savePlayer() {
+    var name = String(v('player') || '').trim().replace(/\s+/g, ' '), E = engine();
+    if (!name || name === player.name) return true;
+    if (name.length < 3) throw { field: 'player', message: 'Use at least 3 letters for your player name.' };
+    if (!E || !player.read) { S.toast('Player names can\u2019t be saved right now. Try again later.'); return true; }
+    return E.call('PATCH', '/v1/me', { name: name }).then(function (r) {
+      if (r && r.status === 200) { player.name = name; S.toast('Player name saved'); return true; }
+      if (r && r.status === 400) throw { field: 'player', message: 'That player name can\u2019t be used. Try another.' };
+      S.toast('Player name not saved. Try again later.'); return true;
+    });
+  }
   function fromProfile(p) { if (!p) return; ['name', 'phone', 'street', 'unit', 'city', 'region', 'postal'].forEach(function (k) { if (p[k] != null) V[k] = p[k]; }); }
   var loading = null, loaded = false;
   function load() {
@@ -159,7 +195,8 @@
       A.accounts('GET', '/v1/me/profile').then(function (r) { fromProfile(r.profile); }, function () {}),
       A.commerce('GET', '/v1/commerce/me/merchant').then(function (r) { merchant = r.merchant; }, function () {}),
       A.commerce('GET', '/v1/concierge/me/seller').then(function (r) { seller = r.seller; if (seller) { V.hand = seller.handover; V.town = seller.town; V.interac = seller.payoutEmail; } }, function () {}),
-      A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}));
+      A.commerce('GET', '/v1/commerce/me/payouts').then(function (r) { payouts = r; }, function () {}),
+      readPlayer());
     loading = Promise.all(calls).then(function () { loaded = true; paint(); }).then(function () { loading = null; }, function () { loading = null; });
     return loading;
   }
@@ -170,20 +207,22 @@
     // Before the account has loaded, the same four rows hold their place with a quiet dash, so nothing below moves when it arrives
     var s = merchant && (merchant.stores || [])[0], wait = !loaded ? '\u2013' : null;
     box.innerHTML = ui.sum([['Signed in as', wait || (me && me.emailHint)], ['Profile', wait || (v('name') ? 'Saved' : 'Not set')],
+      ['Player name', wait || player.name || (player.read || !engine() ? 'Not set' : 'Not reachable')],
       ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : ' (opens soon)') : 'None yet')],
       ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
+      '<div class="btn-row"><button class="btn" type="button" data-go="profile">Change player name</button></div>' +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
     root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page
     root.document.getElementById('signupOutAll').onclick = function () {
       A.signOutAll().then(function (r) { S.toast('Signed out on ' + (r.sessions || 1) + (r.sessions === 1 ? ' device' : ' devices')); }, function () { S.toast('Signed out here. Try Sign out everywhere again when you\u2019re online.'); });
     };
   }
-  function reset() { loaded = false; me = merchant = seller = payouts = null; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
+  function reset() { loaded = false; me = merchant = seller = payouts = null; player = { read: false, name: '' }; Object.keys(V).forEach(function (k) { delete V[k]; }); if (demo) fillTest(); paint(); }
   A.onChange(function (on) { if (on) load(); else reset(); });   // here, or another tab
 
   // ====================== 5. DEMO MODE ======================
   var TEST = { name: 'Demo Tester', phone: '250 555 0100', street: '100 Test Street', city: 'Kelowna', region: 'BC', postal: 'V1Y 0A1',
-    legal: 'Demo Toys', store: 'Demo Toy Shop', type: 'sole_proprietor', sells: ['physical'], bregion: 'BC', hand: 'dropoff', town: 'Kelowna' };
+    legal: 'Demo Toys', store: 'Demo Toy Shop', semail: 'demo@example.com', type: 'sole_proprietor', sells: ['physical'], bregion: 'BC', hand: 'dropoff', town: 'Kelowna' };
   function fillTest() { Object.keys(TEST).forEach(function (k) { if (!V[k] || !V[k].length) V[k] = TEST[k]; }); V.slug = V.slug || 'demo-' + Math.random().toString(36).slice(2, 7); }
   if (demo) {
     fillTest();
@@ -192,6 +231,15 @@
   }
 
   // ====================== 6. START ======================
+  // Arriving from a header's "Open a store" (liquidity/core.js): #store opens the store setup, as #concierge, #profile and #player
+  // open theirs. The hash is taken off first, so a reload doesn't open it again. session.js has already taken any #acct=
+  // hand-off code out of the address by now, so "#store&acct=..." reads as #store.
+  var ARRIVE = { store: 'business', concierge: 'concierge', profile: 'profile', player: 'profile' };   // #player: Blinko's CHANGE MY NAME
+  var arriving = ARRIVE[(root.location.hash || '').replace(/^#/, '').split('&')[0]];
+  if (arriving) {
+    try { root.history.replaceState(null, '', root.location.pathname + root.location.search); } catch (e) { /* old browser */ }
+    A.ready.then(function () { open(arriving); });
+  }
   // The panel is drawn at once, signed in or out as this browser already knows, so the page has its final layout from the start
   // and the cards below never move under a finger (Madden, Jan 2: the sign-in card opened from a tap that the page's shift moved)
   paint();
