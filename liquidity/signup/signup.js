@@ -165,36 +165,48 @@
       '<button class="lean lean-left lean-btn" type="button" data-go="wallets">' + (ready ? 'Change' : 'Link') + '</button></div>';
   }
 
-  // Your wallets (selling step 4): link a wallet by signing a message in its own app, then say which wallet is for what. The
-  // first wallet linked holds every role; a role picked for another wallet moves there (the account service keeps one each).
+  // Your wallets (selling step 4): link a wallet by signing a message in its own app, then say which wallet is for what. Each
+  // wallet row has three fixed slots, Revenue, Rewards and Payment (Tokin, Jan 2): a role's badge sits in its slot on the wallet
+  // that holds it, and the same slot on every other wallet is a dotted +. Tap a + or drag the badge onto it to move that role;
+  // it saves at once. The first wallet linked holds every role (the account service keeps one wallet per role).
   var ROLES = [
-    { id: 'revenue', name: 'Revenue', h: 'Revenue wallet', small: 'Your store\u2019s token sales are paid here, straight from the buyer.' },
-    { id: 'rewards', name: 'Rewards', h: 'Rewards wallet', small: 'Giddy\u2019s rewards and cards you earn go here.' },
-    { id: 'payment', name: 'Payment', h: 'Payment wallet', small: 'The wallet you usually pay with at checkout.' },
+    { id: 'revenue', name: 'Revenue', small: 'your store\u2019s token sales are paid here, straight from the buyer' },
+    { id: 'rewards', name: 'Rewards', small: 'Giddy\u2019s rewards and cards you earn go here' },
+    { id: 'payment', name: 'Payment', small: 'the wallet you usually pay with at checkout' },
   ];
   var linking = false;
-  function fromWallets(r) { wallets = r; ROLES.forEach(function (x) { V['role_' + x.id] = (r && r.roles[x.id]) || 'none'; }); }
+  function fromWallets(r) { wallets = r; }
+  /** A role's slot on one wallet: its badge when this wallet holds it, else a dotted + that moves it here */
+  function slot(w, role) {
+    if (w.roles.indexOf(role.id) >= 0)
+      return '<span class="badge badge-live wslot" data-role="' + role.id + '" data-from="' + esc(w.address) + '">' + role.name + '</span>';
+    return '<button class="badge wslot wslot-empty" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
+      ' aria-label="Make this the ' + role.name + ' wallet">+</button>';
+  }
+  /** The wallet app's own logo (a data: picture, as Wallet Standard gives it), or Solana's for one that gives none */
+  function logoOf(icon) { return /^data:image\//.test(icon || '') ? icon : '/stores/giddys/media/sol.webp'; }
   function walletRows() {
     var W = root.LiquidityWalletLink, list = (wallets && wallets.wallets) || [];
     if (!list.length) return '<p class="note">No wallets linked yet.</p>';
+    var when = { month: 'short', day: 'numeric', year: 'numeric' };
     return '<div class="list setup-pay lean lean-left">' + list.map(function (w) {
-      var badges = w.roles.map(function (id) { return '<span class="badge badge-live">' + esc(ROLES.filter(function (x) { return x.id === id; })[0].name) + '</span>'; }).join('');
-      return '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>' + esc(W ? W.short(w.address) : w.address) + badges + '</h4>' +
-        '<div class="sub">Linked ' + esc(new Date(w.linkedAt).toLocaleDateString('en-CA', { month: 'short', day: 'numeric', year: 'numeric' })) + '</div></div>' +
-        '<button class="linkbtn" type="button" data-unlink="' + esc(w.address) + '">Remove</button></div>';
-    }).join('') + '</div>';
+      return '<div class="trow"><img class="fit" src="/stores/giddys/media/sol.webp" alt=""><div><h4>' + esc(W ? W.short(w.address) : w.address) + '</h4>' +
+        '<div class="sub">Linked ' + esc(new Date(w.linkedAt).toLocaleDateString('en-CA', when)) + '</div></div>' +
+        '<button class="linkbtn" type="button" data-unlink="' + esc(w.address) + '">Remove</button>' +
+        '<div class="wslots">' + ROLES.map(function (role) { return slot(w, role); }).join('') + '</div></div>';
+    }).join('') + '</div>' +
+      (list.length > 1 ? '<p class="note">Tap + or drag a badge to move it.</p>' : '') +
+      '<p class="note">' + ROLES.map(function (x) { return '<b>' + x.name + ':</b> ' + x.small + '.'; }).join(' ') + '</p>';
   }
   /** The wallet apps in this browser to link from, or, with none, the wallet apps this page can open in (phones) */
   function walletApps() {
     var W = root.LiquidityWalletLink;
     if (!W) return '<p class="note">Wallets are loading\u2026</p>';
     var found = W.found();
-    // One full-width row per wallet app, its own logo with its name beside it (Tokin, Jan 2), the same rows as the wallet list
-    // above (store.css button.trow). The logo is the one the wallet app gives (a data: picture); otherwise Solana's.
+    // One full-width row per wallet app, its own logo with its name beside it (Tokin, Jan 2), the same rows as the list above
     if (found.length) return '<div class="list setup-pay lean lean-left">' + found.map(function (w) {
-      var logo = /^data:image\//.test(w.icon || '') ? w.icon : '/stores/giddys/media/sol.webp';
-      return '<button class="trow" type="button" data-link-wallet="' + esc(w.name) + '"' + (linking ? ' disabled' : '') + '><img src="' + esc(logo) + '" alt="">' +
-        '<div><h4>' + esc(w.name) + '</h4><div class="sub">Link this wallet</div></div></button>';
+      return '<button class="trow" type="button" data-link-wallet="' + esc(w.name) + '"' + (linking ? ' disabled' : '') + '>' +
+        '<img class="fit" src="' + esc(logoOf(w.icon)) + '" alt=""><div><h4>' + esc(w.name) + '</h4><div class="sub">Link this wallet</div></div></button>';
     }).join('') + '</div>';
     return '<p class="note">No wallet app found in this browser. Open this page in your wallet app to link it.</p><div class="btn-row">' +
       W.openInApp().map(function (w) { return '<a class="btn" href="' + esc(w.url) + '">Open in ' + esc(w.name) + '</a>'; }).join('') + '</div>';
@@ -203,18 +215,11 @@
     var koho = root.LiquidityWalletLink && root.LiquidityWalletLink.cashOut;
     return [
       { name: 'Wallets', ey: 'Your wallets', h: 'Link the wallets you use', p: 'Signing only proves a wallet is yours. It costs nothing and moves nothing.',
-        body: function () {
-          var list = (wallets && wallets.wallets) || [], W = root.LiquidityWalletLink;
-          var pick = list.map(function (w) { return { id: w.address, name: W ? W.short(w.address) : w.address }; }).concat([{ id: 'none', name: 'None' }]);
-          return walletRows() + walletApps() + (list.length ? ROLES.map(function (x) {
-            return ui.choice('role_' + x.id, x.h, pick) + '<p class="note">' + x.small + '</p>';
-          }).join('') : '');
-        },
-        next: saveRoles },
+        body: function () { return walletRows() + walletApps(); } },
       { name: 'Cash out', ey: 'Cash out in Canada', h: 'Turn SOL or USDC into dollars', p: 'Optional. Your wallet stays yours either way.', last: 'Done',
         body: function () {
           if (!koho) return '<p class="note">Cash-out help is loading.</p>';
-          return '<div class="list setup-pay lean lean-left"><div class="trow"><img src="' + esc(koho.logo) + '" alt=""><div><h4>' + esc(koho.name) + '</h4>' +
+          return '<div class="list setup-pay lean lean-left"><div class="trow"><img class="fit" src="' + esc(koho.logo) + '" alt=""><div><h4>' + esc(koho.name) + '</h4>' +
             '<div class="sub">Cash out SOL and USDC</div></div><a class="btn" href="' + esc(koho.url) + '" target="_blank" rel="noopener">Sign up</a></div></div>' +
             '<p class="note">' + esc(koho.points[0]) + '</p>' +
             '<p class="note">' + esc(koho.offer) + ' This is a referral link: OFiDCrypt may earn a reward when you sign up through it. ' +
@@ -222,32 +227,64 @@
         } },
     ];
   }
-  /** Saves the role picks: each wallet is sent the roles now pointing at it, only where that changed */
-  function saveRoles() {
-    var list = (wallets && wallets.wallets) || [];
-    var changed = list.filter(function (w) {
-      var now = ROLES.filter(function (x) { return v('role_' + x.id) === w.address; }).map(function (x) { return x.id; });
-      w.next = now;
-      return now.join() !== w.roles.join();
-    });
-    // Clearing first, then giving, so a role moving between two wallets never meets itself on the way
-    changed.sort(function (a, b) { return a.next.length - b.next.length; });
-    return changed.reduce(function (p, w) {
-      return p.then(function () { return A.accounts('PUT', '/v1/me/wallets/' + encodeURIComponent(w.address) + '/roles', { roles: w.next }); })
-        .then(function (r) { wallets = r; });
-    }, Promise.resolve()).then(function () { fromWallets(wallets); return true; }, function (e) { throw { message: e.message || 'Your wallet choices weren\u2019t saved. Try again.' }; });
+
+  /** One wallet change on the account service, then the card and the panel drawn again; busy while it runs */
+  function walletCall(run, done) {
+    if (linking) return;
+    linking = true; S.redraw();
+    run().then(function (r) { fromWallets(r); if (done) S.toast(done); }, function (err) { S.toast((err && err.message) || 'That didn\u2019t work. Try again.'); })
+      .then(function () { linking = false; S.redraw(); paint(); });
+  }
+  /** Moves a role to a wallet: that wallet keeps its roles and gains this one; the account service takes it off the other */
+  function moveRole(role, address) {
+    var w = ((wallets && wallets.wallets) || []).filter(function (x) { return x.address === address; })[0];
+    if (!w || w.roles.indexOf(role) >= 0) return;
+    var name = ROLES.filter(function (x) { return x.id === role; })[0].name;
+    walletCall(function () {
+      return A.accounts('PUT', '/v1/me/wallets/' + encodeURIComponent(address) + '/roles', { roles: w.roles.concat([role]) });
+    }, name + ' wallet changed');
   }
   page.ownerDocument.addEventListener('click', function (e) {
-    var t = e.target.closest && e.target.closest('[data-link-wallet], [data-unlink]');
-    if (!t || linking) return;
-    linking = true; S.redraw();
-    var call = t.hasAttribute('data-unlink')
-      ? A.accounts('DELETE', '/v1/me/wallets/' + encodeURIComponent(t.dataset.unlink))
-      : root.LiquidityWalletLink.link(t.dataset.linkWallet, A.accounts);
-    call.then(function (r) { fromWallets(r); S.toast(t.hasAttribute('data-unlink') ? 'Wallet removed' : 'Wallet linked'); },
-      function (err) { S.toast((err && err.message) || 'That didn\u2019t work. Try again.'); })
-      .then(function () { linking = false; S.redraw(); paint(); });
+    var t = e.target.closest && e.target.closest('[data-link-wallet], [data-unlink], .wslot-empty');
+    if (!t) return;
+    if (t.classList.contains('wslot-empty')) return moveRole(t.dataset.role, t.dataset.to);
+    if (t.hasAttribute('data-unlink'))
+      return walletCall(function () { return A.accounts('DELETE', '/v1/me/wallets/' + encodeURIComponent(t.dataset.unlink)); }, 'Wallet removed');
+    walletCall(function () { return root.LiquidityWalletLink.link(t.dataset.linkWallet, A.accounts); }, 'Wallet linked');
   });
+  // Dragging a badge (mouse, finger or pen): a copy follows the pointer; let go over the same role's + on another wallet to move it
+  var drag = null;
+  page.ownerDocument.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('.wslot[data-from]');
+    if (!b || linking) return;
+    drag = { badge: b, role: b.dataset.role, x: e.clientX, y: e.clientY, copy: null, over: null };
+  });
+  page.ownerDocument.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.copy && Math.abs(e.clientX - drag.x) + Math.abs(e.clientY - drag.y) < 6) return;
+    if (!drag.copy) {
+      var box = drag.badge.getBoundingClientRect();
+      drag.copy = drag.badge.cloneNode(true);
+      drag.copy.classList.add('wslot-drag');
+      drag.copy.style.width = box.width + 'px';
+      drag.dx = e.clientX - box.left; drag.dy = e.clientY - box.top;
+      page.ownerDocument.body.appendChild(drag.copy);
+    }
+    drag.copy.style.transform = 'translate(' + (e.clientX - drag.dx) + 'px,' + (e.clientY - drag.dy) + 'px)';
+    var under = page.ownerDocument.elementFromPoint(e.clientX, e.clientY);
+    var target = under && under.closest('.wslot-empty[data-role="' + drag.role + '"]');
+    if (drag.over && drag.over !== target) drag.over.classList.remove('wslot-over');
+    if (target) target.classList.add('wslot-over');
+    drag.over = target;
+  });
+  function endDrag() {
+    if (!drag) return;
+    var d = drag; drag = null;
+    if (d.copy) d.copy.remove();
+    if (d.over) { d.over.classList.remove('wslot-over'); moveRole(d.role, d.over.dataset.to); }
+  }
+  page.ownerDocument.addEventListener('pointerup', endDrag);
+  page.ownerDocument.addEventListener('pointercancel', function () { if (drag && drag.over) drag.over = null; endDrag(); });
   // The wallet module loads after this file: draw the card and the panel again once it's in (short addresses, wallet apps)
   root.addEventListener('liquidity-wallets:found', function () { S.redraw(); paint(); });
 

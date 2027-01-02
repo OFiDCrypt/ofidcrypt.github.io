@@ -13,6 +13,17 @@ html.signup-wait main, html.signup-wait .footer { visibility: hidden; }
 .signup-lead { margin: 0; color: var(--ink-soft); }
 .signup-start { margin-bottom: 18px; }
 
+/* Your wallets (signup.js): three fixed role slots under each linked wallet (Tokin, Jan 2). A role's badge (core.css .badge)
+   sits in its slot; the same slot on another wallet is the plain outline badge, dashed, with a + that moves the role there.
+   A badge can be dragged onto a +: .wslot-drag is the copy that follows the pointer, .wslot-over the + it would land on. */
+.setup-pay .trow img.fit { object-fit: contain; border-radius: 9px; }   /* wallet and partner logos whole, not cut round */
+.trow .wslots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.trow .wslot { justify-self: stretch; justify-content: center; min-height: 28px; }
+.wslot[data-from] { cursor: grab; touch-action: none; user-select: none; }
+.wslot-empty { border-style: dashed; background: none; color: var(--ink-muted); font: 700 16px/1 var(--font); cursor: pointer; }
+.wslot-over { border-color: var(--brand); color: var(--brand-strong); }
+.wslot-drag { position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none; font-size: 10px; min-height: 28px; justify-content: center; }
+
 /* ================================================================
    End of liquidity/signup/signup.css
    ================================================================ */
