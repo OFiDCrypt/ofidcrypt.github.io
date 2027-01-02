@@ -611,9 +611,9 @@
         var unused = unusedRows().length;
         list = el('div', null, [el('ul', { class: 'lq-apps' }, rows.map(function (a) {
           var signIn = isSignIn(a);
-          var where = signIn ? (a.app ? 'first used in ' + nameOf(a.app) : '') : whereOf(a);
+          var where = signIn ? (a.app ? 'first used in ' + (a.appName || nameOf(a.app)) : '') : whereOf(a);
           return el('li', { class: 'lq-app' }, [
-            el('span', { class: 'lq-app-name' }, [el('b', { text: signIn ? signInName(a) : nameOf(a.app) }), el('br'), el('span', { class: 'lq-muted', text: [where, whenOf(a)].filter(Boolean).join(', ') })]),
+            el('span', { class: 'lq-app-name' }, [el('b', { text: signIn ? signInName(a) : (a.appName || nameOf(a.app)) }), el('br'), el('span', { class: 'lq-muted', text: [where, whenOf(a)].filter(Boolean).join(', ') })]),
             a.current ? el('span', { class: 'lq-tag', text: 'This app' })
               : signIn ? el('span', { class: 'lq-tag', text: 'Stays' })
               : el('button', { class: 'lq-btn lq-small', disabled: off, onclick: function () { unlinkApp(a); }, 'aria-label': 'Unlink ' + nameOf(a.app) + ' (' + deviceOf(a) + ')', text: 'Unlink' }),
