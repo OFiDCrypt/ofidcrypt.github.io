@@ -90,6 +90,7 @@ export const PAGES = {
   'pages/plans.html': 'ofidcrypt',
   'pages/merchant-services.html': 'ofidcrypt',
   'pages/contact.html': 'ofidcrypt',
+  'pages/get-sol.html': 'ofidcrypt',   // Getting SOL and USDC in Canada (wallet help, the ? beside SOL and USDC)
   'kincommunity.html': 'ofidcrypt',
   'promote/client-directory.html': 'ofidcrypt',
   'docs/privacy-policy.html': 'ofidcrypt',

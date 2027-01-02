@@ -46,6 +46,13 @@ export const PARTNERS = {
         url: 'https://wealthsimple.com/invite/ABIAYV',
         site: 'https://www.wealthsimple.com',
     },
+    // NDAX: on the Getting SOL and USDC help page only (pages/get-sol.html). No referral link yet (Madden sends it);
+    // until then the page opens NDAX's own site with no Referral link label.
+    ndax: {
+        name: 'NDAX',
+        line: 'A Canadian crypto exchange.',
+        site: 'https://ndax.io',
+    },
 };
 
 // ---------- one offer ----------

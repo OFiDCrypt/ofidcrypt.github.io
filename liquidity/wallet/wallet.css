@@ -228,6 +228,14 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .trow img[data-fade] { opacity: 0; object-fit: cover; transition: opacity .25s ease; }
 .trow img[data-fade].is-ready { opacity: 1; }
 .trow h4 { margin: 0; font-size: 16px; }
+/* The ? beside SOL and USDC (Madden, Jan 2 2027: "Help page only"): opens pages/get-sol.html. A small copy of the
+   .chev tile (same surface, line and corner curve), so it reads as one of the wallet's own buttons. */
+.trow h4 .help-q {
+  display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 8px; vertical-align: 1px;
+  border-radius: 7px; background: var(--surface); border: 1px solid var(--line);
+  color: var(--ink-soft); font: 700 13px/1 var(--font); text-decoration: none;
+}
+.trow h4 .help-q:hover { color: var(--ink); border-color: var(--brand); }
 .trow .sub { font-size: 13px; color: var(--ink-muted); }
 .trow .val { text-align: right; display: grid; gap: 2px; }
 .trow .val b { font-variant-numeric: tabular-nums; }
