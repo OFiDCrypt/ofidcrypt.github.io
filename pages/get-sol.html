@@ -27,6 +27,10 @@
   <link rel="stylesheet" href="/liquidity/core.css">
   <link rel="stylesheet" href="/brands/ofidcrypt/pages.css">
   <link rel="stylesheet" href="/liquidity/wallet/partner-mark.css">
+  <style>
+    /* This page only: each card's Sign up button runs the card's full width (Tokin, Jan 2 2027) */
+    [data-partner] .btn { flex: 1 1 100%; }
+  </style>
 </head>
 <body>
   <header class="header">
@@ -74,7 +78,7 @@
             <p><b>Fees:</b> 0.5% per crypto trade, plus a spread on market orders (limit orders have none). Orders under $100 add $1. No monthly chequing fee.</p>
             <p><b>To your own wallet:</b> yes. Choose the Solana network for SOL and USDC. You can send $5 or more, after new deposits clear (5 business days).</p>
             <p class="note">Wealthsimple says it isn't a bank; it protects chequing deposits through partner institutions that are CDIC members.</p>
-            <div data-partner="wealthsimple" data-primary></div>
+            <div data-partner="wealthsimple" data-primary data-bonus="Open an account with our link and deposit $100 or more within 30 days for a cash bonus. Wealthsimple says most bonuses are $10 or $15."></div>
             <a class="link" href="https://www.wealthsimple.com/en-ca/legal/fees/crypto" target="_blank" rel="noopener">Wealthsimple's crypto fees</a>
           </article>
 
@@ -93,7 +97,7 @@
             <p><b>Coins:</b> SOL and USDC, each sold straight to Canadian dollars.</p>
             <p><b>Fees:</b> 0.5% per trade, no currency exchange fee. The Core plan is $0 a month.</p>
             <p><b>From your own wallet:</b> yes. KOHO takes crypto sent from outside wallets. Its crypto runs on NDAX.</p>
-            <div data-partner="koho"></div>
+            <div data-partner="koho" data-bonus="Sign up with our link and spend $20 within 30 days for 3 months of a paid KOHO plan free."></div>
             <a class="link" href="https://www.koho.ca/crypto/" target="_blank" rel="noopener">KOHO crypto</a>
           </article>
         </div>
@@ -149,6 +153,6 @@
 
   <script src="/liquidity/core.js"></script>
   <script src="/brands/ofidcrypt/pages.js"></script>
-  <script type="module" src="/liquidity/wallet/get-sol.js?v=2027-01-02b"></script>
+  <script type="module" src="/liquidity/wallet/get-sol.js?v=2027-01-02c"></script>
 </body>
 </html>
