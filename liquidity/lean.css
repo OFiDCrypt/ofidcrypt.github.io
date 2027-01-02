@@ -40,6 +40,9 @@
 .lean-left::after {
   content: ""; position: absolute; top: 0; bottom: 0; left: 35%; right: 0; z-index: -1; border: 2px solid var(--lean-line); border-left: 0;
   border-radius: 0 var(--lean-radius) var(--lean-radius) 0; background: var(--lean-fill); transition: border-color 200ms ease;
+  /* A lean too small to see, so the browser places this piece the way it places the leaning ::before: an upright box is snapped
+     to whole pixels and a leaning one isn't, which put the two halves of the bottom line a pixel apart on some heights */
+  transform: skewX(0.01deg); transform-origin: bottom left;
 }
 .lean-left:focus-within, .lean-left:hover, .lean-left:focus-visible { --lean-line: var(--brand); }
 .lean-left:focus-within::before, .lean-left:hover::before, .lean-left:focus-visible::before { border-color: var(--lean-line); }

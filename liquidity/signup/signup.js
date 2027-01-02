@@ -187,8 +187,8 @@
     return '<button class="' + shape + ' wslot-empty" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
       ' aria-label="Make this the ' + role.name + ' wallet">+</button>';
   }
-  /** The wallet app's own logo (a data: picture, as Wallet Standard gives it), or Solana's for one that gives none */
-  function logoOf(icon) { return /^data:image\//.test(icon || '') ? icon : '/stores/giddys/media/sol.webp'; }
+  /** A wallet app's logo: the site's own file (a path on this site) or the picture the app announces, else Solana's */
+  function logoOf(icon) { return /^(data:image\/|\/(?!\/))/.test(icon || '') ? icon : '/stores/giddys/media/sol.webp'; }
   function walletRows() {
     var W = root.LiquidityWalletLink, list = (wallets && wallets.wallets) || [];
     if (!list.length) return '<p class="note">No wallets linked yet.</p>';
