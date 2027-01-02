@@ -1,0 +1,4 @@
+ok 360 help page ["Sign up -> https://wealthsimple.com/invite/ABIAYV","Sign up -> https://ndax.io/","Sign up -> https://referral.koho.ca/mzS3QXI"]
+ok 360 wallet rows
+ok 412 help page ["Sign up -> https://wealthsimple.com/invite/ABIAYV","Sign up -> https://ndax.io/","Sign up -> https://referral.koho.ca/mzS3QXI"]
+ok 412 wallet rows
