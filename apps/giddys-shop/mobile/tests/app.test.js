@@ -140,7 +140,7 @@ test('the Blinko tab: the website Blinko page\'s emote cards, cards and how to p
     assert.match(html, /<style>[\s\S]*\.deck/, `${platform}: the Blinko page's own styles`);
     assert.match(html, /<a class="brand" href="\/blinko.html"[\s\S]*?Giddy's Blinko/);
     assert.doesNotMatch(html.match(/<header[\s\S]*?<\/header>/)[0], /cartbtn/);
-    assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<\/main>\s*<div class="play-bar blinko-play">\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
+    assert.match(html, /<main id="top" class="blinko-scroll">[\s\S]*<\/main>\s*<div class="play-bar blinko-play" data-nav-stack>\s*(<!--[^>]*-->\s*)?<a class="btn btn-primary btn-lg" href="https:\/\/blinko.giddys.ca\/">Play Blinko<\/a>/);
     assert.match(html, /<nav class="tabs"[\s\S]*<\/nav>\s*(<script src="[^"]+"><\/script>\s*)+<i id="lq-page-end" hidden><\/i>\s*<\/body>/);   // then the Demo tab and the page end
     assert.ok(html.indexOf('/native/shop-native.js') < html.indexOf('</head>'));
     assert.ok(has(w, 'media/giddys/collectibles/heroes/giddy.webp') || has(w, 'assets/images/card.webp'), `${platform}: the cards' pictures come along`);
@@ -371,9 +371,9 @@ test('opening video: Android plays it on the shop page only, right after its vie
   assert.doesNotMatch(fs.readFileSync(path.join(i, 'shop.html'), 'utf8'), /intro-video/);
 });
 
-test('opening video: the files stay light (the video under 500 KB, H.264; its still under 40 KB)', () => {
+test('opening video: the files stay light (the video under 1.2 MB at full sharpness, H.264; its still under 40 KB)', () => {
   const v = fs.readFileSync(path.join(MOBILE, 'native', 'media', 'giddys-shop-intro.mp4'));
-  assert.ok(v.length < 500 * 1024, `${Math.round(v.length / 1024)} KB`);
+  assert.ok(v.length < 1200 * 1024, `${Math.round(v.length / 1024)} KB`);   // Madden, Jan 2: the full-sharpness version, about 1 MB
   assert.ok(v.includes(Buffer.from('avc1')), 'H.264, which every Android web view plays');
   const p = fs.readFileSync(path.join(MOBILE, 'native', 'media', 'giddys-shop-intro.webp'));
   assert.ok(p.length < 40 * 1024 && p.slice(8, 12).toString() === 'WEBP');
@@ -399,7 +399,7 @@ function introRun({ played = false, reduce = false, playFails = false, loading =
   const doc = { readyState: loading ? 'loading' : 'interactive', head: el('head'), documentElement: html, createElement: el,
     addEventListener: (t, f) => on('doc:' + t, f) };
   const ctx = {
-    window: null, innerWidth: 384, innerHeight: 832, devicePixelRatio: 2, Math, Date, Image: function () { this.naturalWidth = 540; this.naturalHeight = 1188; },
+    window: null, innerWidth: 384, innerHeight: 832, devicePixelRatio: 2, Math, Date, Image: function () { this.naturalWidth = 640; this.naturalHeight = 1408; },
     performance: { now: () => clock }, requestAnimationFrame: (f) => { frames.push(f); return frames.length; },
     setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout: (i) => { if (timers[i - 1]) timers[i - 1].off = true; },
     GiddysShopApp: { features: { introVideo: true } },
@@ -436,7 +436,7 @@ test('opening video: the bag waits for the page and video; the squares start dur
   r.fire('doc:DOMContentLoaded');
   assert.strictEqual(r.calls.play, 1);
   assert.deepStrictEqual(r.calls.lock, [['intro', true]]);
-  r.video.duration = 1.78; r.video.readyState = 4; r.video.videoWidth = 540; r.video.videoHeight = 1188;
+  r.video.duration = 1.78; r.video.readyState = 4; r.video.videoWidth = 640; r.video.videoHeight = 1408;
   r.fire('video:playing');
   r.video.currentTime = 0.3; r.step(32);
   assert.strictEqual(r.ctx.GiddysShopIntro.ended, '', 'before the burst: still just the video');

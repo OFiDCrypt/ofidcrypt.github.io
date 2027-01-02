@@ -8,9 +8,11 @@
  *   LiquidityDemoTab.set(on)   the wallet page says so once it knows the wallet's network (liquidity/wallet/network.js)
  *   LiquidityDemoTab.makeRoom(away)   another message takes this spot for a moment (liquidity/nav-pop.js, Madden, Dec 29): true
  *                              slides the tab down behind the lower nav, false brings it back; Demo mode itself doesn't change
- * Where it sits (Madden, Dec 29): on top of whatever is pinned above the lower nav and showing ([data-nav-stack].is-on, the shop's
- * cart bar), else on the lower nav. It follows that bar up and down. While the page scrolls down (the thumb moving up) it slides
- * away, also at the page's end, so the buttons it covered can be reached; scrolling back up brings it back.
+ * Where it sits (Madden, Dec 29): on top of whatever is pinned above the lower nav ([data-nav-stack]: the shop's cart bar, the app's
+ * Play Blinko bar), else on the lower nav. It rides on that bar frame by frame while the bar slides up or down, so the two stay
+ * joined (Madden, Jan 2: coming from the wallet tab, the tab had jumped ahead of the shop's rising cart bar). While the page scrolls
+ * down (the thumb moving up) it slides away, also at the page's end, so the buttons it covered can be reached; scrolling back up
+ * brings it back.
  * The answer is kept in this browser with the wallet's address (localStorage), so every other page (shop, Points, Blinko) shows the
  * tab in its first frame without asking the server, and only while that same wallet is connected (the wallet module's saved wallet,
  * assets/js/wallet/ofid-wallet.js). It rises once per session (sessionStorage); after that it is simply there (the app's page turn
@@ -39,20 +41,44 @@
     tab.classList.toggle("on", on && !away && !scrolled);
   }
 
-  // On top of the bar pinned above the lower nav while it shows (its CSS bottom plus its height, so a phone's address bar hiding
-  // on scroll never moves it), else on the lower nav (demo-tab.css)
+  // On top of the bars pinned above the lower nav, else on the lower nav (demo-tab.css). A bar's top is read from its CSS bottom, its
+  // height and how far it is slid down right now, never from where the screen says it is: a phone's address bar hiding on scroll
+  // grows the screen and would move it. A bar slid fully away (the empty cart) has its top at the screen's bottom, so it counts nil.
   const shown = (el) => el && el.getClientRects().length > 0;
+  const bars = () => [...document.querySelectorAll("[data-nav-stack]")].filter(shown);
+  let base = 0;   // the tab's own spot on the lower nav, px from the screen's bottom
+  function spot() {
+    let b = base;
+    for (const bar of bars()) {
+      const css = getComputedStyle(bar), slid = new DOMMatrixReadOnly(css.transform).m42;
+      b = Math.max(b, (parseFloat(css.bottom) || 0) + bar.offsetHeight - slid);
+    }
+    return b;
+  }
+  let riding = 0;   // the frame request while a bar is on the move
   function place() {
     if (!tab) return;
-    const bar = [...document.querySelectorAll("[data-nav-stack]")].find((el) => el.classList.contains("is-on") && shown(el));
-    tab.style.bottom = bar ? `${(parseFloat(getComputedStyle(bar).bottom) || 0) + bar.offsetHeight}px` : "";
+    tab.style.bottom = `${spot()}px`;
+    if (riding) return;
+    const ride = () => {
+      tab.style.bottom = `${spot()}px`;
+      riding = bars().some((bar) => bar.getAnimations().length) ? requestAnimationFrame(ride) : 0;
+    };
+    riding = requestAnimationFrame(ride);
   }
-  // Follows the bar as it comes and goes. The whole page is watched, not the bar itself: this script loads right after the lower
+  function measure() {
+    if (!tab) return;
+    tab.style.bottom = "";
+    base = parseFloat(getComputedStyle(tab).bottom) || 0;
+    place();
+  }
+  // Follows a bar as it comes and goes. The whole page is watched, not the bar itself: this script loads right after the lower
   // nav, and the shop's cart bar comes later in the page (shop.html), so it isn't there yet when the tab is made.
   function watchStack() {
     new MutationObserver((list) => { if (list.some((m) => m.target.hasAttribute?.("data-nav-stack"))) place(); })
       .observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
-    addEventListener("resize", place);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", place, { once: true });   // a bar further down the page, always up (the app's Play Blinko bar)
+    addEventListener("resize", measure);
   }
 
   // Scrolling down hides it, scrolling up (a clear move, not the bounce at the page's end) brings it back; at the top it shows
@@ -90,7 +116,7 @@
     }
     if (!tab) { tab = make(); if (!tab) return; watchStack(); }
     html.dataset.demoTab = "";
-    place();
+    measure();
     if (read("sessionStorage", RISEN)) { tab.classList.add("is-still"); paint(true); return; }   // already up: no second rise
     keep("sessionStorage", RISEN, "1");
     requestAnimationFrame(() => requestAnimationFrame(() => paint()));
