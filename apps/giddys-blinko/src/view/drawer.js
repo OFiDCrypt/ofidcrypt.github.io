@@ -108,7 +108,7 @@
       // build. When the update check finds a newer one, the card says so (this replaced the floating NEW VERSION pill). The same in every drawer.
       const b = scene.bridge, F = GB.CONFIG.footer || {};
       this.card = new GB.FooterCard(scene, { name: F.name, version: `v${GB.VERSION} \u00b7 build ${GB.BUILD}`, updateText: n => String(F.updateReady || '').replace('{build}', n),
-        arrows: !(b && b.updatesOn === false), onRefresh: () => { if (b && b.reloadGame) b.reloadGame(); } });
+        arrows: !b || !!b.updateAction, onRefresh: () => { if (b && b.updateAction === 'store') b.openStorePage(); else if (b && b.reloadGame) b.reloadGame(); } });
       if (b && b.updateReady) this.card.setUpdate(b.updateReady);
       this.edge = add.rectangle(0, 0, 2, 10, 0xffffff).setOrigin(0, 0);   // the 2 px line on the inner edge only
       [this.bg, this.headBg, this.footBg, this.backHit, this.backLabel].forEach(o => { o.isDrawerSurface = true; });
@@ -297,10 +297,10 @@
      * same both ways (Ask Giddy, Tokin Dec 23: the text box then sits at the bottom of what can be seen, with the card's gap under it).
      */
     setCardShown(on, animate = true) {
-      const scene = this.scene, parts = [...this.card.parts, this.stamp], to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
+      const scene = this.scene, to = on ? 1 : 0, from = this.cardAlpha === undefined ? 1 : this.cardAlpha;
       if (this.cardRun && scene.tweens && scene.tweens.killTweensOf) scene.tweens.killTweensOf(this.cardRun);
       this.cardRun = null;
-      const pose = v => { this.cardAlpha = v; parts.forEach(o => { o.setAlpha(v); if (o.setVisible) o.setVisible(v > 0); }); };
+      const pose = v => { this.cardAlpha = v; this.card.setShown(v); this.stamp.setAlpha(v); if (this.stamp.setVisible) this.stamp.setVisible(v > 0); };
       if (!animate || from === to || !GB.Motion.on(scene) || !scene.tweens || !scene.tweens.add) { pose(to); return; }
       const run = this.cardRun = { t: 0 };
       scene.tweens.add({ targets: run, t: 1, duration: MORPH_MS, ease: 'Linear', onUpdate: () => pose(from + (to - from) * PANEL_EASE(run.t)), onComplete: () => { if (this.cardRun === run) this.cardRun = null; pose(to); } });

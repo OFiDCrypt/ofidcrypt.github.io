@@ -9,7 +9,7 @@
  *   const card = new GB.FooterCard(scene, { name, version, updateText: build => '...', arrows: true, onRefresh })
  *   card.parts            -> add these to a container
  *   card.layout(x, y, w, u) -> place it (u: game units per CSS pixel); card.height(u) is its height
- *   card.paint(tokens)    -> colours; card.setUpdate(build | null)
+ *   card.paint(tokens)    -> colours; card.setUpdate(build | null); card.setShown(v) fades it (0 to 1), arrows only if it has them
  */
 (function (GB) {
   'use strict';
@@ -28,6 +28,7 @@
       this.badgeText = GB.ui.text(scene, 0, 0, 'LQ', { ...font, fontStyle: 'bold', color: '#e8c767' }).setOrigin(0.5);
       this.name = GB.ui.text(scene, 0, 0, name || '', { ...font, fontStyle: 'bold', color: '#d8d0ee' }).setOrigin(0, 0.5);
       this.ver = GB.ui.text(scene, 0, 0, this.version, { ...font, color: '#d8d0ee' }).setOrigin(0, 0.5);
+      this.hasArrows = !!arrows;
       this.arrows = add.graphics().setVisible(arrows);   // drawn round its own centre, so it can turn on the spot
       this.hit = add.rectangle(0, 0, 10, 10, 0xffffff, 0.001).setVisible(arrows);
       if (arrows) this.hit.setInteractive({ useHandCursor: true });
@@ -39,6 +40,14 @@
     }
 
     height(u) { return u(2 * PAD + BADGE + 2 * BORDER); }
+
+    /** Fade the whole card to v (0 to 1); hidden at 0. Arrows the card was made without stay hidden (they used to show there with nothing to tap). */
+    setShown(v) {
+      this.parts.forEach(o => {
+        const on = v > 0 && ((o !== this.arrows && o !== this.hit) || this.hasArrows);
+        o.setAlpha(v); if (o.setVisible) o.setVisible(on);
+      });
+    }
 
     layout(x, y, w, u) {
       const h = this.height(u), b = u(BADGE), inner = u(PAD + BORDER), midY = y + h / 2, line = u(15);
