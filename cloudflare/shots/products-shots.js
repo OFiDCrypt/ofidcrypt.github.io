@@ -105,11 +105,12 @@ async function admin(browser, width, height, name) {
   const settings = async (p) => { await p.click('.tabs button[aria-controls="lq-side-right"]'); };
   const drag = async (p) => {
     const grip = p.locator('.ticket .qty-grip').first();
-    await grip.scrollIntoViewIfNeeded();
+    await p.evaluate(() => scrollTo(0, document.querySelector('.ticket').getBoundingClientRect().top + scrollY - 140));
+    await p.waitForTimeout(300);
     const b = await grip.boundingBox();
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await p.mouse.down();
-    for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 20);
+    for (let i = 1; i <= 8; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 22);
   };
   await shoot(browser, 390, 860, '390-1-list');
   await shoot(browser, 390, 860, '390-2-edit', edit);

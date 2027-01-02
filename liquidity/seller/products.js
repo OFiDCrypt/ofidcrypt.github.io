@@ -328,7 +328,7 @@ function viewList() {
   const live = shown(), gone = removed(), owner = state.draft.role === 'owner';
   const demo = state.demoStores.includes(state.store.id);
   const canPublish = owner && !demo;
-  const add = h('button', { class: canPublish ? 'btn' : 'btn btn-primary', type: 'button', disabled: state.busy, text: 'Add a product',
+  const add = h('button', { class: canPublish ? 'btn' : 'btn btn-primary', type: 'button', disabled: state.busy, text: 'Add product',
     on: { click: () => editProduct(null) } });
   // Publish is the main step, so it is the filled button, on the right (Jan 2: "publish changes should go on the right")
   const buttons = canPublish
@@ -340,7 +340,7 @@ function viewList() {
     buttons,
     demo ? guide('This is a Demo store.', 'Try everything here; it never goes live.') : null,
     live.length
-      ? guide('Shoppers see your products in this order.', 'Drag a product by its dots, or use the arrows, to move it. Tap Edit to change it.')
+      ? guide('Shoppers see your products in this order.', 'Move one with its arrows, or drag its dots on a phone. Tap Edit to change it.')
       : guide('Add your first product.', 'A photo, a title and a price are all it needs.'),
     live.length
       ? h('div', { class: 'lines tickets', role: 'list', 'aria-label': 'Your products, in store order' }, live.map((p, i) => productRow(p, i, live)))
