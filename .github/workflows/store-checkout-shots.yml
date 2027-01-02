@@ -1,0 +1,36 @@
+# Pictures of checkout for every store (a seller's store page, the payment step with Pay with phone, the pay-by-phone sheet,
+# Giddy's Shop) at phone and computer widths, dark (side branch store-checkout-shots only; never merged).
+# Pushes the pictures to the branch store-checkout-shots-pics. Nothing here builds or publishes the site.
+name: Store checkout pictures
+on:
+  push:
+    branches: [store-checkout-shots]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Site checks
+        run: node --test cloudflare/*.test.mjs 2>&1 | tail -8
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures
+        run: |
+          mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node cloudflare/shots/store-checkout-shots.js "$PWD" /tmp/shots 2>&1 | tee /tmp/r.txt
+      - name: Push the pictures to store-checkout-shots-pics
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b store-checkout-shots-pics && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store-checkout-shots-pics
