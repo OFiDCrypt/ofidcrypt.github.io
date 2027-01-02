@@ -162,7 +162,7 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
    Two columns on one grid, so every piece lines up with another across or down (his "each item follows along from an
    object on the horizontal or vertical axis"):
      left:  the title (its top level with the photo's), the price, and at the bottom the status line (badge and Edit)
-     right: the photo on top; under it the order box, as wide as the photo, its bottom level with the status line
+     right: the photo on top; under it the order box, as wide as the photo and as tall as the badge, level with the status line
    The card keeps the same 12 px inside on every side. .ticket-in and .is-dragging are hooks for animations added later;
    only the drag's own movement moves today. A held ticket lifts as Trip Sheet's modules do (its .kcdrag): a deep shadow
    and a faint gold edge. */
@@ -175,19 +175,21 @@ button.trow[aria-pressed="true"] { background: var(--surface-strong); box-shadow
 }
 .ticket > img { grid-column: 2; grid-row: 1; width: var(--ticket-side); height: var(--ticket-side); border-radius: 12px; }
 .ticket > div:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; align-self: stretch; display: flex; flex-direction: column; }
-.ticket > div:nth-child(2) > .row { margin-top: auto; min-height: 42px; }   /* the status line: as tall as the order box, on the bottom */
+.ticket > div:nth-child(2) > .row { margin-top: auto; min-height: 24px; }   /* the status line, on the bottom, as tall as the badge */
+.ticket > div:nth-child(2) > .row .linkbtn { padding-block: 4px; }
 .ticket h4 { font-size: 17px; font-weight: 800; }
 .ticket .sub { margin: 2px 0 8px; font-size: 14px; }
 .ticket-stub { grid-column: 2; grid-row: 2; align-self: end; }
 .ticket-stub .qty-plate { justify-content: center; }
-.ticket-stub .qty-plate button { flex: 1; width: auto; min-width: 0; }
+.ticket-stub .qty-plate button { flex: 1; width: auto; min-width: 0; height: 22px; font-size: 16px; }   /* the box is as tall as the badge (24 px) */
+.ticket-stub .qty-plate b { font-size: 14px; }
 .ticket.is-dragging { z-index: 2; border-color: color-mix(in srgb, var(--gold-soft) 45%, var(--line)); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5); }
 .tickets.is-sorting .ticket:not(.is-dragging) { transition: transform 0.2s ease; }
 @media (max-width: 640px) {
   .ticket { --ticket-side: 88px; gap: 10px 12px; }
   .qty-plate .qty-arrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .qty-plate .qty-grip { display: block; width: 40px; height: 40px; }
-  .ticket-stub .qty-plate .qty-grip { flex: none; }
+  .ticket-stub .qty-plate .qty-grip { flex: none; height: 22px; }
   .qty-plate:has(.qty-grip) b { padding-left: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .tickets.is-sorting .ticket:not(.is-dragging) { transition: none; } }
