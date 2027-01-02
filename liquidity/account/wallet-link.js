@@ -1,6 +1,6 @@
 /* ================================================================
    liquidity/account/wallet-link.js
-   Linking a Solana wallet to the OFiD account (selling step 4, Madden, Jan 2, 2027): the same three steps Blinko uses on the
+   Linking a Solana wallet to the OFiD account (selling step 4, Jan 2, 2027): the same three steps Blinko uses on the
    points engine (apps/giddys-blinko/src/walletLink.js), on the account service. Ask for a one-time message, have the wallet app
    sign it, send the signature back. Signing costs nothing and moves nothing, and no key ever leaves the wallet app.
    The wallet app is reached through the site's one wallet module (assets/js/wallet/ofid-wallet.js), so every wallet the site
@@ -33,13 +33,17 @@ async function link(name, call) {
     return call('POST', '/v1/me/wallets/verify', { nonce: ask.nonce, signature: toText(signature) });
 }
 
+/** The site's own crisp logo for a wallet app, where it has one (Tokin's Phantom file, Jan 2), in place of the small icon the
+    app announces. The mark is kept as it is, cut square around the ghost. */
+const LOGOS = { Phantom: '/assets/images/wallets/phantom-logo.webp' };
+
 const short = (address) => {
     const a = String(address || '');
     return a.length > 10 ? `${a.slice(0, 4)}\u2026${a.slice(-4)}` : a;
 };
 
 window.LiquidityWalletLink = {
-    found: () => ofidWallet.listWallets().map(({ name, icon }) => ({ name, icon })),
+    found: () => ofidWallet.listWallets().map(({ name, icon }) => ({ name, icon: LOGOS[name] || icon })),
     openInApp: () => ofidWallet.openInAppLinks().map(({ name, url }) => ({ name, url })),
     link,
     short,
