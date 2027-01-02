@@ -16,6 +16,8 @@
      ctx = { session, signIn, host, left, right, show(panel, nodes), back(panel), repaint() }
    ============================================================================================================================ */
 
+import { ribbon, PEN, ARROW } from "./account-icons.js";
+
 const APP_NAMES = { blinko: "Giddy\u2019s Blinko", "trip-sheet": "Trip Sheet", "giddys-shop": "Giddy\u2019s Shop", kinnected: "Kinnected" };
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const short = (a) => (a && a.length > 10 ? `${a.slice(0, 4)}\u2026${a.slice(-4)}` : a || "");
@@ -80,20 +82,40 @@ export function accountParts(ctx) {
     ]);
   }
 
-  // ---------- Settings' four, then Sign out ----------
+  // ---------- Settings: the account card (Madden, Jan 2) ----------
+  // The level ribbon (number only), the name with its pencil, the points; Share in the upper right; Account options opens the
+  // wallet, delete and sign-out choices under it and closes them again. Stays open or closed across repaints.
+  let cardOpen = false;
   function right() {
     const m = me();
     if (!m) return [button("Sign in", () => { ctx.right.close(); ctx.left.open(); emailStep(); })];
-    const wallet = Array.isArray(m.wallets) && m.wallets[0] ? m.wallets[0].address : null;
-    return [
+    const p = profile() || {}, wallet = Array.isArray(m.wallets) && m.wallets[0] ? m.wallets[0].address : null;
+    const pen = h("button", { type: "button", class: "gp-pen", "aria-label": p.guest ? "Pick a player name" : "Change my name", title: p.guest ? "Pick a player name" : "Change my name",
+      onclick: () => nameStep(p.guest ? "new" : "change", ctx.right) }); pen.innerHTML = PEN;
+    const level = h("span", { class: "gp-card-rib", title: `Level ${p.level || 1}` }); level.innerHTML = ribbon(p.level || 1);
+    const rows = h("div", { class: "gp-card-rows" }, [h("div", { class: "gp-card-inner" }, [
       wallet ? button("Unlink wallet", () => unlinkWallet(wallet)) : null,
-      wallet ? note(`Wallet ${short(wallet)} is linked. Cards it holds show in your collection.`) : null,
+      wallet ? note(short(wallet)) : null,
       "awardWallet" in m ? button("Change award wallet", () => awardStep()) : null,
-      "awardWallet" in m ? note(m.awardWallet ? `Originals you find go to ${short(m.awardWallet)}.` : "No award wallet yet. Originals you find wait for one.") : null,
-      button("Share my rank", () => shareRank()),
+      "awardWallet" in m ? note(m.awardWallet ? `Originals go to ${short(m.awardWallet)}` : "No award wallet yet") : null,
       button("Delete account", () => deleteStep()),
       h("button", { type: "button", class: "gp-quiet", onclick: () => signOutStep(), text: "Sign out on this phone" }),
-    ];
+    ])]);
+    const opener = h("button", { type: "button", class: "btn gp-btn gp-card-open", "aria-expanded": String(cardOpen), onclick: () => {
+      cardOpen = !cardOpen; card.classList.toggle("is-open", cardOpen); opener.setAttribute("aria-expanded", String(cardOpen));
+    } }, ["Account options"]);
+    opener.insertAdjacentHTML("beforeend", ARROW);
+    const card = h("section", { class: "gp-card" + (cardOpen ? " is-open" : ""), "aria-label": "Your account" }, [
+      h("button", { type: "button", class: "gp-share", onclick: () => shareRank(), text: "Share" }),
+      h("div", { class: "gp-card-who" }, [
+        level,
+        h("div", { class: "gp-card-name" }, [h("div", { class: "gp-card-line" }, [h("b", { text: p.name || "Guest" }), pen]),
+          h("span", { text: `${Number(p.points || 0).toLocaleString("en-US")} points${hasEmail() ? " \u00b7 Signed in with email" : ""}` })]),
+      ]),
+      opener,
+      rows,
+    ]);
+    return [card];
   }
 
   // ---------- sign in ----------
@@ -171,10 +193,10 @@ export function accountParts(ctx) {
     nameStep("boards");
   }
   // which: "change" (Change my name), "boards" (turning the leaderboards on asks the name first), "new" (a new player picks one)
-  function nameStep(which) {
+  function nameStep(which, panel = ctx.left) {
     const name = field({ maxlength: "20", autocapitalize: "words", placeholder: "Nickname", "aria-label": "Your name on leaderboards", value: ownName() });
     const boards = h("input", { type: "checkbox", checked: true });
-    const v = step(ctx.left, [
+    const v = step(panel, [
       title(which === "change" ? "Change my name" : which === "boards" ? "Show me on leaderboards" : "Pick a nickname"),
       note("Other players see this name. Do not use your real name or contact details."),
       h("form", { class: "gp-form", onsubmit: (e) => { e.preventDefault(); save(); } }, [
@@ -182,12 +204,12 @@ export function accountParts(ctx) {
         which === "new" ? h("label", { class: "gp-check" }, [boards, " Show me on the leaderboards"]) : null,
         button(which === "boards" ? "Show me" : "Save", save, true),
       ]),
-    ], { onBack: which === "new" ? () => done(ctx.left) : undefined });
+    ], { onBack: which === "new" ? () => done(panel) : undefined });
     function save() {
       const typed = name.value.trim().replace(/\s+/g, " ");
       if (!typed) return v.say("Type a nickname first.");
       const call = which === "change" ? session.setName(typed) : session.setBoards(which === "boards" || boards.checked, typed);
-      v.run(() => call.then(() => done(ctx.left), (e) => v.say(e.status === 400 || e.status === 422 ? "That name cannot be used. Try a different one." : fail(e))));
+      v.run(() => call.then(() => done(panel), (e) => v.say(e.status === 400 || e.status === 422 ? "That name cannot be used. Try a different one." : fail(e))));
     }
     setTimeout(() => name.focus(), 0);
   }
