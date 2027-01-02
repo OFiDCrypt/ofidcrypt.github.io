@@ -56,3 +56,7 @@
 #points .lq-share > .lq-btn { order: 3; width: 100%; min-height: 52px; border: 2px solid var(--line); border-radius: 14px; font-size: 16px; }
 
 @media (prefers-reduced-motion: reduce) { #points .lq-optin .lq-switch input, #points .lq-optin .lq-switch input::after { transition: none; } }
+
+/* No Online/Offline chip by "Giddy's points", as on the website Leaderboard (Madden, Jan 2: "it's too many dots"; points status
+   shows in the health bar) */
+#points .lq-status { display: none; }
