@@ -7,7 +7,8 @@
  *
  * Order on Android: the system's icon screen (Theme.SplashScreen in res/values/styles.xml), then this, then the shop.
  *   1. Loading: the bag, as a still (the video's first frame, a 16 KB picture), from the page's first frame. It stays while the
- *      shop page and the video load, so the wait looks like part of the opening rather than a blank screen.
+ *      shop draws its middle and the video loads, so the wait looks like part of the opening rather than a blank screen, and the
+ *      shop's drawing never competes with the video (Jan 2).
  *   2. Opening: once both are ready, Madden's video plays: the bag bursts into cubes (no sound).
  *   3. Reveal, while the bag is still bursting (REVEAL_AT, video time): the picture splits into squares about the size of the
  *      video's cubes, and each square, still showing the video playing inside it, falls away and shrinks, from the middle out
@@ -152,9 +153,21 @@
   }
 
   // ---------- 4. Loading, then playing until the burst ----------
-  // It plays once the page is read (DOMContentLoaded: the shop can draw; pictures from the internet may still be coming) and the
-  // video can play to the end without stopping; until then the bag waits.
-  let pageReady = doc.readyState !== 'loading', videoReady = false, started = false;
+  // It plays once the shop has drawn its middle (store.js marks main.store data-ready once the store's words and products are in)
+  // and the video can play to the end without stopping; until then the bag waits. Waiting only for the page to be read let the
+  // shop build its products, pictures and fade-in under the bag while the video played, and the burst skipped frames (Madden,
+  // Jan 2: "a little bit stuttering now even though the gap has gone"). Two more frames after the mark, so the shop's first
+  // drawing is done while the still bag is up. A page without main.store[data-store] plays once it is read, as before.
+  let pageReady = false, videoReady = false, started = false;
+  function watchShop() {
+    const m = doc.querySelector('main.store[data-store]');
+    if (done || pageReady) return;
+    if ((!m && doc.readyState !== 'loading') || (m && m.hasAttribute('data-ready'))) {
+      note('shop-ready');
+      return raf(() => raf(() => { pageReady = true; maybePlay(); }));
+    }
+    raf(watchShop);
+  }
   function maybePlay() {
     if (done || started || !pageReady || !videoReady) return;
     started = true;
@@ -167,7 +180,7 @@
     if (video.currentTime >= REVEAL_AT) return reveal('burst');
     raf(watchBurst);
   }
-  doc.addEventListener('DOMContentLoaded', () => { pageReady = true; maybePlay(); }, { once: true });
+  raf(watchShop);
   video.addEventListener('canplaythrough', () => { videoReady = true; maybePlay(); }, { once: true });
   video.addEventListener('playing', () => {
     clearTimeout(readyTimer);
