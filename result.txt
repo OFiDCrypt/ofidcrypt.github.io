@@ -1,0 +1,38 @@
+ok before 360: the signed-out panel's code button reads "Use a code from another app"
+FAIL before 360: "Use a code from another app" fits on one line (46 px tall)
+ok before 360: the page it opens is titled "Use a code from another app"
+ok before 360: a refused code says so and stays on the page
+ok before 360: the engine got ABC123 then GOOD12
+ok before 360: a good code goes back to the account, with the Linked: line
+ok before 360: Link another app has the "Use a code from another app" button too
+FAIL before 360: there it fits on one line (46 px tall)
+ok before 360: no script errors
+ok before 412: the signed-out panel's code button reads "Use a code from another app"
+ok before 412: "Use a code from another app" fits on one line (46 px tall)
+ok before 412: the page it opens is titled "Use a code from another app"
+ok before 412: a refused code says so and stays on the page
+ok before 412: the engine got ABC123 then GOOD12
+ok before 412: a good code goes back to the account, with the Linked: line
+ok before 412: Link another app has the "Use a code from another app" button too
+ok before 412: there it fits on one line (46 px tall)
+ok before 412: no script errors
+ok after 360: the signed-out panel's code button reads "Link an app"
+ok after 360: "Link an app" fits on one line (46 px tall)
+ok after 360: the page it opens is titled "Link an app"
+ok after 360: a refused code says so and stays on the page
+ok after 360: the engine got ABC123 then GOOD12
+ok after 360: a good code goes back to the account, with the Linked: line
+ok after 360: Link another app has the "Link an app" button too
+ok after 360: there it fits on one line (46 px tall)
+ok after 360: the linked list shows no stray "null" line
+ok after 360: no script errors
+ok after 412: the signed-out panel's code button reads "Link an app"
+ok after 412: "Link an app" fits on one line (46 px tall)
+ok after 412: the page it opens is titled "Link an app"
+ok after 412: a refused code says so and stays on the page
+ok after 412: the engine got ABC123 then GOOD12
+ok after 412: a good code goes back to the account, with the Linked: line
+ok after 412: Link another app has the "Link an app" button too
+ok after 412: there it fits on one line (46 px tall)
+ok after 412: the linked list shows no stray "null" line
+ok after 412: no script errors
