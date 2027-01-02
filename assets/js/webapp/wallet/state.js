@@ -25,6 +25,14 @@ export const TOKEN_GROUPS = Object.freeze([
 const LABELS = { EXPB: 'eXPB', JITOSOL: 'jitoSOL', CBLTC: 'cbLTC' };
 export const tokenLabel = (sym) => LABELS[sym] || sym;
 
+// Each list row's name under its symbol (wallet/token-rows.js). Pictures: swap-engine.js OFID_TOKENS logo.
+export const TOKEN_NAMES = Object.freeze({
+    ONE: 'ONE KIN', KIN: 'Kin', DOBBY: 'Dobby', MYLO: 'MYLO Cat', DUNO: 'DUNO Global', CPT: 'Captain Trench', SINU: 'Sock Inu',
+    RENDER: 'Render', W: 'Wormhole', GRASS: 'Grass', JITOSOL: 'Jito Staked SOL', SANC: 'Sanctum (was CLOUD)', '2Z': 'DoubleZero',
+    BP: 'Backpack', ME: 'Magic Eden', IO: 'io.net', ZEC: 'Zcash', WETH: 'Wrapped Ether (Wormhole)', WBTC: 'Wrapped BTC (Wormhole)',
+    CBLTC: 'Coinbase Wrapped LTC', TIP: 'Token Index Protocol', CASH: 'Phantom Cash',
+});
+
 export const state = {
     connectedWallet: null,   // the connected address, or null
     connectionMethod: null,  // how it connected (a wallet app's name, or a sign-in method)
