@@ -1,0 +1,4 @@
+ok 320 before no nav
+ok 320 after nav 60px, lit=Blinko, footer end 686 vs nav top 720 -> clear
+ok 412 before no nav
+ok 412 after nav 60px, lit=Blinko, footer end 686 vs nav top 720 -> clear
