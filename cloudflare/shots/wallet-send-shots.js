@@ -9,10 +9,10 @@ const FILL = () => {
   const $ = (id) => document.getElementById(id);
   const coin = (img, src) => { img.hidden = false; img.src = src; img.dataset.shape = 'coin'; };
   // the token cards: a long and a short holding
-  const qty = (sym, v) => { const b = $(`qty-${sym}`); if (!b) return; b.classList.add('lq-tick'); b.replaceChildren(Object.assign(document.createElement('span'), { textContent: v })); };
+  const qty = (sym, v) => { const b = $(`qty-${sym}`); if (!b) return; if (document.body.dataset.shotTag === 'after') { b.classList.add('lq-tick'); b.replaceChildren(Object.assign(document.createElement('span'), { textContent: v })); } else b.textContent = v; };
   const long = document.body.dataset.shotTag === 'after' ? '6,787,484' : '6,787,484.078';
   qty('EXPB', long); qty('GIDDY', document.body.dataset.shotTag === 'after' ? '1,107.24' : '1,107.245');
-  $('price-EXPB').textContent = '$0.0000205'; $('value-EXPB').textContent = '$139.22'; $('price-GIDDY').textContent = '$1.02'; $('value-GIDDY').textContent = '$1107.25';
+  $('price-EXPB').innerHTML = '<span>$0.0000205</span><span>CAD</span>'; $('value-EXPB').textContent = '$139.22'; $('price-GIDDY').innerHTML = '<span>$1.02</span><span>CAD</span>'; $('value-GIDDY').textContent = '$1107.25';
   // Send, filled as in Madden's picture
   $('sendNet').hidden = false;
   $('sendToken').innerHTML = '<option>SOL</option>';
@@ -44,6 +44,7 @@ const FILL = () => {
     await page.evaluate((t) => { document.body.dataset.shotTag = t; }, tag);
     await page.evaluate(FILL);
     const cards = page.locator('#card-EXPB');
+    await page.addStyleTag({ content: 'nav, .lower-nav, .bottom-nav, [class*="lower-nav"], .demo-tab { display: none !important; }' });
     await cards.scrollIntoViewIfNeeded();
     await page.locator('#card-EXPB').screenshot({ path: `${out}/${tag}-${w}-card-expb.png` });
     await page.locator('#card-GIDDY').screenshot({ path: `${out}/${tag}-${w}-card-giddy.png` });
