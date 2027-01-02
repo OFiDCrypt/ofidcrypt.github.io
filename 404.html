@@ -66,7 +66,7 @@
             </a>
           </div>
           <nav class="places" aria-label="Main pages" data-links data-buttons></nav>
-          <p class="note" style="margin-top: 20px">Found a broken link? <a id="report" href="mailto:me@ofidcrypt.com?subject=Broken%20link">Tell us at me@ofidcrypt.com</a>.</p>
+          <p class="note" style="margin-top: 20px">Found a broken link? <a id="report" href="https://www.ofidcrypt.com/pages/contact?topic=link">Tell us about it</a>.</p>
         </div>
       </div>
     </section>
@@ -111,7 +111,7 @@
       </div>
       <div class="sf-bottom">
         <p>© <span class="sf-year" id="year">2026</span> OFiDCrypt. Made in Canada.</p>
-        <p>Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+        <p>Questions? <a href="https://www.ofidcrypt.com/pages/contact">Contact us</a></p>
       </div>
     </div>
   </footer>
@@ -150,7 +150,7 @@
       </div>
       <div class="sf-bottom">
         <p>© <span class="sf-year">2026</span> Giddy's by <a href="https://www.ofidcrypt.com/">OFiDCrypt</a>. Made in Canada.</p>
-        <p>Questions: <a href="mailto:hello@giddys.ca">hello@giddys.ca</a></p>
+        <p>Questions? <a href="https://giddys.ca/#contact">Contact us</a></p>
       </div>
     </div>
   </footer>
@@ -197,8 +197,9 @@
       document.title = 'Page not found | ' + site.name;
       document.getElementById('path').textContent = location.host + location.pathname;
       var report = document.getElementById('report');
-      report.href = 'mailto:' + site.email + '?subject=' + encodeURIComponent('Broken link: ' + location.host + location.pathname);
-      report.textContent = 'Tell us at ' + site.email;
+      /* The report goes to the brand's contact form, not an email that opens the mail app (Madden, Jan 1). The form
+         mail carries the page the visitor came from. */
+      report.href = site.brand === 'giddys' ? 'https://giddys.ca/#contact' : 'https://www.ofidcrypt.com/pages/contact?topic=link';
 
       document.querySelectorAll('[data-links]').forEach(function (nav) {
         site.links.forEach(function (l) {

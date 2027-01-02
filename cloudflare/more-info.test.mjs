@@ -156,3 +156,29 @@ test('the Giddy\'s home has its note form below the Say hello card, with the sha
     assert.ok(!/href="mailto:me@ofidcrypt\.com/.test(page), `${f}: Giddy's mail links use hello@giddys.ca`);
   }
 });
+
+// Web forms in place of links that open the mail app (Madden, Jan 1).
+test('topics name the mail, on either site, and never pick the inbox', () => {
+  assert.match(fn.mailFor({ name: 'Dana', email: 'd@example.com', message: 'Please add me to the test', topic: 'blinko-test' }, '', 'giddys').subject, /^Blinko Android test: Dana/);
+  assert.match(fn.mailFor({ name: 'Dana', email: 'd@example.com', message: 'List my shop please', topic: 'listing' }).subject, /^Patrons stores listing: Dana/);
+  assert.equal(fn.mailFor({ name: 'Dana', email: 'd@example.com', message: 'Hello there everyone' }, '', 'giddys').subject, "Giddy's message: Dana");
+  for (const t of ['build', 'partner', 'listing', 'link', 'commerce', 'blinko-test']) assert.ok(fn.TOPICS[t], t);
+  const checked = fn.checkForm({ name: 'Dana', email: 'd@example.com', message: 'A long enough note', topic: 'me@evil.example', startedAt: Date.now() - 10000 });
+  assert.equal(checked.form.topic, '');
+  assert.equal(fn.mailFor(checked.form).brand, 'ofidcrypt');
+});
+
+test('the Contact page has an always-open form with the topic list, and Blinko asks to join the test with a form', () => {
+  const contact = readFileSync(new URL('../pages/contact.html', import.meta.url), 'utf8');
+  assert.match(contact, /class="card more-info" id="contact-form" data-more-info-open/);
+  for (const t of ['build', 'partner', 'listing', 'commerce', 'link']) assert.match(contact, new RegExp(`<option value="${t}">`));
+  assert.match(contact, /\/liquidity\/contact\/more-info\.js/);
+  const blinko = readFileSync(new URL('../blinko.html', import.meta.url), 'utf8');
+  assert.match(blinko, /data-more-info aria-controls="blinko-test"/);
+  assert.match(blinko, /name="topic" value="blinko-test"/);
+  assert.doesNotMatch(blinko, /href="mailto:[^"]*"[^>]*>Ask to join the test/);
+  for (const page of ['index.html', 'pages/about.html', 'kincommunity.html', 'promote/client-directory.html', 'pages/signup.html', 'pages/concierge.html', 'pages/concierge-request.html']) {
+    const html = readFileSync(new URL('../' + page, import.meta.url), 'utf8');
+    assert.doesNotMatch(html, /mailto:/, page + ' has no email links left');
+  }
+});

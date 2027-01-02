@@ -11,15 +11,19 @@
  * The panel's .more-info-done shows after a send; .more-info-error shows a problem; [data-fallback] (the email address
  * to write to) shows when the form can't send, so the visitor always has a way to reach us.
  *
+ * A page whose form is the page itself (pages/contact.html) marks the panel data-more-info-open and has no button: the
+ * form is wired at load. A <select name="topic"> (what the message is about, see TOPICS in functions/api/more-info.js)
+ * is preset from the address, as in /pages/contact?topic=link, when the value is one of its options.
+ *
  * Kept here, not in a page's own script, so another page can add the same form with the markup alone.
  */
 (() => {
   const ENDPOINT = '/api/more-info';
 
-  for (const btn of document.querySelectorAll('[data-more-info]')) {
-    const panel = document.getElementById(btn.getAttribute('aria-controls') || '');
+  // One form: its panel, and the button that opens it (none for a panel that is always open).
+  const wire = (panel, btn) => {
     const form = panel && panel.querySelector('form');
-    if (!form) continue;
+    if (!form) return;
     const errorBox = panel.querySelector('.more-info-error');
     const done = panel.querySelector('.more-info-done');
     const fallback = panel.querySelector('[data-fallback]');
@@ -32,7 +36,12 @@
       if (fallback) fallback.hidden = !withFallback;
     };
 
-    btn.addEventListener('click', () => {
+    if (!btn) startedAt = Date.now();   // always open: the clock starts when the page loads
+    const pick = form.querySelector('select[name="topic"]');
+    const asked = new URLSearchParams(location.search).get('topic');
+    if (pick && asked && [...pick.options].some((o) => o.value === asked)) pick.value = asked;
+
+    if (btn) btn.addEventListener('click', () => {
       const open = panel.hidden;
       panel.hidden = !open;
       btn.setAttribute('aria-expanded', String(open));
@@ -75,5 +84,8 @@
         send.textContent = 'Send';
       }
     });
-  }
+  };
+
+  for (const btn of document.querySelectorAll('[data-more-info]')) wire(document.getElementById(btn.getAttribute('aria-controls') || ''), btn);
+  for (const panel of document.querySelectorAll('.more-info[data-more-info-open]')) wire(panel, null);
 })();

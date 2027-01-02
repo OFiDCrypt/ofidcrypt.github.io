@@ -18,8 +18,10 @@ for (const [key, b] of Object.entries(BRANDS)) {
   for (const v of Object.values(b.social)) if (v) ok(/^https:\/\/(www\.)?(x\.com|facebook\.com|linkedin\.com)\//.test(v.url), `${key}: ${v.url}`);
   const html = footerHtml(key);
   for (const [, href] of html.matchAll(/href="([^"]+)"/g)) ok(/^(https:\/\/|mailto:)/.test(href), `${key}: absolute link ${href}`);
-  ok(html.includes(`Questions: <a href="mailto:${b.email}">`), `${key}: email on the Questions line`);
-  ok((html.match(/mailto:/g) || []).length === 1 && !/sf-social[^\n]*mailto:/.test(html), `${key}: no email icon in the social row (Madden, Dec 23)`);
+  // The Questions line opens the brand's contact form, not the mail app (Madden, Jan 1); no email link anywhere in the
+  // footer, the social row included (Madden, Dec 23: no email icon there).
+  ok(html.includes(`Questions? <a href="${b.contact}"`), `${key}: contact form on the Questions line`);
+  ok(!/mailto:/.test(html), `${key}: no email link in the footer`);
   ok(!/<h[1-6]\b/.test(html), `${key}: no headings in the footer (keeps the page's own headings first)`);
   ok(/id="year"/.test(html), `${key}: year kept for liquidity/core.js`);
   ok(!/id="year"/.test(footerHtml(key, { yearId: false })) && /class="sf-year"/.test(footerHtml(key, { yearId: false })), `${key}: second footer leaves the year id off`);

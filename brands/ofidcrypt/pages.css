@@ -4,6 +4,8 @@
 .sheet a[aria-current="page"] { color: var(--brand-strong); }
 .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand-strong); }
 .eyebrow + h1 { margin-top: 10px; }
+/* A page whose first card is its title (pages/contact.html): an h1 sized a step above the cards' h2s. */
+.page-title { font-size: clamp(26px, 6vw, 34px); }
 .prose { display: grid; gap: 14px; }
 .prose p { color: var(--ink-soft); }
 .prose b, .prose strong { color: var(--ink); }

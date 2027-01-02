@@ -362,7 +362,7 @@ ${html}
       ${gallery}
       ${shareBar({ url, title: plainTitle(p.meta.title), text: plainTitle(p.meta.title) })}
       <nav class="prev-next" aria-label="More posts">${pn}</nav>
-      <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>`;
+      <p class="doc-meta">First posted ${when} on the OFiDCrypt blog · Questions? <a href="https://www.ofidcrypt.com/pages/contact">Contact us</a></p>`;
   const pics = [p.meta.image, p.meta.share].filter(Boolean).map(absUrl);
   const jsonld = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.meta.title, description: p.meta.description, datePublished: isoStamp(p.meta), author, publisher: author, mainEntityOfPage: url, url, ...(pics.length ? { image: pics.length > 1 ? pics : pics[0] } : {}) };
   return { html: shell({ title: `${p.meta.title} | OFiDCrypt Blog`, shareTitle: plainTitle(p.meta.title), description: p.meta.description, url, image: p.meta.image, thumb: p.meta.thumb, share: p.meta.share, published: isoStamp(p.meta), type: 'article', jsonld, current: p.slug, list, main, toc, extraHead: `\n  <meta name="post-rev" content="${rev(p)}">${isDraft(p) ? '\n  <meta name="robots" content="noindex, nofollow">' : ''}` }), toc };
@@ -402,7 +402,7 @@ export function suggestPage(list) {
       <p class="lede">Have an idea for the blog? A question you'd like answered, a guide, or news from the Giddy's and OFiDCrypt community? Send it here. Our team reads every idea, and the ones we pick become posts.</p>
       <div id="suggest" class="suggest" aria-live="polite"><p class="suggest-muted">Loading…</p></div>
       <noscript><p>This page needs JavaScript to sign in and send an idea.</p></noscript>
-      <p class="doc-meta">You need to sign in with your email to send an idea, so we can tell you what happened to it. We keep your idea, your player name and where it stands. Nothing you send is posted as it is: a reviewer writes the post. Questions: <a href="mailto:me@ofidcrypt.com">me@ofidcrypt.com</a></p>
+      <p class="doc-meta">You need to sign in with your email to send an idea, so we can tell you what happened to it. We keep your idea, your player name and where it stands. Nothing you send is posted as it is: a reviewer writes the post. Questions? <a href="https://www.ofidcrypt.com/pages/contact">Contact us</a></p>
       <script src="/assets/js/site/servers.js"></script>
       <script src="/liquidity/account/sign-in.js"></script>
       <script src="/liquidity/account/code-boxes.js?v=2027-01-02a"></script>
