@@ -8,7 +8,8 @@
      - the account's first three options, as in Giddy's Blinko (account-panel.js; Madden Dec 27: "put the first three options in
        the blinko bar at the top ... above the blog articles"), or the ways to sign in
      - Read: the newest blog posts, with All, Giddy's and OFiDCrypt chips (blog/latest.json, made by blog/src/build.mjs); a tap opens
-       the post's reading view inside the panel, with a button for the whole post
+       the post's reading view inside the panel, with a button for the whole post. Placeholder rows show until the first list comes,
+       and a chip or a new list moves the rows smoothly (smooth-list.js)
      - footer: the app's version (or "Giddy's" on the web) and the studio stamp
      The Giddy's page links (links.js) are not shown (Madden Dec 27: "we don't need page navigation").
    Right panel (Settings): the account's other options (wallet, share, delete), help, and the Pulse box at the bottom.
@@ -40,6 +41,7 @@ import { createSidePanel } from "./side-panel.js";
 import { HELP_LINKS, BLOG_BRANDS } from "./links.js";
 import { accountParts } from "./account-panel.js";
 import { pulseBox } from "./pulse-box.js";
+import { smoothList } from "./smooth-list.js";
 
 const on = !!document.querySelector('meta[name="liquidity-side-panel"][content="on"]');
 if (on) mount();
@@ -145,7 +147,11 @@ function mount() {
   const dateText = (d) => { const t = new Date(d + "T12:00:00Z"); return isNaN(t) ? "" : t.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }); };
   const postUrl = (p) => `${BLOG}/${encodeURIComponent(p.slug)}`;
 
+  // The Read section is made once and kept, so a repaint (each open, the account's answer, Back from a post) keeps its rows and
+  // pictures as they are, and only what changed moves (smooth-list.js; Madden, Jan 2, 2027: "I just hate hard display in app")
+  let readBox = null;
   function readSection() {
+    if (readBox) { loadPosts(true).then(readBox.draw); return readBox; }
     const box = document.createElement("section");
     box.setAttribute("aria-label", "Read");
     box.append(label("Read"));
@@ -155,13 +161,17 @@ function mount() {
     chips.setAttribute("aria-label", "Show posts from");
     const list = document.createElement("div");
     list.className = "gp-posts";
+    const rows = smoothList(list, { count: POSTS_SHOWN, placeholder: postWaiting });
     const more = document.createElement("a");
     more.className = "gp-more";
+    const pressed = () => chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.brand === brand)));
     const draw = (all) => {
-      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.brand === brand)));
+      pressed();
       const shown = all.filter((p) => brand === "all" || (p.brands || ["ofidcrypt"]).includes(brand)).slice(0, POSTS_SHOWN);
-      list.replaceChildren(...shown.map(postButton));
-      if (!shown.length) list.innerHTML = `<p class="gp-empty">${all.length ? "No posts here yet." : "Posts couldn't load just now."}</p>`;
+      const note = all.length ? "No posts here yet." : "Posts couldn't load just now.";
+      rows.show(shown.length
+        ? shown.map((p) => ({ key: p.slug, sig: [p.title, p.date, p.thumb || p.image || ""].join("\u0001"), make: () => postButton(p) }))
+        : [{ key: "empty", sig: note, make: () => Object.assign(document.createElement("p"), { className: "gp-empty", textContent: note }) }]);
       more.href = brand === "all" ? BLOG + "/" : `${BLOG}/?brand=${brand}`;   // the blog's own list opens on the same chip
       more.textContent = "All posts";
       if (leaves(more.href)) more.textContent += " \u2197";
@@ -169,21 +179,41 @@ function mount() {
     BLOG_BRANDS.forEach((b) => {
       const c = document.createElement("button");
       c.type = "button"; c.dataset.brand = b.id; c.textContent = b.text;
-      c.addEventListener("click", () => { brand = b.id; loadPosts().then(draw); });
+      c.addEventListener("click", () => { brand = b.id; pressed(); loadPosts().then(draw); });
       chips.append(c);
     });
     box.append(chips, list, more);
-    if (lastList) draw(lastList); else list.innerHTML = '<p class="gp-empty">Loading posts\u2026</p>';   // the last list while the new one comes
+    box.draw = draw;
+    if (lastList) draw(lastList); else { pressed(); rows.wait(); }   // the last list while the new one comes, or placeholder rows
     loadPosts(true).then(draw);
-    return box;
+    return (readBox = box);
   }
+  const initial = (p) => (String(p.title).match(/[\p{L}\p{N}]/u) || ["O"])[0];   // a post with no picture: its first letter, as on the blog
+  // A post row: its picture fades in once it has loaded, over the placeholder's shape, so the row never changes size
   function postButton(p) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "gp-post";
-    b.innerHTML = `${p.thumb || p.image ? `<img src="${esc(p.thumb || p.image)}" alt="" loading="lazy" decoding="async">` : `<span class="gp-blank" aria-hidden="true">${esc((String(p.title).match(/[\p{L}\p{N}]/u) || ["O"])[0])}</span>`}<span><b>${esc(p.title)}</b><small>${esc(dateText(p.date))}</small></span>`;
+    const src = p.thumb || p.image;
+    b.innerHTML = `<span class="gp-thumb${src ? "" : " gp-blank"}" aria-hidden="true">${src ? "" : esc(initial(p))}</span><span><b>${esc(p.title)}</b><small>${esc(dateText(p.date))}</small></span>`;
+    if (src) {
+      const img = new Image();
+      img.alt = ""; img.decoding = "async";
+      img.onload = () => img.classList.add("is-ready");
+      img.onerror = () => { const t = img.parentNode; img.remove(); t.classList.add("gp-blank"); t.textContent = initial(p); };
+      img.src = src;
+      if (img.complete && img.naturalWidth) img.classList.add("is-ready");   // already in the cache: no fade
+      b.firstChild.append(img);
+    }
     b.addEventListener("click", () => readPost(p));
     return b;
+  }
+  // A placeholder row, the same size as a one-line post row: the picture's box and two bars (liquidity/loading.css .lq-ph)
+  function postWaiting() {
+    const d = document.createElement("div");
+    d.className = "gp-post gp-post--wait";
+    d.innerHTML = '<span class="gp-thumb"></span><span><i class="lq-ph"></i><i class="lq-ph"></i></span>';
+    return d;
   }
   // The reading view: one post inside the panel. The whole post opens on the blog (in the app: the browser).
   function readPost(p) {

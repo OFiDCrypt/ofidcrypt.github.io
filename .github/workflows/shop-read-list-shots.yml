@@ -1,0 +1,44 @@
+# Pictures and a recording of the side panel's Read list: placeholder rows, pictures fading in, and rows moving between tabs
+# (side branch shop-app-read-placeholders only). Pushes them to the branch shop-app-read-placeholders-shots.
+# Nothing here builds or publishes the site or the app.
+name: Shop Read list pictures
+on:
+  push:
+    branches: [shop-app-read-placeholders]
+    paths: ['liquidity/side-panel/**', 'liquidity/loading.css', 'apps/giddys-shop/mobile/tests/shots/read-list.js', '.github/workflows/shop-read-list-shots.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright and Chromium
+        working-directory: /tmp
+        run: |
+          npm init -y >/dev/null && npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Pictures at 412 px, motion on and off
+        run: |
+          (python3 -m http.server 8138 >/tmp/serve.log 2>&1 &)
+          sleep 2; mkdir -p /tmp/shots
+          NODE_PATH=/tmp/node_modules node apps/giddys-shop/mobile/tests/shots/read-list.js http://localhost:8138 /tmp/shots | tee /tmp/r.txt
+          echo "::notice title=checks::$(grep -c '^ok' /tmp/r.txt) ok, $(grep -c '^FAIL' /tmp/r.txt) failed"
+      - name: The recording as a small video and a GIF
+        if: always()
+        run: |
+          v=$(ls /tmp/shots/*.webm | head -1)
+          ffmpeg -loglevel error -y -i "$v" -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/shots/read-list.mp4
+          ffmpeg -loglevel error -y -i "$v" -vf "fps=20,scale=412:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" /tmp/shots/read-list.gif
+          rm -f /tmp/shots/*.webm
+      - name: Push the pictures to shop-app-read-placeholders-shots
+        if: always()
+        run: |
+          cd /tmp/shots && git init -q && git checkout -q -b shop-app-read-placeholders-shots && cp /tmp/r.txt result.txt
+          git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Pictures for ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shop-app-read-placeholders-shots
