@@ -126,16 +126,12 @@ async function badge(browser, width, height, name, pagePath, file) {
     await p.mouse.down();
     for (let i = 1; i <= 10; i++) await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2 + i * 24);
   };
-  // Preview for his pick: the order box in the lower left, under the words (store.css .order-left, side branch only)
-  const left = async (p) => { await p.evaluate(() => document.querySelectorAll('.tickets').forEach((t) => t.classList.add('order-left'))); };
   await shoot(browser, 390, 860, '390-1-list');
-  await shoot(browser, 390, 860, '390-1b-list-left', left);
   await shoot(browser, 390, 860, '390-2-edit', edit);
   await shoot(browser, 390, 860, '390-4-menu', menu, true);
   await shoot(browser, 390, 860, '390-5-settings', settings, true);
   await shoot(browser, 390, 860, '390-6-drag', drag, true);
   await shoot(browser, 1280, 900, '1280-1-list');
-  await shoot(browser, 1280, 900, '1280-1b-list-left', left);
   await shoot(browser, 1280, 900, '1280-2-edit', edit);
   await badge(browser, 390, 860, '390-7-home-badge', '/', '/index.html').catch((e) => console.log('skip home', e.message));
   await badge(browser, 390, 860, '390-8-blinko-badge', '/blinko.html', '/blinko.html').catch((e) => console.log('skip blinko', e.message));

@@ -7,7 +7,7 @@
    The server is OFiDCrypt Commerce (GIDDYS_SERVERS.commerce): it checks who may change a store and every value again.
    Products mean the same thing here as in the store and at checkout (liquidity/store/product-model.js).
    Looks: only the store's shared pieces (Jan 2 design check): the section head (.ghead), the cart's product rows (.lines,
-   .line) as product tickets (.ticket, a card each, the order box in its lower right corner), the gold order box
+   .line) as product tickets (.ticket, a card each: words on the left, photo over the order box on the right), the gold order box
    (.qty .qty-plate: arrows on computers, a drag grip on phones), the site's badges, the quiet underlined buttons (.linkbtn),
    and the Concierge request page's fields, photo tiles and choices (.cq-field, .cq-photos, .cq-choice).
    Frame: the Liquidity UI template (seller-nav.js): the header on top, the lower nav, and the Menu and Settings side panels.
@@ -284,8 +284,8 @@ function headLine() {
   return `${n} product${n === 1 ? '' : 's'}. ${state.draft.role === 'owner' ? live : 'The store owner publishes changes.'}`;
 }
 
-// A product is a ticket (store.css .ticket on the cart's .line): a big photo, title with price and status, and, in store
-// order, the gold order box in the lower right corner: Move up, the place number, Move down, and the grip
+// A product is a ticket (store.css .ticket on the cart's .line): title, price and, at the bottom, status on the left; the
+// photo on the right with, in store order, the gold order box under it: Move up, the place number, Move down, and the grip
 // that phones show in place of the arrows (the arrows stay for keyboards and screen readers)
 const NO_PHOTO = '/brands/ofidcrypt/media/ofidcrypt-logo.webp';
 const GRIP_DOTS = [4, 9, 14].flatMap((y) => [4, 9, 14].map((x) => [x, y]));   // Trip Sheet's 3 x 3 dots
