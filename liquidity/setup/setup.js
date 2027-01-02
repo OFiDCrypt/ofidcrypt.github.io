@@ -84,21 +84,23 @@
   // wallet's sheets hold it, so a finger only scrolls the card's own content (core.js keeps iPhone's page from moving too)
   function lock(on) { if (root.LiquidityPageLock) root.LiquidityPageLock.set('setup-card', on); else doc.body.classList.toggle('is-locked', on); }
 
-  // A tapped field stays in sight above the keyboard. Where the browser shrinks the visible area for the keyboard (fit() above),
-  // the card shrinks with it and the field is scrolled into what's left. Where it doesn't say (inside some app frames), the card
-  // makes room below and scrolls the field to just under the step bar, so the keyboard can't cover it either way.
+  // A tapped field stays in sight just above the keyboard. Where the browser shrinks the visible area for the keyboard (fit()
+  // above), the card shrinks with it; where it doesn't say (inside some app frames), the usual keyboard height stands in.
+  var KEYBOARD_LINE = 0.55, GAP = 14;   // a phone keyboard covers about the lower 45% of the screen; the gap left above it, px
   function keepInSight(e) {
     var f = e.target.closest && e.target.closest('.cq-field, .cq-choice'); if (!f) return;
     var card = $('setupCardBody');
     root.setTimeout(function () {
       if (!el || el.hidden || !card.contains(doc.activeElement)) return;
+      // The line the keyboard starts at: the visible area's end where the browser reports it, otherwise the usual phone keyboard
+      // height from the screen's bottom. The field moves up only by what it takes to clear that line with a small gap, so what's
+      // above it stays in sight; a field already clear doesn't move at all (Madden, Jan 2: "The keyboard just shouldn't cover the field").
       var toldUs = vv && vv.height < root.innerHeight - 120;
-      var at = f.getBoundingClientRect().top - card.getBoundingClientRect().top, room = card.clientHeight, tall = f.offsetHeight;
-      // Told: the card already ends at the keyboard, so only a field below its end moves up. Not told: only a field in the lower
-      // part of the card, where a keyboard would be, moves up to just under the step bar. A field already in sight stays put.
-      if (toldUs ? at + tall <= room - 8 : at + tall <= room * 0.45) return;
-      if (!toldUs) card.classList.add('is-typing');
-      card.scrollTo({ top: card.scrollTop + (toldUs ? at + tall - room + 16 : at - 12), behavior: still() ? 'auto' : 'smooth' });
+      var line = Math.min(card.getBoundingClientRect().bottom, toldUs ? vv.offsetTop + vv.height : root.innerHeight * KEYBOARD_LINE);
+      var by = f.getBoundingClientRect().bottom + GAP - line;
+      if (by <= 0) return;
+      if (card.scrollHeight - card.clientHeight - card.scrollTop < by) card.classList.add('is-typing');   // room to move it, if the step is short
+      card.scrollTo({ top: card.scrollTop + by, behavior: still() ? 'auto' : 'smooth' });
     }, 320);   // after the keyboard has come up
   }
   function typed(e) { if (!e.relatedTarget || !$('setupCardBody').contains(e.relatedTarget)) $('setupCardBody').classList.remove('is-typing'); }
