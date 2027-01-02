@@ -1,0 +1,13 @@
+ok panel
+ok privacy
+ok privacyWide
+ok panel
+ok panelFull
+ok del
+ok plan
+ok terms
+ok plansTester
+ok plansOther
+ok plansOut
+ok privacy
+ok privacyWide
