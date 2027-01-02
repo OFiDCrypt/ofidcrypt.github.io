@@ -15,11 +15,11 @@ label{color:#b9add9}</style></head><body>
 <script src="src/giftRevealStage.js"></script><script src="src/giftReveal.js"></script><script src="src/cardGifts.js"></script>
 <script>
 const GB = globalThis.GBlinko, G = GB.CONFIG.gifts || {};
-function play(card, name) {
+function play(card, name, face) {
   const gift = { card, name };
-  GB.GiftReveal.show(Object.assign({ face: GB.CardGifts.pictureOf(gift), name, message: 'Merry Christmas! Thanks for playing.', from: 'From Giddy\u2019s', isNew: true,
+  GB.GiftReveal.show(Object.assign({ face: face || GB.CardGifts.pictureOf(gift), name, message: 'Merry Christmas! Thanks for playing.', from: 'From Giddy\u2019s', isNew: true,
     ok: 'COLLECT', later: 'LATER', voice: null, logo: G.logo || null, stage: G.stage || null, reduced: document.getElementById('calm').checked }, GB.CardGifts.revealLook(gift)));
 }
-document.getElementById('go').onclick = () => play('hero-giddy', 'Giddy');
-document.getElementById('gg').onclick = () => play('golden-giddy', 'Golden Giddy');
+document.getElementById('go').onclick = () => play('hero-giddy', 'Giddy', 'assets/cards/heroes/giddy.webp');
+document.getElementById('gg').onclick = () => play('golden-giddy', 'Golden Giddy', 'assets/cards/originals/golden-giddy.webp');
 </script></body></html>
