@@ -8,14 +8,17 @@
   background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   border-top: 2px solid var(--line); border-radius: 18px 18px 0 0;
 }
-.tabs a {
+/* A tab is a link, or a button when it opens something on the page (a side panel, a form): both look the same */
+.tabs a, .tabs button {
   flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; position: relative;
   border-radius: 14px; color: var(--ink-muted); text-decoration: none;
 }
-.tabs a:active { background: var(--surface); }
+.tabs button { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.tabs a:active, .tabs button:active { background: var(--surface); }
 .tabs svg { position: relative; z-index: 1; width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tabs a[aria-current="page"] { color: #fff; }
 .tabs a[aria-current="page"]::before { content: ""; position: absolute; inset: 3px 5px; border-radius: 11px; background: var(--brand); }
+.tabs a[aria-disabled="true"] { opacity: 0.45; cursor: default; }   /* a tab with nowhere to go yet (the seller's Store before publishing) */
 .tabs .sep { flex: 0 0 2px; height: 26px; margin: 0 6px; background: var(--line); opacity: 0.6; }
 .tabs a.logo { flex: 0 0 58px; }
 .tabs a.logo img { position: relative; z-index: 1; width: 30px; height: 30px; border-radius: 50%; }
@@ -23,8 +26,8 @@ body:has(> .tabs) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
 /* The blog and docs bar (learn/src/appbar.mjs; Madden, Jan 1, 2027, team 2 on his "You can take it this time"): Home on the left,
    Blog and Docs with a word under the icon, then a divider and the two brand logos as a switcher for which brand's blog or docs
    you're in. Only pages whose bar has .tabs-labelled get this; the wallet, shop and wheel bars stay as they are. */
-.tabs-labelled a { flex-direction: column; gap: 2px; height: 52px; }
-.tabs-labelled a > span { position: relative; z-index: 1; font: 600 11px/1 var(--font); }
+.tabs-labelled a, .tabs-labelled button { flex-direction: column; gap: 2px; height: 52px; }
+.tabs-labelled a > span, .tabs-labelled button > span { position: relative; z-index: 1; font: 600 11px/1 var(--font); }
 .tabs-labelled .tab-home { flex: 0 0 64px; }
 .tabs-labelled .tab-switch { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); }
 .tabs-labelled .tab-switch a { flex: none; width: 44px; height: 44px; border-radius: 11px; }
