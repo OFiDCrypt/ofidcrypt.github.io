@@ -224,6 +224,7 @@ export function accountParts(ctx) {
   function linkStep() {
     const blinkoLinked = !!(session.isLinked && session.isLinked("blinko"));
     const codeBox = h("div", { class: "gp-code", "aria-live": "polite" });
+    const appsBox = h("div", { class: "gp-apps-box", "aria-live": "polite" });
     const v = step(ctx.left, [
       title("Link another app"),
       note("Your points from every linked app add up in one account."),
@@ -237,6 +238,50 @@ export function accountParts(ctx) {
         codeBox.replaceChildren(h("b", { class: "gp-code-big", text: pretty(r.code) }), note("Type this code in the other app within 10 minutes. Only type it into your own app."));
       }))),
       codeBox,
+      button("Use a code from another app", () => codeStep()),
+      appsBox,
+    ]);
+    showApps(appsBox);
+  }
+
+  // ---------- the linked apps, at the bottom of Link another app (Madden, Jan 2: "the linked accounts listing the bottom of the
+  // link another app menu ... This is where it is on blink also"; it was on the Points tab). As Giddy's Blinko lists them
+  // (apps/giddys-blinko/src/linkFlow.js): this app first, then the most recently used; an email sign-in row shows its kind and the
+  // app it was first used in, and stays (no Unlink: the engine refuses it); every other row can be unlinked.
+  const SIGN_IN_NAMES = { account: "Email sign-in", email: "Email sign-in", google: "Google sign-in", apple: "Apple sign-in" };
+  const isSignIn = (r) => r.signIn === true || (!!r.provider && r.provider !== "player-key");
+  const seenAt = (r) => Date.parse(r.lastUsedAt || r.linkedAt || "") || 0;
+  const dayOf = (ms) => Math.floor(ms / 86400000);
+  const dateOf = (ms) => new Date(ms).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  function usedWhen(r) {
+    const used = Date.parse(r.lastUsedAt || ""), added = Date.parse(r.linkedAt || "");
+    if (!isNaN(used)) return dayOf(used) === dayOf(Date.now()) ? "used today" : `used ${dateOf(used)}`;
+    return isNaN(added) ? "" : `added ${dateOf(added)}, not used since`;
+  }
+  const deviceOf = (r) => r.device || r.place || (r.client === "ios" ? "iPhone or iPad" : r.client === "android" ? "Android" : "web");
+  function showApps(box) {
+    box.replaceChildren(h("p", { class: "gp-label", text: "Linked to this account" }), h("p", { class: "gp-empty", text: "Loading\u2026" }));
+    session.myApps().then((rows) => {
+      if (!box.isConnected) return;
+      const list = rows.slice().sort((a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || seenAt(b) - seenAt(a)).map((r) => {
+        const sign = isSignIn(r), name = APP_NAMES[r.app] || r.app || "Another app";
+        const line = [sign ? (r.app ? `first used in ${name}` : "") : deviceOf(r), usedWhen(r)].filter(Boolean).join(" \u00b7 ");
+        const end = r.current ? h("span", { class: "gp-out", text: "This app" })
+          : sign || r.canUnlink === false ? h("span", { class: "gp-out", text: "Stays" })
+          : h("button", { type: "button", class: "gp-quiet", "aria-label": `Unlink ${name} (${deviceOf(r)})`, onclick: () => unlinkApp(r, name), text: "Unlink" });
+        return h("div", { class: "gp-app" }, [h("span", {}, [h("b", { text: sign ? SIGN_IN_NAMES[r.provider] || "Sign-in" : name }), line ? h("small", { text: line }) : null]), end]);
+      });
+      box.replaceChildren(h("p", { class: "gp-label", text: "Linked to this account" }),
+        list.length ? h("div", { class: "gp-links gp-apps" }, list) : h("p", { class: "gp-empty", text: "Only this app so far." }),
+        rows.some(isSignIn) ? note("Your email sign-in stays on this account, so it always opens these points.") : null);
+    }, (e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "gp-label", text: "Linked to this account" }), h("p", { class: "gp-empty", text: e && e.status === 0 ? "Couldn\u2019t load the linked apps. Check your connection." : fail(e) })); });
+  }
+  function unlinkApp(r, name) {
+    const v = step(ctx.left, [
+      title(`Unlink ${name}?`),
+      note(`${name} on ${deviceOf(r)} starts again as a new, empty account. Your points, unlocks and cards stay on this account.`),
+      button("Unlink", () => v.run(() => session.unlinkApp(r.id).then(() => { ctx.back(ctx.left); linkStep(); }, (e) => v.say(e.code === "sign_in_method" ? "That is how this account signs in, so it stays on the account." : fail(e)))), true),
+      button("Keep it", () => ctx.back(ctx.left)),
     ]);
   }
 

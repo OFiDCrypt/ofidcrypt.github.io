@@ -1,0 +1,49 @@
+# Frames of the Points tab and Link another app (shop-linked-apps). Side branch shop-linked-apps only; left out at merge.
+# The branch's own debug APK on an Android emulator, dark mode, filmed. Pictures go to branch shop-linked-apps-shots-<commit>-android.
+# Nothing here builds the store app or publishes anything.
+name: Shop linked apps frames
+on:
+  push:
+    branches: [shop-linked-apps]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Build the website
+        run: npm ci --no-audit --no-fund && npm run build
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - name: Debug APK of this branch
+        working-directory: apps/giddys-shop/mobile
+        run: |
+          npm ci --no-audit --no-fund && npm test 2>&1 | tail -6 && npm run sync:android
+          cd android && ./gradlew assembleDebug --no-daemon -q
+      - name: Enable KVM, ffmpeg
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Film the Points tab and side panel on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash apps/giddys-shop/mobile/tests/shots/android-links.sh apps/giddys-shop/mobile/android/app/build/outputs/apk/debug/app-debug.apk /tmp/android
+      - name: Push the frames
+        if: always()
+        run: |
+          B="shop-linked-apps-shots-${GITHUB_SHA::7}-android"
+          mkdir -p /tmp/android && cd /tmp/android && rm -f rec.mp4 ui.xml
+          git init -q && git checkout -q -b "$B" && git add -A && git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "Android frames for ${GITHUB_SHA::7}" --allow-empty
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "$B"
