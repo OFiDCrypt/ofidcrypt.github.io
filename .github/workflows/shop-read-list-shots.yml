@@ -32,6 +32,7 @@ jobs:
       - name: The recording as a small video and a GIF
         if: always()
         run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg >/dev/null
           v=$(ls /tmp/shots/*.webm | head -1)
           ffmpeg -loglevel error -y -i "$v" -c:v libx264 -pix_fmt yuv420p -movflags +faststart /tmp/shots/read-list.mp4
           ffmpeg -loglevel error -y -i "$v" -vf "fps=20,scale=412:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" /tmp/shots/read-list.gif

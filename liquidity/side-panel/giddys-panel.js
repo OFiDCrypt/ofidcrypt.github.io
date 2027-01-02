@@ -208,11 +208,12 @@ function mount() {
     b.addEventListener("click", () => readPost(p));
     return b;
   }
-  // A placeholder row, the same size as a one-line post row: the picture's box and two bars (liquidity/loading.css .lq-ph)
+  // A placeholder row, about the size of a post row with a two-line title: the picture's box, two title bars and a date bar
+  // (liquidity/loading.css .lq-ph)
   function postWaiting() {
     const d = document.createElement("div");
     d.className = "gp-post gp-post--wait";
-    d.innerHTML = '<span class="gp-thumb"></span><span><i class="lq-ph"></i><i class="lq-ph"></i></span>';
+    d.innerHTML = '<span class="gp-thumb"></span><span><i class="lq-ph"></i><i class="lq-ph"></i><i class="lq-ph"></i></span>';
     return d;
   }
   // The reading view: one post inside the panel. The whole post opens on the blog (in the app: the browser).
