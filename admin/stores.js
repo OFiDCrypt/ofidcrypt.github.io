@@ -58,7 +58,7 @@
       ['Store email', emailFact(b.storeEmail)],
       ['Opened', esc(whenText(b.createdAt)) + (b.closedAt ? `, closed ${esc(whenText(b.closedAt))}` : '')],
     ];
-    return `<dl class="admin-facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
+    return `<dl class="admin-facts is-words">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`;
   }
   function tags(b) {
     const out = [];

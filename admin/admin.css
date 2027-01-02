@@ -41,6 +41,9 @@
 .admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
 .admin-facts dt { color: var(--ink-muted); }
 .admin-facts dd { margin: 0; word-break: break-all; }
+/* Facts that are words and dates, not IDs (admin.ofidcrypt.com/stores): wrap between words, with room before the buttons */
+.admin-facts.is-words { margin-bottom: 14px; }
+.admin-facts.is-words dd { word-break: normal; overflow-wrap: anywhere; }
 .admin-audit { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 13px; }
 .admin-audit li { padding: 8px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
 .admin-audit time { color: var(--ink-muted); margin-right: 8px; }
