@@ -79,20 +79,21 @@
             c.numbers.map(function (f) { return ui.field(f.id, f.label.charAt(0).toUpperCase() + f.label.slice(1) + ui.tag(demo), { ph: f.required ? '' : 'Optional', small: f.hint }); }).join('') +
             (c.code === 'CA' ? ui.select('bregion', 'Province', PROVINCES, 'BC') : '');
         } },
-      { name: 'Plan', ey: 'Your plan', h: 'Start free, grow when you\u2019re ready', p: 'No fee on token sales, on any plan. Nothing is charged today.',
+      { name: 'Plan', ey: 'Your plan', h: 'Start free, grow when you\u2019re ready', p: 'Every store starts on Starter, free. Plus and Pro are coming soon. No fee on token sales, on any plan.',
         body: function () {
           return '<div class="setup-plans">' + plans.map(function (x) {
-            return '<label class="setup-plan lean lean-left"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (v('plan', 'starter') === x.id ? ' checked' : '') + '><div><b>' + esc(x.name) + '</b><span>' + esc(x.note) + '</span></div><div class="price">$' + x.monthlyCad + '<span style="display:block">a month</span></div></label>';
+            // A plan that isn't open yet shows as Coming soon and can't be picked (Madden, Jan 2: "clarity on coming soon")
+            return '<label class="setup-plan lean lean-left' + (x.soon ? ' is-soon' : '') + '"><input type="radio" name="plan" value="' + x.id + '" data-k="plan"' + (x.soon ? ' disabled' : (v('plan', 'starter') === x.id ? ' checked' : '')) + '><div><b>' + esc(x.name) + (x.soon ? '<span class="setup-soon">Coming soon</span>' : '') + '</b><span>' + esc(x.note) + '</span></div><div class="price">$' + x.monthlyCad + '<span style="display:block">a month</span></div></label>';
           }).join('') + '</div>' +
             '<fieldset class="cq-choice" data-f="adult"><legend>Age</legend><label class="lean lean-left"><input type="checkbox" name="adult" value="yes" data-k="adult"' + (v('adult', []).length ? ' checked' : '') + '>I\u2019m 18 or older</label></fieldset>';
         },
         next: function () { if (!v('adult', []).length) throw { field: 'adult', message: 'Tick the box to confirm you\u2019re 18 or older.' }; return true; } },
-      { name: 'Paid', ey: 'Getting paid', h: 'Money goes straight to you', p: 'OFiDCrypt never holds it.', last: 'Open my store',
+      { name: 'Paid', ey: 'Getting paid', h: 'Money goes straight to you', p: 'OFiDCrypt never holds it. Payments switch on when selling opens.', last: 'Set up my store',
         body: function () {
           var sq = payouts && payouts.square && payouts.square.offered;
           return '<div class="list setup-pay lean lean-left">' +
-            '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>Tokens' + ui.tag(demo) + '</h4><div class="sub">Straight to your own Solana wallet, 0% fee</div></div><span class="ok">On</span></div>' +
-            '<div class="trow"><span class="setup-sq">\u25A0</span><div><h4>Cards' + ui.tag(demo) + '</h4><div class="sub">' + (sq ? 'Square sandbox' : 'Square comes soon. You can connect it later.') + '</div></div>' + (sq ? '<button class="lean lean-left lean-btn" type="button" data-square>Connect</button>' : '') + '</div></div>';
+            '<div class="trow"><img src="/stores/giddys/media/sol.webp" alt=""><div><h4>Tokens' + ui.tag(demo) + '</h4><div class="sub">Straight to your own Solana wallet, 0% fee, once selling opens</div></div><span class="setup-soon">Coming soon</span></div>' +
+            '<div class="trow"><span class="setup-sq">\u25A0</span><div><h4>Cards' + ui.tag(demo) + '</h4><div class="sub">' + (sq ? 'Square sandbox' : 'Card payments through Square') + '</div></div>' + (sq ? '<button class="lean lean-left lean-btn" type="button" data-square>Connect</button>' : '<span class="setup-soon">Coming soon</span>') + '</div></div>';
         },
         next: function () {
           var c = country() || { code: 'CA' };
@@ -105,7 +106,7 @@
             throw { message: e.message + (e.field === 'address' || e.field === 'displayName' ? ' (Business step)' : e.field === 'registration' || e.field === 'tax' ? ' (Numbers step)' : '') };
           });
         } },
-      { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is open' : 'Your store is open', p: 'Add products next. The store builder comes in the next step.', last: 'Finish',
+      { name: 'Done', done: true, ey: 'All set', h: demo ? 'Your test store is set up' : 'Your store is set up', p: 'Adding products and selling are coming soon. We\u2019ll email you when your store can open.', last: 'Finish',
         body: function () {
           var m = merchant || {}, s = (m.stores || [])[0] || {};
           return ui.sum([['Store', m.displayName], ['Address', 'commerce.ofidcrypt.com/' + (s.address || '')], ['Type', (options.businessTypes.filter(function (t) { return t.id === m.businessType; })[0] || {}).name], ['Business number', m.numbers && m.numbers.registration], ['Plan', (plans.filter(function (x) { return x.id === m.plan; })[0] || {}).name]]);
@@ -133,13 +134,13 @@
 
   var FLOWS = {
     profile: { title: 'Your account', steps: profileSteps, done: function () { S.toast('Profile saved'); } },
-    business: { title: 'Open a store', steps: businessSteps, done: function () { S.toast(demo ? 'Test store opened' : 'Store opened'); } },
+    business: { title: 'Set up a store', steps: businessSteps, done: function () { S.toast(demo ? 'Test store set up' : 'Store set up'); } },
     concierge: { title: 'Sell with Concierge', steps: conciergeSteps, done: function () { root.location.assign('/pages/concierge-request'); } },
   };
   function open(id) {
     if (!options) { S.toast('One moment…'); load().then(function () { if (options) open(id); else S.toast('Setup isn’t reachable right now. Try again in a moment.'); }); return; }
     var f = FLOWS[id];
-    if (id === 'business' && merchant) { S.toast('Your store is open. Changes come with the store builder.'); return; }
+    if (id === 'business' && merchant) { S.toast('Your store is set up. The store builder is coming soon.'); return; }
     var steps = f.steps();
     if (!A.signedIn()) steps.unshift(SIGN_IN);
     S.open({ title: f.title, steps: steps, values: V, demo: demo, onDone: f.done });
@@ -169,7 +170,7 @@
     // Before the account has loaded, the same four rows hold their place with a quiet dash, so nothing below moves when it arrives
     var s = merchant && (merchant.stores || [])[0], wait = !loaded ? '\u2013' : null;
     box.innerHTML = ui.sum([['Signed in as', wait || (me && me.emailHint)], ['Profile', wait || (v('name') ? 'Saved' : 'Not set')],
-      ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : '') + (s ? ' \u00b7 commerce.ofidcrypt.com/' + s.address : '') : 'None yet')],
+      ['Store', wait || (merchant ? merchant.displayName + (merchant.isTest ? ' (test)' : ' (opens soon)') : 'None yet')],
       ['Concierge', wait || (seller ? 'Ready to send items' : 'Not set up')]]) +
       '<div class="btn-row"><button class="btn" type="button" id="signupOut">Sign out</button><button class="btn" type="button" id="signupOutAll">Sign out everywhere</button></div>';
     root.document.getElementById('signupOut').onclick = function () { A.signOut(); };   // onChange below clears the page

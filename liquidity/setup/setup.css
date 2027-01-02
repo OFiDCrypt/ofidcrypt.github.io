@@ -104,6 +104,11 @@
 .setup-tag { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 2px 7px; border-radius: var(--radius-tag);
   border: 1px solid var(--accent); color: var(--ink); margin-left: 6px; vertical-align: 2px; }
 
+/* Coming soon: a part that isn't open yet says so, and can't be picked (Madden, Jan 2: "clarity on coming soon") */
+.setup-soon { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: var(--radius-tag, 6px); border: 1px solid var(--soon); color: var(--soon);
+  font: 800 10px/1.4 var(--font); letter-spacing: .1em; text-transform: uppercase; vertical-align: 2px; white-space: nowrap; }
+.setup-plan.is-soon { cursor: default; opacity: .7; }
+
 /* ---- 3. Leaning containers (Madden, Jan 2: "make the containers slanted too using that step style", "Keep the right side
    upright"): .lean with .lean-left (liquidity/lean.css) leans the left edge only; the wallet's .lean
    (liquidity/lean.css) draws the leaning outline, so a box that leans drops its own border and fill, and its insides step in
