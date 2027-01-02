@@ -73,8 +73,9 @@
   function termsTick() {
     var t = terms();
     if (!t) return '';
-    return '<fieldset class="cq-choice" data-f="terms"><legend>Seller terms</legend><label class="lean lean-left"><input type="checkbox" name="terms" value="yes" data-k="terms"' + (v('terms', []).length ? ' checked' : '') + '>I agree to the seller terms</label></fieldset>' +
-      '<p class="note"><a href="' + esc(t.url || '/pages/seller-terms') + '" target="_blank" rel="noopener">Read the seller terms</a>, version ' + esc(t.version) + '</p>';
+    // The link sits in the tick's own words, so it stays in sight beside the box (and beside its message when it isn't ticked)
+    return '<fieldset class="cq-choice" data-f="terms"><legend>Seller terms, version ' + esc(t.version) + '</legend><label class="lean lean-left"><input type="checkbox" name="terms" value="yes" data-k="terms"' + (v('terms', []).length ? ' checked' : '') + '>' +
+      '<span>I agree to the <a href="' + esc(t.url || '/pages/seller-terms') + '" target="_blank" rel="noopener">seller terms</a></span></label></fieldset>';
   }
 
   function businessSteps() {
@@ -163,7 +164,7 @@
     return [
       { name: 'Delete', ey: 'Delete account', h: 'Delete your OFiD account?', p: 'This can\u2019t be undone.', last: 'Delete my account',
         body: function () {
-          return ui.sum([['Sign-ins', 'Ended on every device'], ['Profile', v('name') ? 'Deleted now' : 'None saved'], ['Concierge', seller ? 'Deleted now' : 'Not set up'],
+          return ui.sum([['Devices', 'Signed out on every one'], ['Profile', v('name') ? 'Deleted now' : 'None saved'], ['Concierge', seller ? 'Deleted now' : 'Not set up'],
             ['Store', merchant ? merchant.displayName + ': closes now, removed in 30 days' : 'None'],
             ['Trip Sheet', 'Days saved to this account are deleted'], ['Giddy\u2019s points', 'Stay on your player. To remove them, delete in Blinko first']]) +
             '<p class="note">Signing in again with this email starts a new, empty account. We keep only what the law asks, such as tax records of store sales.</p>' +
