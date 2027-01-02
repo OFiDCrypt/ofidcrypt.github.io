@@ -81,4 +81,5 @@ test('the phone\'s pay page stays where it is opened (the sign-in wallet works t
     assert.match(page, /<meta name="robots" content="noindex">/);
     assert.match(page, /src="\/liquidity\/pay-by-phone\/phone\.js"/);
     assert.doesNotMatch(page, /View this page as markdown/);
+    assert.match(fs.readFileSync(path.join(ROOT, 'vite.config.js'), 'utf8'), /'pay\.html'/, 'the build copies pay.html (root pages are listed one by one)');
 });

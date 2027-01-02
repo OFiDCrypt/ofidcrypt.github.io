@@ -111,6 +111,7 @@ export default defineConfig(({ command }) => {
                             'ofidtales.html',
                             'onegiddy.html',
                             'posts-page2.html',
+                            'pay.html',      // pay by phone's phone page (wallet.giddys.ca/pay, liquidity/pay-by-phone/phone.js)
                             'promote.html',
                             'redeem.html',
                             'shop.html',
