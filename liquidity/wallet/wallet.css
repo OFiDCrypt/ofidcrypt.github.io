@@ -300,6 +300,9 @@ button.ghead { width: 100%; background: none; border: 0; padding: 0; color: var(
 .panel h2 { font-size: 22px; }
 .panel .lead { color: var(--ink-soft); font-size: 15px; }
 .panel .coin { width: 72px; height: 72px; border-radius: 50%; justify-self: center; }
+/* A sheet led by a round coin or partner mark (Get Solana, Sell USDC, Withdraw): its title and line sit centred under it,
+   the title with the sheet's same 14 px above and below (Tokin, Jan 2 2027) */
+.panel .coin ~ h2, .panel .coin ~ .lead { text-align: center; }
 .cancel, .textlink { justify-self: center; background: none; border: 0; color: var(--ink-soft); font: 500 15px/1 var(--font); text-decoration: underline; padding: 12px; cursor: pointer; }
 .textlink { padding: 4px; font-size: 14px; }
 .msg:empty { display: none; }

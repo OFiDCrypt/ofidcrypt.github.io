@@ -180,7 +180,7 @@
   function slot(w, role) {
     if (w.roles.indexOf(role.id) >= 0)
       return '<span class="badge badge-live wslot" data-role="' + role.id + '" data-from="' + esc(w.address) + '">' + role.name + '</span>';
-    return '<button class="badge wslot wslot-empty" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
+    return '<button class="badge wslot wslot-empty lean lean-left" type="button" data-role="' + role.id + '" data-to="' + esc(w.address) + '"' +
       ' aria-label="Make this the ' + role.name + ' wallet">+</button>';
   }
   /** The wallet app's own logo (a data: picture, as Wallet Standard gives it), or Solana's for one that gives none */
