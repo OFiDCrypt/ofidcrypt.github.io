@@ -25,6 +25,20 @@ To add a new admin or config page, put it in `admin/`, add it to the copy list i
 
 Every admin page, the two test pages too, has the same three icon lines: `assets/icons/admin-favicon.ico`, `admin-icon-192.png` and `admin-apple-touch-icon.png`, made from Madden's admin panel logo (project files `brand-logos/admin-panel-logo-*`). The header logo is `assets/icons/admin-logo.webp`. Tests: `node --test cloudflare/admin-nav.test.mjs` (icons, load order, every page listed once).
 
+## Staff roles (Jan 2, 2027; built on side branches, not live)
+
+Roles, staff and one activity log live in the account service (points-engine repo, `account-service/src/staff`, Railway Postgres).
+Owners come from `PANEL_OWNER_EMAILS`; while it is empty every sign-in Access lets through is the owner, which is how the site works
+today. Each server checks the role itself: the points engine (`src/panelPerms.js`), the swap server (`adminPerms.js`) and, for what
+this site does itself, `withRole()` in `cloudflare/functions-lib/admin-api.js` (blog publishing, cash links, status).
+`/admin/api/me` says who is signed in and what their role covers. The second lock below (`ADMIN_EMAILS`) still lets only the owner
+in: letting staff through it is a later step. Tests: `node --test cloudflare/admin-roles.test.mjs`.
+
+| Pages setting | What |
+| --- | --- |
+| `PANEL_OWNER_EMAILS` | optional, the owners (default `ADMIN_EMAILS`) |
+| `ACCOUNTS_URL` | the account service (`https://accounts.ofidcrypt.com`), for staff roles and the activity log |
+
 ## Two locks
 
 1. **Cloudflare Access** (Zero Trust, free plan): a self-hosted application for `admin.giddys.ca` (all paths). Policy: Allow, Include, Emails, the owner's email only. Login method: One-time PIN.
