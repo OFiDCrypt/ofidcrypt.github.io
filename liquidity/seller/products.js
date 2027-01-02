@@ -6,6 +6,9 @@
    publishes them when ready (a Demo store never goes live).
    The server is OFiDCrypt Commerce (GIDDYS_SERVERS.commerce): it checks who may change a store and every value again.
    Products mean the same thing here as in the store and at checkout (liquidity/store/product-model.js).
+   Looks: only the store's shared pieces (Jan 2 design check): the section head (.ghead), the cart's product rows (.lines,
+   .line, .qty for the order), the site's badges, the quiet underlined buttons (.linkbtn), and the Concierge request page's
+   fields, photo tiles and choices (.cq-field, .cq-photos, .cq-choice). Pages use square fields; only the setup card leans.
    Sign-in: the shared account (liquidity/account/session.js); signed out, the page points to the account page.
    ================================================================ */
 
@@ -83,7 +86,7 @@ function fromForm(form) {
   const collection = form.elements.collection ? form.elements.collection.value || null : p.collection ?? null;
   // The switch sets Hidden or In your store; Put back brings a removed product back hidden; Sold stays as it is
   const archivedNow = p.status === 'archived' ? 'draft' : p.status;
-  const shownNow = form.elements.shown ? (form.elements.shown.checked ? 'active' : 'draft') : archivedNow;
+  const shownNow = form.elements.shown ? form.elements.shown.value : archivedNow;   // the two choices: In my store or Hidden for now
   const title = form.elements.title.value.trim();
   const pics = p.pics.map((x) => ({ ...x, alt: x.alt || title }));
   return { ...p, pics, title, kind: form.elements.kind.value.trim() || null,
@@ -179,7 +182,7 @@ const sayBox = () => (state.say ? h('p', { class: 'cq-say', 'data-tone': state.s
 const field = (label, input, hint) => h('label', { class: 'cq-field' }, [h('span', { text: label }), input, hint ? h('small', { text: hint }) : null]);
 function statusTag(status) {
   const s = STATUS[status] || STATUS.draft;
-  return h('span', { class: 'cq-status', 'data-tone': s.tone, text: s.label });
+  return h('span', { class: s.badge, text: s.label });
 }
 function picture(pic, cls) {
   return fadeIn(h('img', { class: cls, src: thumbOf(pic), alt: '', loading: 'lazy', decoding: 'async', width: '96', height: '96' }));
@@ -212,10 +215,7 @@ function storeHead() {
     ? field('Store', h('select', { name: 'store', on: { change: (e) => openStore(state.stores.find((x) => x.id === e.target.value)) } },
       state.stores.map((x) => h('option', { value: x.id, text: x.name, selected: x.id === s.id }))))
     : null;
-  return h('div', { class: 'sp-head' }, [
-    h('div', {}, [h('h2', { text: s.name || 'Your store' }), h('p', { class: 'muted', text: headLine() })]),
-    pick,
-  ]);
+  return h('div', {}, [h('div', { class: 'ghead' }, [h('div', {}, [h('h2', { text: s.name || 'Your store' }), h('p', { text: headLine() })])]), pick]);
 }
 function headLine() {
   const n = shown().length;
@@ -223,18 +223,25 @@ function headLine() {
   return `${n} product${n === 1 ? '' : 's'}. ${state.draft.role === 'owner' ? live : 'The store owner publishes changes.'}`;
 }
 
+// A product row is the cart's row (store.css .line): photo, title with price and status, and, in store order, the cart's
+// quantity box (.qty) holding Move up, the place number and Move down
+const NO_PHOTO = '/brands/ofidcrypt/media/ofidcrypt-logo.webp';
 function productRow(p, i, list) {
   const pics = picsOf(p);
   const stock = p.stock == null ? '' : ` \u00b7 ${p.stock} in stock`;
-  return h('li', { class: 'sp-item' }, [
-    h('button', { class: 'sp-open', type: 'button', 'aria-label': `Edit ${p.title}`, on: { click: () => editProduct(p) } }, [
-      pics.length ? picture(pics[0], 'sp-thumb') : h('span', { class: 'sp-thumb sp-nopic', 'aria-hidden': 'true', text: 'No photo' }),
-      h('span', { class: 'sp-words' }, [h('strong', { text: p.title }), h('span', { class: 'muted', text: priceText(p.price) + stock }),
-        statusTag(p.status)]),
+  const photo = pics.length ? picture(pics[0], '') : fadeIn(h('img', { src: NO_PHOTO, alt: 'No photo yet', width: '52', height: '52' }));
+  return h('div', { class: 'line', role: 'listitem' }, [
+    photo,
+    h('div', {}, [
+      h('h4', { text: p.title }),
+      h('div', { class: 'sub', text: priceText(p.price) + stock }),
+      h('div', { class: 'row' }, [statusTag(p.status),
+        h('button', { class: 'linkbtn', type: 'button', 'aria-label': `Edit ${p.title}`, text: 'Edit', on: { click: () => editProduct(p) } })]),
     ]),
-    list ? h('span', { class: 'sp-move' }, [
+    list ? h('div', { class: 'qty' }, [
       h('button', { type: 'button', 'data-move': `${p.id}:-1`, 'aria-label': `Move ${p.title} up`, disabled: i === 0 || state.busy,
         text: '\u2191', on: { click: () => move(p.id, -1) } }),
+      h('b', { text: String(i + 1) }),
       h('button', { type: 'button', 'data-move': `${p.id}:1`, 'aria-label': `Move ${p.title} down`, disabled: i === list.length - 1 || state.busy,
         text: '\u2193', on: { click: () => move(p.id, 1) } }),
     ]) : null,
@@ -252,11 +259,11 @@ function viewList() {
     ]),
     demo ? h('p', { class: 'muted', text: 'This is a Demo store. Try everything here; it never goes live.' }) : null,
     live.length
-      ? h('ul', { class: 'sp-list', 'aria-label': 'Your products, in store order' }, live.map((p, i) => productRow(p, i, live)))
+      ? h('div', { class: 'lines', role: 'list', 'aria-label': 'Your products, in store order' }, live.map((p, i) => productRow(p, i, live)))
       : h('p', { class: 'muted', text: 'No products yet. Add your first one.' }),
-    gone.length ? h('details', { class: 'sp-removed' }, [
+    gone.length ? h('details', {}, [
       h('summary', { text: `Removed (${gone.length})` }),
-      h('ul', { class: 'sp-list' }, gone.map((p, i) => productRow(p, i, null))),
+      h('div', { class: 'lines', role: 'list' }, gone.map((p, i) => productRow(p, i, null))),
     ]) : null,
   ]);
 }
@@ -282,7 +289,7 @@ function viewEdit() {
   const priceBox = h('input', { type: 'text', name: 'price', inputmode: 'decimal', autocomplete: 'off', required: true,
     value: p.price == null ? '' : String(p.price), placeholder: '12.50' });
   return h('form', { class: 'card', novalidate: true, on: { submit: (e) => { e.preventDefault(); save(e.target); } } }, [
-    h('div', { class: 'row', style: 'justify-content: space-between' }, [h('h2', { text: p.id ? 'Edit product' : 'New product' }), statusTag(p.status)]),
+    h('div', { class: 'ghead' }, [h('h2', { text: p.id ? 'Edit product' : 'New product' }), statusTag(p.status)]),
     photoGrid(p),
     h('p', { class: 'muted', text: 'The first photo is the cover. Up to 8, taken in good light.' }),
     field('Title', h('input', { type: 'text', name: 'title', maxlength: '120', required: true, value: p.title || '', placeholder: 'Hand-poured soy candle' })),
@@ -296,14 +303,14 @@ function viewEdit() {
     ]),
     cols.length ? field('Collection', h('select', { name: 'collection' }, [h('option', { value: '', text: 'None' })]
       .concat(cols.map((c) => h('option', { value: c.id, text: c.title, selected: c.id === p.collection }))))) : null,
-    canSwitch ? h('label', { class: 'sp-switch' }, [
-      h('input', { type: 'checkbox', name: 'shown', role: 'switch', checked: p.status === 'active' }),
-      h('span', {}, [h('strong', { text: 'Show in my store' }), h('small', { text: 'Off keeps it hidden while you work on it.' })]),
+    canSwitch ? h('fieldset', { class: 'cq-choice' }, [h('legend', { text: 'Show it in your store?' }),
+      h('label', {}, [h('input', { type: 'radio', name: 'shown', value: 'active', checked: p.status === 'active' }), 'In my store']),
+      h('label', {}, [h('input', { type: 'radio', name: 'shown', value: 'draft', checked: p.status !== 'active' }), 'Hidden for now']),
     ]) : h('p', { class: 'muted', text: `This product is ${STATUS[p.status].label.toLowerCase()}.` }),
     h('div', { class: 'row' }, [
       h('button', { class: 'btn btn-primary', type: 'submit', disabled: state.busy, text: p.status === 'archived' ? 'Put back' : 'Save' }),
-      h('button', { class: 'sp-link', type: 'button', text: 'Cancel', on: { click: () => { state.view = 'list'; say(null); draw(); } } }),
-      p.id && p.status !== 'archived' ? h('button', { class: 'sp-link sp-danger', type: 'button', disabled: state.busy,
+      h('button', { class: 'linkbtn', type: 'button', text: 'Cancel', on: { click: () => { state.view = 'list'; say(null); draw(); } } }),
+      p.id && p.status !== 'archived' ? h('button', { class: 'linkbtn', type: 'button', disabled: state.busy,
         text: state.removeArmed ? 'Tap again to remove' : 'Remove', on: { click: remove } }) : null,
     ]),
   ]);
