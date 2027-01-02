@@ -88,7 +88,14 @@
     const top = BASKET_Y, half = width / 2, lip = 6;
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(x, top + BASKET_H + 8, half, 7, 0, 0, Math.PI * 2); ctx.fill();   // shadow
     const g = ctx.createLinearGradient(0, top, 0, top + BASKET_H); g.addColorStop(0, '#b05cff'); g.addColorStop(1, '#5b2a9e');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - half, top); ctx.lineTo(x + half, top); ctx.lineTo(x + half - 10, top + BASKET_H); ctx.lineTo(x - half + 10, top + BASKET_H); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - half, top);
+    ctx.lineTo(x + half, top);
+    ctx.lineTo(x + half - 10, top + BASKET_H);
+    ctx.lineTo(x - half + 10, top + BASKET_H);
+    ctx.closePath();
+    ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 2;   // a woven look: two bands
     [0.4, 0.72].forEach(f => { ctx.beginPath(); ctx.moveTo(x - half + 10 * f, top + BASKET_H * f); ctx.lineTo(x + half - 10 * f, top + BASKET_H * f); ctx.stroke(); });
     ctx.fillStyle = '#ffd34d'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - half - 3, top - lip / 2, width + 6, lip, 3) : ctx.rect(x - half - 3, top - lip / 2, width + 6, lip); ctx.fill();   // the gold rim
@@ -101,7 +108,13 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#12061f'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const a = alpha('bg');
-    if (a) { const k = Math.max(canvas.width / W, canvas.height / H); ctx.save(); ctx.globalAlpha = a; ctx.drawImage(pics.bg.el, (canvas.width - W * k) / 2, (canvas.height - H * k) / 2, W * k, H * k); ctx.restore(); }
+    if (a) {
+      const k = Math.max(canvas.width / W, canvas.height / H);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.drawImage(pics.bg.el, (canvas.width - W * k) / 2, (canvas.height - H * k) / 2, W * k, H * k);
+      ctx.restore();
+    }
     ctx.fillStyle = 'rgba(18, 6, 31, 0.45)'; ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(scale, 0, 0, scale, offX, offY);
     pic('logo', W / 2, 52, 150, 62);

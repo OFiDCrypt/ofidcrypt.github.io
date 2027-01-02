@@ -16,7 +16,15 @@
   const GEOM = geom();   // the one by the timer
   const keyOf = G => `fx/cardTray/${G.slots}x${G.slotW}x${G.slotH}x${G.gap}x${G.pad}`;
 
-  const rr = (c, x, y, w, h, r, keep) => { if (!keep) c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  const rr = (c, x, y, w, h, r, keep) => {
+    if (!keep) c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  };
 
   function paint(canvas, G) {
     const SLOTS = G.slots, SLOT_W = G.slotW, SLOT_H = G.slotH, GAP = G.gap, PAD = G.pad, GEOM = G;
@@ -106,7 +114,21 @@
       draw(0);
       if (!scene.tweens || !GB.Motion.on(scene)) return { stop() {}, draw() {} };
       const clock = { t: 0 };
-      const tw = scene.tweens.add({ targets: clock, t: 1, duration: ms, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onUpdate: () => { if (g.active === false) { if (tw) tw.stop(); return; } draw(clock.t); } });
+      const tw = scene.tweens.add({
+        targets: clock,
+        t: 1,
+        duration: ms,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+        onUpdate: () => {
+          if (g.active === false) {
+            if (tw) tw.stop();
+            return;
+          }
+          draw(clock.t);
+        },
+      });
       return { stop() { if (tw) tw.stop(); }, draw() { draw(clock.t); } };   // draw(): redraw now (a card that moves every frame calls it so the ring is never a frame behind)
     },
   };

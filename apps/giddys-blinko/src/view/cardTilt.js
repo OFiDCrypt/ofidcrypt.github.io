@@ -88,7 +88,15 @@
        */
       let ink = 1;
       const drawGrid = (renderer, o, camera, color = null, fill = 0, part = WHOLE, cols = TILT.cols, rows = TILT.rows, pipeline = null) => {
-        const frame = o.frame, tex = frame.glTexture, rot = o.rotation || 0, c = Math.cos(rot), s = Math.sin(rot), w = o.displayWidth, h = o.displayHeight, alpha = camera.alpha * o.alpha, n = cols + 1;
+        const frame = o.frame,
+          tex = frame.glTexture,
+          rot = o.rotation || 0,
+          c = Math.cos(rot),
+          s = Math.sin(rot),
+          w = o.displayWidth,
+          h = o.displayHeight,
+          alpha = camera.alpha * o.alpha,
+          n = cols + 1;
         aim(camera);
         const g = Math.round(255 * (1 - TILT.shadow * Math.sin(st.turn) ** 2)), shade = (g << 16) | (g << 8) | g;   // turned away from you it is a little darker
         for (let j = 0, q = 0; j <= rows; j++) for (let i = 0; i <= cols; i++, q++) {
@@ -103,9 +111,28 @@
         for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
           if (pipe.shouldFlush(6)) { pipe.flush(); unit = pipe.setGameObject(o, frame); }
           const a = j * n + i, b = a + 1, d = a + n, e = d + 1;
-          pipe.batchQuad(o, X[a], Y[a], X[d], Y[d], X[e], Y[e], X[b], Y[b],
-            frame.u0 + fu * mix(part.u0, part.u1, i / cols), frame.v0 + fv * mix(part.v0, part.v1, j / rows), frame.u0 + fu * mix(part.u0, part.u1, (i + 1) / cols), frame.v0 + fv * mix(part.v0, part.v1, (j + 1) / rows),
-            T[a], T[b], T[d], T[e], fill, tex, unit);
+          pipe.batchQuad(
+            o,
+            X[a],
+            Y[a],
+            X[d],
+            Y[d],
+            X[e],
+            Y[e],
+            X[b],
+            Y[b],
+            frame.u0 + fu * mix(part.u0, part.u1, i / cols),
+            frame.v0 + fv * mix(part.v0, part.v1, j / rows),
+            frame.u0 + fu * mix(part.u0, part.u1, (i + 1) / cols),
+            frame.v0 + fv * mix(part.v0, part.v1, (j + 1) / rows),
+            T[a],
+            T[b],
+            T[d],
+            T[e],
+            fill,
+            tex,
+            unit
+          );
         }
       };
 
@@ -144,7 +171,17 @@
       const cover = o => o.setPosition(card.x, card.y).setDisplaySize(Math.max(0.01, card.displayWidth), Math.max(0.01, card.displayHeight)).setRotation(card.rotation);
       const H = new Float32Array(3);
       /** A colour from the rainbow: `t` turns round it. */
-      const hsl = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { const k = (n + h * 12) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; H[0] = f(0); H[1] = f(8); H[2] = f(4); return (Math.round(H[0] * 255) << 16) | (Math.round(H[1] * 255) << 8) | Math.round(H[2] * 255); };
+      const hsl = (h, sat, l) => {
+        const a = sat * Math.min(l, 1 - l),
+          f = n => {
+            const k = (n + h * 12) % 12;
+            return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+          };
+        H[0] = f(0);
+        H[1] = f(8);
+        H[2] = f(4);
+        return (Math.round(H[0] * 255) << 16) | (Math.round(H[1] * 255) << 8) | Math.round(H[2] * 255);
+      };
       const turn = t => ((t % 1) + 1) % 1;
       const api = {
         state: st, wrap, turnOver,

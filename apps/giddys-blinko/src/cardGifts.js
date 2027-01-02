@@ -68,14 +68,44 @@
 
     async function open(gift) {
       const name = String(gift.name || 'A card');
-      const spec = { title: WORDS.title, lead: WORDS.from, imageUrl: pictureOf(gift), alt: `${name} card`, name, body: String(gift.message || '').trim() || WORDS.thanks, ok: WORDS.ok, cancel: WORDS.later };
+      const spec = {
+        title: WORDS.title,
+        lead: WORDS.from,
+        imageUrl: pictureOf(gift),
+        alt: `${name} card`,
+        name,
+        body: String(gift.message || '').trim() || WORDS.thanks,
+        ok: WORDS.ok,
+        cancel: WORDS.later,
+      };
       const reveal = GB.GiftReveal && (GB.CONFIG.gifts || {}).reveal === true && typeof document !== 'undefined';
       const plain = () => (typeof ui.gift === 'function' ? ui.gift(spec) : ui.confirm({ title: `${WORDS.title}: ${name.toUpperCase()}`, body: spec.body, ok: spec.ok, cancel: spec.cancel }));
       // The gift always shows (Madden, Dec 29: "always present"): if the reveal can't play here (no page, or it fails to start), the plain window asks instead.
       let yes = null;
       if (reveal) {
-        try { yes = await GB.GiftReveal.show(Object.assign({ face: spec.imageUrl, name, message: spec.body, from: WORDS.from, isNew: gift.isNew !== false, ok: spec.ok, later: spec.cancel, settings: settingsNow(), voice: (GB.CONFIG.gifts || {}).voice || null, stage: (GB.CONFIG.gifts || {}).stage || null, logo: (GB.CONFIG.gifts || {}).logo || null, hold }, revealLook(gift))); }
-        catch (e) { yes = null; }
+        try {
+          yes = await GB.GiftReveal.show(
+            Object.assign(
+              {
+                face: spec.imageUrl,
+                name,
+                message: spec.body,
+                from: WORDS.from,
+                isNew: gift.isNew !== false,
+                ok: spec.ok,
+                later: spec.cancel,
+                settings: settingsNow(),
+                voice: (GB.CONFIG.gifts || {}).voice || null,
+                stage: (GB.CONFIG.gifts || {}).stage || null,
+                logo: (GB.CONFIG.gifts || {}).logo || null,
+                hold,
+              },
+              revealLook(gift)
+            )
+          );
+        } catch (e) {
+          yes = null;
+        }
       }
       if (yes === null) yes = await plain();
       if (!yes) return 'later';

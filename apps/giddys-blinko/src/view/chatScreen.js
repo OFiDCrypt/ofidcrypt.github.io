@@ -45,7 +45,13 @@
       const doc = globalThis.document;
       if (doc && doc.addEventListener) doc.addEventListener('visibilitychange', () => { if (this.isOpen && doc.visibilityState !== 'hidden') this.talk.checkService(); });
       // the phone loses or gets back its signal with the chat open: the ask button and the heading tab follow at once
-      const follow = () => { if (!this.isOpen) return; if (this.box && ChatScreen.noSignal()) this.box.close(); this.render(); this.showService(); if (!ChatScreen.noSignal()) this.talk.checkService(); };
+      const follow = () => {
+        if (!this.isOpen) return;
+        if (this.box && ChatScreen.noSignal()) this.box.close();
+        this.render();
+        this.showService();
+        if (!ChatScreen.noSignal()) this.talk.checkService();
+      };
       if (typeof globalThis.addEventListener === 'function') { globalThis.addEventListener('online', follow); globalThis.addEventListener('offline', follow); }
     }
 
@@ -143,7 +149,14 @@
       // ASK A QUESTION: a tap turns the footer button into the text box; while the cursor is in it, the chip says ASKING with its jumping dots
       // Offline (no signal): the button greys out and says it needs a connection, and a line under it points to Help, which works offline.
       const off = ChatScreen.noSignal(), offWords = (GB.CONFIG.chat && GB.CONFIG.chat.offline) || {};
-      this.askChip = this.chip(this.cw / 2, y + u(4) + u(ASK_H) / 2, this.cw, u(ASK_H), off ? offWords.ask || this.words.ask : this.words.ask, { on: !this.talk.busy && !off, silent: off, size: 13, onClick: () => this.ask() });
+      this.askChip = this.chip(
+        this.cw / 2,
+        y + u(4) + u(ASK_H) / 2,
+        this.cw,
+        u(ASK_H),
+        off ? offWords.ask || this.words.ask : this.words.ask,
+        { on: !this.talk.busy && !off, silent: off, size: 13, onClick: () => this.ask() }
+      );
       this.askTop = y + u(4);
       this.askAbove = above;   // the underside of whatever sits just above ASK A QUESTION (the newest bubble or link), its line included
       const askFrom = parts.length;
@@ -389,18 +402,32 @@
       drawer.setMorph(1);
       const l = this.serviceLabel();
       drawer.setHeading(l.text, true, { dot: l.dot });   // the old question box's heading, now a tab over the text box: Online or Offline (the drawer's own title still says Ask Giddy)
-      this.box = GB.ChatInput.open({ scene: this.scene, rect: () => drawer.footRect(), placeholder: this.words.placeholder, max: globalThis.GiddyChatCore.MAX_CHARS, send: this.words.send, value: this.draft || '',
+      this.box = GB.ChatInput.open({
+        scene: this.scene,
+        rect: () => drawer.footRect(),
+        placeholder: this.words.placeholder,
+        max: globalThis.GiddyChatCore.MAX_CHARS,
+        send: this.words.send,
+        value: this.draft || '',
         colours: { ink: tk.ink, acc: f.fill, onAcc: f.ink },
-        onSend: text => { this.draft = ''; this.sendAndCount(text); },
+        onSend: text => {
+          this.draft = '';
+          this.sendAndCount(text);
+        },
         onFocus: on => this.setAsking(on),
         onLift: (px, view) => this.lifted(px, view),
-        rest: () => drawer.cardTop(),   // the footer card's top border sits right on the keyboard (the card fades out), so the box keeps the card's gap under it
+        rest: () => drawer.cardTop(), // the footer card's top border sits right on the keyboard (the card fades out), so the box keeps the card's gap under it
         onClose: left => {
-          this.box = null; this.draft = left || '';
+          this.box = null;
+          this.draft = left || '';
           drawer.footWatch = null;
           this.watchTaps(false);
-          this.setAsking(false); drawer.setMorph(0); drawer.setHeading(''); drawer.setCompact(false);
-        } });
+          this.setAsking(false);
+          drawer.setMorph(0);
+          drawer.setHeading('');
+          drawer.setCompact(false);
+        },
+      });
       if (!this.box) { drawer.setMorph(0, false); drawer.setHeading('', false); return null; }
       drawer.footWatch = () => { if (this.box && this.box.refresh) this.box.refresh(); };   // the box stays on the button while the drawer slides or its footer moves
       this.watchTaps(true);

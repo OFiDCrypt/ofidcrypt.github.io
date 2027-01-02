@@ -153,9 +153,11 @@
       const { width } = GB.CONFIG;
       const prof = this.scene.bridge && this.scene.bridge.profile;
       this.pages = GB.cardPages(owned, { originals: !!(prof && prof.canAwardWallet) });
-      if (!this.isOpen) this.page = this.firstNewPage(owned, unseen);   // opening: the page with new cards on it, else the first
+      if (!this.isOpen) this.page = this.firstNewPage(owned, unseen); // opening: the page with new cards on it, else the first
       this.page = Math.min(this.page, this.pages.length - 1);
-      const pg = this.pages[this.page], kinds = pg.kinds, many = this.pages.length > 1;
+      const pg = this.pages[this.page],
+        kinds = pg.kinds,
+        many = this.pages.length > 1;
       const key = slot => GB.texKey(theme, slot);
       this.theme = theme;
       this.owned = owned;
@@ -167,15 +169,19 @@
       this.layer.removeAll(true);
 
       const have = kinds.filter(k => owned[k.id] > 0).length;
-      const looks = !!pg.looksOnly;   // a looks-only page shows its cards face up, with nothing collected (view/emotePage.js)
-      const look = GB.CardBookLook && GB.CardBookLook.on(), L = this.L = look ? GB.CardBookLook.layout() : OLD_LAYOUT;
+      const looks = !!pg.looksOnly; // a looks-only page shows its cards face up, with nothing collected (view/emotePage.js)
+      const look = GB.CardBookLook && GB.CardBookLook.on(),
+        L = (this.L = look ? GB.CardBookLook.layout() : OLD_LAYOUT);
       const head = this.header(pg, have);
       const backdrop = look ? GB.CardBookLook.backdrop(this.scene, L, theme) : [GB.ui.coverRect(this.scene, theme.colors.menuDim, 0.97)];
-      const title = look ? GB.CardBookLook.title(this.scene, L, (x, y, t, st) => this.text(x, y, t, st))
+      const title = look
+        ? GB.CardBookLook.title(this.scene, L, (x, y, t, st) => this.text(x, y, t, st))
         : this.text(width / 2, L.logo.y, 'Card collection', { fontSize: '30px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 4 });
       const hint = this.text(width / 2, L.hint, head.hint, { fontSize: '12px' });
-      if (GB.ui.fit) GB.ui.fit(this.scene, hint, width - 24, { mode: 'scroll' });   // always one line, so every page's header has the same rows
-      const parts = [...backdrop, title,
+      if (GB.ui.fit) GB.ui.fit(this.scene, hint, width - 24, { mode: 'scroll' }); // always one line, so every page's header has the same rows
+      const parts = [
+        ...backdrop,
+        title,
         this.text(width / 2, L.series, head.series, { fontSize: '16px' }),
         this.text(width / 2, L.page, head.page, { fontSize: '15px', fontStyle: 'bold' }),
         hint,
@@ -184,9 +190,12 @@
       this.title = title;
       // The dots count the book's sections (build 120, Tokin: "update the emote card page indicator to 1 - 6 instead of 1 - 27"): every
       // collection is one dot, and the emote pages share one; the page line under them numbers the pages of the section ("Page 3 of 17").
-      const sections = [...new Set(this.pages.map(p => p.id))], section = sections.indexOf(pg.id);
-      if (many && sections.length > DOTS_MAX) parts.push(this.text(width / 2, L.dots, `${section + 1} / ${sections.length}`, { fontSize: '11px', color: '#c8c0dc' }));   // too many sections for dots: a number
-      else if (many) {   // the section dots, as in the Help guide
+      const sections = [...new Set(this.pages.map(p => p.id))],
+        section = sections.indexOf(pg.id);
+      if (many && sections.length > DOTS_MAX)
+        parts.push(this.text(width / 2, L.dots, `${section + 1} / ${sections.length}`, { fontSize: '11px', color: '#c8c0dc' })); // too many sections for dots: a number
+      else if (many) {
+        // the section dots, as in the Help guide
         const dots = GB.ui.dots(this.scene, width / 2, L.dots, sections.length, { radius: 4, gap: 14 });
         dots.set(section);
         parts.push(...dots.parts);
@@ -197,56 +206,105 @@
       // a looks-only page loads its cards' half-size pictures when it opens; until then each tile shows a blank face, then the face fades in
       const waiting = looks && GB.EmotePage.missingArt ? GB.EmotePage.missingArt(this.scene, pg) : [];
       const late = [];
-      const CW = L.card.w, CH = L.card.h, colW = width / COLS;
-      const at = i => ({ x: colW / 2 + (i % COLS) * colW, top: L.rows[Math.floor(i / COLS)] });   // a tile's middle x and its card's top edge
-      if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene)) GB.OriginalsBack.load(this.scene, () => { if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen); });   // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
+      const CW = L.card.w,
+        CH = L.card.h,
+        colW = width / COLS;
+      const at = i => ({ x: colW / 2 + (i % COLS) * colW, top: L.rows[Math.floor(i / COLS)] }); // a tile's middle x and its card's top edge
+      if (GB.OriginalsBack && kinds.some(k => GB.OriginalsBack.wears(k)) && !GB.OriginalsBack.ready(this.scene))
+        GB.OriginalsBack.load(this.scene, () => {
+          if (this.isOpen && !this.viewer && this.pages && this.pages[this.page] === pg) this.show(theme, this.owned, this.unseen);
+        }); // the Originals back, for the locked tiles and before a card opens   // the Originals back is there before the card opens
       kinds.forEach((kind, i) => {
-        const { x, top } = at(i), y = top + CH / 2;
-        const count = looks ? 1 : (owned[kind.id] || 0);   // looks-only cards show their face, as if held once
+        const { x, top } = at(i),
+          y = top + CH / 2;
+        const count = looks ? 1 : owned[kind.id] || 0; // looks-only cards show their face, as if held once
         const ready = !waiting.length || this.scene.textures.exists(key(kind.slot));
         // A looks-only card still waiting for its picture shows a blank face, never the back (Madden, Dec 29: they "appear face down and
         // glitch face up"); lateFaces fades the picture in over it
-        const card = looks && !ready ? GB.EmotePage.blankFace(this.scene, x, y, CW, CH, kind)
-          : this.scene.add.image(x, y, count && ready ? key(kind.slot) : (GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))).setDisplaySize(CW, CH);
+        const card =
+          looks && !ready
+            ? GB.EmotePage.blankFace(this.scene, x, y, CW, CH, kind)
+            : this.scene.add
+                .image(x, y, count && ready ? key(kind.slot) : GB.cardBackKey ? GB.cardBackKey(this.scene, kind) : key('cardBack'))
+                .setDisplaySize(CW, CH);
         if (!ready) late.push({ card, kind });
         let nameText, foundText;
         card.setInteractive({ useHandCursor: true });
-        if (!count) { card.setTint(0x555555); this.onTap(card, () => this.rejectCard([card, nameText], foundText)); }
-        else {
+        if (!count) {
+          card.setTint(0x555555);
+          this.onTap(card, () => this.rejectCard([card, nameText], foundText));
+        } else {
           const copy = this.returnable(kind);
-          this.onTap(card, () => { this.clearBadges(kind.id); this.pressCard(card, kind, count); },
-            copy && this.scene.bridge ? () => this.scene.bridge.action('award-return', { award: copy.id, card: kind.id, name: kind.name, edition: copy.edition, of: copy.of, status: copy.status }) : null);
+          this.onTap(
+            card,
+            () => {
+              this.clearBadges(kind.id);
+              this.pressCard(card, kind, count);
+            },
+            copy && this.scene.bridge
+              ? () =>
+                  this.scene.bridge.action('award-return', {
+                    award: copy.id,
+                    card: kind.id,
+                    name: kind.name,
+                    edition: copy.edition,
+                    of: copy.of,
+                    status: copy.status,
+                  })
+              : null
+          );
         }
         parts.push(card);
         if (count && ready) tiles[kind.id] = card;
         nameText = this.text(x, top + CH + L.labels.name, count ? kind.name : '???', { fontSize: '13px', fontStyle: 'bold' });
         const tag = this.tileTag(pg, kind, count);
-        foundText = this.text(x, top + CH + L.labels.tag, tag.text, { fontSize: '12px', fontStyle: tag.bold ? 'bold' : 'normal', color: tag.color });
-        [nameText, foundText].forEach(t => this.fitTo(t, colW - 6));   // never wider than its column, so neighbours' words never run together
+        foundText = this.text(x, top + CH + L.labels.tag, tag.text, {
+          fontSize: '12px',
+          fontStyle: tag.bold ? 'bold' : 'normal',
+          color: tag.color,
+        });
+        [nameText, foundText].forEach(t => this.fitTo(t, colW - 6)); // never wider than its column, so neighbours' words never run together
         parts.push(nameText, foundText);
         this.tiles[i] = [card, nameText, foundText];
       });
 
       kinds.forEach((kind, i) => {
         const n = Math.min(unseen[kind.id] || 0, owned[kind.id] || 0);
-        if (n > 0) { const { x, top } = at(i), b = this.badge(kind.id, x, top - 6, n, n >= owned[kind.id]); parts.push(...b); this.tiles[i].push(...b); }
+        if (n > 0) {
+          const { x, top } = at(i),
+            b = this.badge(kind.id, x, top - 6, n, n >= owned[kind.id]);
+          parts.push(...b);
+          this.tiles[i].push(...b);
+        }
       });
 
-      const back = new GB.Button(this.scene, { x: width / 2, y: L.back, label: 'BACK', variant: 'primary', tint: theme.colors.menuButton, onClick: () => this.hide() });
+      const back = new GB.Button(this.scene, {
+        x: width / 2,
+        y: L.back,
+        label: 'BACK',
+        variant: 'primary',
+        tint: theme.colors.menuButton,
+        onClick: () => this.hide(),
+      });
       this.back = back.label;
       parts.push(...back.parts);
 
       parts.forEach(p => this.layer.add(p));
       // Each owned card's holographic panel gets the back's light pass, every one on its own beat.
       let n = 0;
-      kinds.forEach((kind, i) => { const t = tiles[kind.id]; if (t) this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, panel: GB.HoloStrip.panel(kind) })); });
+      kinds.forEach((kind, i) => {
+        const t = tiles[kind.id];
+        if (t)
+          this.strips.push(GB.HoloStrip.attach(this.scene, t, this.layer, { phase: (n++ * 0.37) % 1, panel: GB.HoloStrip.panel(kind) }));
+      });
       this.layer.setY(GB.View.shift()).setVisible(true);
       this.isOpen = true;
-      if (this.waveOn()) globalThis.LiquidityWave.phaser(this.scene, this.tiles, { dir: 'in', cols: COLS });   // top row left to right, then the next, each settling down into place
+      if (this.waveOn()) globalThis.LiquidityWave.phaser(this.scene, this.tiles, { dir: 'in', cols: COLS }); // top row left to right, then the next, each settling down into place
       if (late.length) this.lateFaces(pg, late);
       if (look && !GB.CardBookLook.ready(this.scene)) this.lateLook(pg);
       // the next swipe's pictures are ready before it, either way round (the boost page is one swipe back from the first page)
-      const np = this.pages.length, side = d => (np > 1 ? this.pages[(this.page + d + np) % np] : null);
+      const np = this.pages.length,
+        side = d => (np > 1 ? this.pages[(this.page + d + np) % np] : null);
       if (GB.EmotePage && GB.EmotePage.warm) GB.EmotePage.warm(this.scene, [side(-1), side(1)]);
     }
 
@@ -332,9 +390,25 @@
       if (!GB.Motion.on(scene) || !scene.tweens.addCounter) return;
       const base = targets.map(t => t.x), kf = [0, -7, 6, -4, 3, 0];
       targets.forEach((t, n) => { if (t.shakeTween) { t.shakeTween.stop(); t.x = t.shakeBase; } t.shakeBase = base[n]; });
-      const tw = scene.tweens.addCounter({ from: 0, to: 1, duration: 400,
-        onUpdate: tv => { const i = tv.getValue() * (kf.length - 1), a = Math.min(kf.length - 2, Math.floor(i)), off = kf[a] + (kf[a + 1] - kf[a]) * (i - a); targets.forEach((t, n) => { t.x = base[n] + off; }); },
-        onComplete: () => { targets.forEach((t, n) => { t.x = base[n]; t.shakeTween = null; }); } });
+      const tw = scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: 400,
+        onUpdate: tv => {
+          const i = tv.getValue() * (kf.length - 1),
+            a = Math.min(kf.length - 2, Math.floor(i)),
+            off = kf[a] + (kf[a + 1] - kf[a]) * (i - a);
+          targets.forEach((t, n) => {
+            t.x = base[n] + off;
+          });
+        },
+        onComplete: () => {
+          targets.forEach((t, n) => {
+            t.x = base[n];
+            t.shakeTween = null;
+          });
+        },
+      });
       targets.forEach(t => { t.shakeTween = tw; });
       if (words) {   // straight up and down: the words do not shake sideways, they only lift and drop back
         const y = words.y;

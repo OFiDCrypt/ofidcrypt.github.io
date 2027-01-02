@@ -64,11 +64,39 @@
    * Blinko Legacy uses in light mode (its theme store, build 655: lavender page, deep purple text, darker gold lines), so the two apps match. The dark set
    * is never changed. Only `gzs` differs from Trip Sheet's: here it is text on the page (the theme store's captions), so it is a darker gold to read on lavender.
    */
-  const LEGACY_LIGHT = { bg: '#f4effc', card: '#fbf8ff', ink: '#1a0f33', mut: '#5b4d80', line: '#9c7412', tan: '#e4d9f6', accInk: '#ffffff', bad: '#b3261e', good: '#1b6b2a', gz: '#c9a24a', gzt: '#5a4410', gzs: '#7a5a10' };
+  const LEGACY_LIGHT = {
+    bg: '#f4effc',
+    card: '#fbf8ff',
+    ink: '#1a0f33',
+    mut: '#5b4d80',
+    line: '#9c7412',
+    tan: '#e4d9f6',
+    accInk: '#ffffff',
+    bad: '#b3261e',
+    good: '#1b6b2a',
+    gz: '#c9a24a',
+    gzt: '#5a4410',
+    gzs: '#7a5a10',
+  };
   function legacy(accent, light = false) {
     const acc = accent || '#d81b9a';
     if (light) return { ...LEGACY_LIGHT, acc, legacy: true, light: true };
-    return { bg: '#120a24', card: '#1a0f33', ink: '#ffffff', mut: '#d8d0ee', line: '#f5c542', tan: '#3a1f6e', acc, accInk: '#ffffff', bad: '#ff8a8a', good: '#7dffa0', gz: '#f5c542', gzt: '#5a4410', gzs: '#f6e7a8', legacy: true };
+    return {
+      bg: '#120a24',
+      card: '#1a0f33',
+      ink: '#ffffff',
+      mut: '#d8d0ee',
+      line: '#f5c542',
+      tan: '#3a1f6e',
+      acc,
+      accInk: '#ffffff',
+      bad: '#ff8a8a',
+      good: '#7dffa0',
+      gz: '#f5c542',
+      gzt: '#5a4410',
+      gzs: '#f6e7a8',
+      legacy: true,
+    };
   }
 
   /**
@@ -86,14 +114,28 @@
 
   const Tokens = {
     FAMILIES: Object.keys(FAMILIES),
-    resolve({ dark = false, themeId = '' } = {}) { return family(familyOf(themeId), !!dark); },
-    prefersDark() { try { return !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) { return false; } },
+    resolve({ dark = false, themeId = '' } = {}) {
+      return family(familyOf(themeId), !!dark);
+    },
+    prefersDark() {
+      try {
+        return !!(globalThis.matchMedia && globalThis.matchMedia('(prefers-color-scheme: dark)').matches);
+      } catch (e) {
+        return false;
+      }
+    },
     legacy,
     /** Which look the menus use: 'liquidity' (the core Gold look, the default) or 'legacy' (Blinko Legacy, the original purple menus). Set by the mount option `menuTheme`. */
-    menuTheme(scene) { const b = scene && scene.bridge; if (b && typeof b.menuLook === 'function') return b.menuLook(); const o = b && b.options; return (o && o.menuTheme) || GB.CONFIG.menuTheme || 'legacy'; },
+    menuTheme(scene) {
+      const b = scene && scene.bridge;
+      if (b && typeof b.menuLook === 'function') return b.menuLook();
+      const o = b && b.options;
+      return (o && o.menuTheme) || GB.CONFIG.menuTheme || 'legacy';
+    },
     isLight,
     current(scene) {
-      const look = Tokens.menuTheme(scene), light = isLight(scene, look);
+      const look = Tokens.menuTheme(scene),
+        light = isLight(scene, look);
       if (look === 'legacy') return legacy(scene && scene.theme && scene.theme.colors && scene.theme.colors.menuButton, light);
       const id = scene && scene.bridge && scene.bridge.selectedTheme ? scene.bridge.selectedTheme() : '';
       return Tokens.resolve({ dark: !light, themeId: id });
@@ -105,13 +147,38 @@
     dialog(t) {
       // round: the buttons are pills in Blinko Legacy (its gold-edged pill buttons, as the drawers' chips draw them); in the Liquidity looks they are
       // rectangles with 10 px corners, like the drawers' chips and Trip Sheet's buttons.
-      if (!t) return { shade: 'rgba(11,6,22,0.78)', card: '#1a0f33', body: '#d8d0ee', head: '#f5c542', ink: '#ffffff', field: '#0b0616', accent: '#f5c542', onAccent: '#1a0f33', round: true };
+      if (!t)
+        return {
+          shade: 'rgba(11,6,22,0.78)',
+          card: '#1a0f33',
+          body: '#d8d0ee',
+          head: '#f5c542',
+          ink: '#ffffff',
+          field: '#0b0616',
+          accent: '#f5c542',
+          onAccent: '#1a0f33',
+          round: true,
+        };
       const legacy = t.look === 'legacy' || t.legacy === true;
-      return { shade: 'rgba(0,0,0,0.7)', card: t.card, body: t.mut, head: legacy ? t.gz : t.acc, ink: t.ink, field: t.bg, accent: legacy ? t.gz : t.acc, onAccent: legacy ? t.card : t.accInk, round: legacy };
+      return {
+        shade: 'rgba(0,0,0,0.7)',
+        card: t.card,
+        body: t.mut,
+        head: legacy ? t.gz : t.acc,
+        ink: t.ink,
+        field: t.bg,
+        accent: legacy ? t.gz : t.acc,
+        onAccent: legacy ? t.card : t.accInk,
+        round: legacy,
+      };
     },
     /** dialog() for the game on screen now (its menu look and the card back the player chose). */
-    dialogFor(scene) { return Tokens.dialog(Object.assign({}, Tokens.current(scene), { look: Tokens.menuTheme(scene) })); },
-    num(color) { return parseInt(String(color).slice(1), 16); },
+    dialogFor(scene) {
+      return Tokens.dialog(Object.assign({}, Tokens.current(scene), { look: Tokens.menuTheme(scene) }));
+    },
+    num(color) {
+      return parseInt(String(color).slice(1), 16);
+    },
     hsl,
   };
 

@@ -9,6 +9,9 @@
 (function (GB) {
   'use strict';
 
+  const FONTS_CSS = 'assets/fonts/jost.css';   // Jost 400/500/700, latin, with its licence (assets/fonts/OFL.txt)
+  const FONT_FILES = [FONTS_CSS, ...[400, 500, 700].map(w => `assets/fonts/jost-latin-${w}-normal.woff2`)];   // kept for offline (src/main.js)
+
   const CSS = `
 .gbsp{position:absolute;inset:0;z-index:50;background:#000;display:flex;align-items:center;justify-content:center;font-family:Jost,"Helvetica Neue",Arial,sans-serif;color:#d9cfb4;transition:opacity .45s ease}
 .gbsp.gbsp-out{opacity:0}
@@ -75,6 +78,22 @@
       return [{ type: 'brand', seconds: config.seconds || 6 }].concat(sponsors.map(s => ({ type: 'sponsor', name: s.name || '', image: s.image || '', seconds: config.sponsorSeconds || 2.5 })));
     },
 
+    /** The font's files (stylesheet and the three weights), so the offline copy keeps every one (src/main.js). */
+    fontFiles: FONT_FILES,
+
+    /**
+     * The Jost font, from the game's own files (assets/fonts/jost.css) rather than Google Fonts (Tokin, Jan 2 2027: "Do all four" privacy
+     * changes). Added once; the splash and the loading-error screen both call it. Does nothing outside a browser.
+     */
+    fonts() {
+      if (typeof document === 'undefined' || document.getElementById('gb-fonts')) return;
+      const link = document.createElement('link');
+      link.id = 'gb-fonts';
+      link.rel = 'stylesheet';
+      link.href = FONTS_CSS;
+      document.head.appendChild(link);
+    },
+
     /** Plays the slides over `element`, then calls done(). Does nothing outside a browser. */
     play(element, slides, done, { motion = true, brand = {}, waitFor = null, maxWaitMs = 20000 } = {}) {
       const finish = typeof done === 'function' ? done : () => {};
@@ -83,8 +102,8 @@
 
       if (!document.getElementById('gbsp-style')) {
         const st = document.createElement('style'); st.id = 'gbsp-style'; st.textContent = CSS; document.head.appendChild(st);
-        const lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?family=Jost:wght@400;500;700&display=swap'; document.head.appendChild(lk);
       }
+      GB.Splash.fonts();
       if (getComputedStyle(element).position === 'static') element.style.position = 'relative';
 
       const root = document.createElement('div');

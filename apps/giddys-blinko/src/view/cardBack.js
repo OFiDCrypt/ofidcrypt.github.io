@@ -95,8 +95,19 @@
 
     themeKeys(id) {
       const [coll, slug] = String(id).split('/');
-      return { base: `cb/${id}/base`, holo: `cb/${id}/holo`, logo: `cb/${id}/logo`, full: `cb/${id}/full`, small: `store/${coll}/${slug}`,
-        files: { base: `assets/cards/collections/layers/${coll}-${slug}-base.webp`, holo: `assets/cards/collections/layers/${coll}-${slug}-holo.webp`, logo: `assets/cards/collections/layers/${coll}-${slug}-logo.webp`, full: `assets/cards/collections/${coll}/${coll}-${slug}.png` } };
+      return {
+        base: `cb/${id}/base`,
+        holo: `cb/${id}/holo`,
+        logo: `cb/${id}/logo`,
+        full: `cb/${id}/full`,
+        small: `store/${coll}/${slug}`,
+        files: {
+          base: `assets/cards/collections/layers/${coll}-${slug}-base.webp`,
+          holo: `assets/cards/collections/layers/${coll}-${slug}-holo.webp`,
+          logo: `assets/cards/collections/layers/${coll}-${slug}-logo.webp`,
+          full: `assets/cards/collections/${coll}/${coll}-${slug}.png`,
+        },
+      };
     },
 
     isOriginal(id) { return !id || id === 'classic/original'; },
@@ -122,7 +133,12 @@
         Object.assign(KEYS, { base: k.base, holo: k.holo, logo: k.logo });
         GB.CardBack.fullKey = k.full; GB.CardBack.smallKey = k.small; GB.CardBack.themeId = id;
       }
-      if (old !== GB.CardBack.themeId && !GB.CardBack.isOriginal(old)) { const o = GB.CardBack.themeKeys(old); ['base', 'holo', 'logo', 'full'].forEach(n => { if (scene.textures.remove && scene.textures.exists(o[n])) scene.textures.remove(o[n]); }); }
+      if (old !== GB.CardBack.themeId && !GB.CardBack.isOriginal(old)) {
+        const o = GB.CardBack.themeKeys(old);
+        ['base', 'holo', 'logo', 'full'].forEach(n => {
+          if (scene.textures.remove && scene.textures.exists(o[n])) scene.textures.remove(o[n]);
+        });
+      }
       return true;
     },
 
@@ -192,7 +208,11 @@
           t2.drawImage(holo, 0, 0, w, h);
           t2.globalCompositeOperation = 'destination-in';
           const gh = sweepGradient(t2, w, h);
-          gh.addColorStop(0, 'rgba(0,0,0,0)'); gh.addColorStop(a(-0.14), 'rgba(0,0,0,0)'); gh.addColorStop(a(0), 'rgba(0,0,0,0.8)'); gh.addColorStop(a(0.14), 'rgba(0,0,0,0)'); gh.addColorStop(1, 'rgba(0,0,0,0)');
+          gh.addColorStop(0, 'rgba(0,0,0,0)');
+          gh.addColorStop(a(-0.14), 'rgba(0,0,0,0)');
+          gh.addColorStop(a(0), 'rgba(0,0,0,0.8)');
+          gh.addColorStop(a(0.14), 'rgba(0,0,0,0)');
+          gh.addColorStop(1, 'rgba(0,0,0,0)');
           t2.fillStyle = gh; t2.fillRect(0, 0, w, h);
           ctx.globalAlpha = 1 - 0.75 * light.amt;                                // gentler under a finger: the two lights together would turn white
           ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(tmp, 0, 0);   // the hexagons brighten as the band passes
@@ -228,7 +248,17 @@
         const e = (t - 0.2) / 0.8, k = e * (2 - e);   // eases out: the band is in view almost at once and settles at the far corner
         draw(-0.08 + 1.38 * k);
         if (touched) light.cost += (Date.now() - now - light.cost) * 0.2;
-        [0.55, 0.72].forEach((at, i) => { if (!sparked[i] && t >= at && image.scene && GB.Effects) { sparked[i] = true; GB.Effects.sparkle(scene, image.x + (Math.random() - 0.5) * image.displayWidth * 0.7, image.y + (Math.random() - 0.5) * image.displayHeight * 0.7, { count: 5, radius: 16, duration: 560, color: 0xfff0be, depth: (image.depth || 0) + 1 }); } });
+        [0.55, 0.72].forEach((at, i) => {
+          if (!sparked[i] && t >= at && image.scene && GB.Effects) {
+            sparked[i] = true;
+            GB.Effects.sparkle(
+              scene,
+              image.x + (Math.random() - 0.5) * image.displayWidth * 0.7,
+              image.y + (Math.random() - 0.5) * image.displayHeight * 0.7,
+              { count: 5, radius: 16, duration: 560, color: 0xfff0be, depth: (image.depth || 0) + 1 }
+            );
+          }
+        });
       } });
       return {
         active: true,
@@ -333,7 +363,14 @@
       const dark = { restHolo: 0.14, reveal: -0.3, flash: -1, logo: 0 };
       let started = false;
       // The card keeps the size it was given: a coloured theme's small picture is 214 x 300 but this canvas is 428 x 600, so swapping the texture alone made the card twice as big.
-      const begin = mode => { started = true; draw(mode === 'build' ? dark : lit); const dw = image.displayWidth, dh = image.displayHeight; image.setTexture(name); if (dw > 0 && dh > 0) image.setDisplaySize(dw, dh); };
+      const begin = mode => {
+        started = true;
+        draw(mode === 'build' ? dark : lit);
+        const dw = image.displayWidth,
+          dh = image.displayHeight;
+        image.setTexture(name);
+        if (dw > 0 && dh > 0) image.setDisplaySize(dw, dh);
+      };
       if (image.texture && image.texture.key !== name) begin('glint');   // until play() says otherwise, the card shows the finished back
 
       return {

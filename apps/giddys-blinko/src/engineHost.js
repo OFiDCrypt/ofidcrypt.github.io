@@ -21,6 +21,7 @@
   'use strict';
 
   const KEY = 'giddys-blinko.engine.v1';
+  const UI_FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';   // the phone's own font, for the sign-in and message boxes
   const LINK_CODE_LEN = 6;
   // Dec 24 (Madden: "Can you implement the Have Trip Sheet? idea"): the email dialogs offer Trip Sheet as a third, quieter choice, so a
   // home-screen or store copy of Blinko, which Trip Sheet's "Open in browser" can't reach, signs in to Trip Sheet's account with a code.
@@ -57,7 +58,14 @@
     const out = { items: {}, aliases: {}, points: null };
     if (!data || typeof data !== 'object') return out;
     (Array.isArray(data.items) ? data.items : []).forEach(it => {
-      if (it && typeof it.id === 'string' && KNOWN_KINDS.includes(it.kind)) out.items[it.id] = { id: it.id, kind: it.kind, name: it.name, price: typeof it.price === 'number' ? it.price : null, owned: it.owned === true };
+      if (it && typeof it.id === 'string' && KNOWN_KINDS.includes(it.kind))
+        out.items[it.id] = {
+          id: it.id,
+          kind: it.kind,
+          name: it.name,
+          price: typeof it.price === 'number' ? it.price : null,
+          owned: it.owned === true,
+        };
     });
     if (data.aliases && typeof data.aliases === 'object') Object.keys(data.aliases).forEach(k => { if (typeof data.aliases[k] === 'string') out.aliases[k] = data.aliases[k]; });
     if (typeof data.points === 'number') out.points = data.points;
@@ -88,8 +96,8 @@
           padding: 'max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))' });
         shade.setAttribute('role', 'dialog'); shade.setAttribute('aria-modal', 'true');
         const card = style(doc.createElement('div'), { width: '100%', maxWidth: '320px', boxSizing: 'border-box', background: P.card, border: `2px solid ${P.accent}`, borderRadius: '14px',
-          padding: '18px 16px 16px', color: P.body, font: '14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textAlign: 'center' });
-        const titleEl = card.appendChild(style(doc.createElement('div'), { color: P.head, font: 'bold 17px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', marginBottom: '8px' }));
+          padding: '18px 16px 16px', color: P.body, font: `14px/1.4 ${UI_FONT}`, textAlign: 'center' });
+        const titleEl = card.appendChild(style(doc.createElement('div'), { color: P.head, font: `bold 17px/1.25 ${UI_FONT}`, marginBottom: '8px' }));
         titleEl.textContent = spec.title || '';
         const bodyEl = spec.body || spec.busy ? card.appendChild(style(doc.createElement('div'), { marginBottom: '12px' })) : null;
         if (bodyEl) bodyEl.textContent = spec.body || '';
@@ -101,36 +109,77 @@
           card.insertBefore(img, card.children[1] || null);
         }
         if (spec.gift) {   // Dec 25 card gifts (src/cardGifts.js): "From Giddy's", the card standing in the middle, its name, then the message in a box
-          const from = style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: '12px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '-4px 0 10px' });
+          const from = style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: `12px/1.3 ${UI_FONT}`, margin: '-4px 0 10px' });
           from.textContent = spec.lead || '';
           const img = style(doc.createElement('img'), { display: 'block', width: '56%', maxWidth: '170px', height: 'auto', margin: '0 auto', borderRadius: '12px' });
           img.alt = spec.imageAlt || '';
           if (spec.imageUrl) img.src = spec.imageUrl; else img.style.display = 'none';
           img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the gift
-          const nameEl = style(doc.createElement('div'), { color: P.ink, font: 'bold 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em', textTransform: 'uppercase', margin: '8px 0 10px' });
+          const nameEl = style(doc.createElement('div'), {
+            color: P.ink,
+            font: `bold 14px/1.3 ${UI_FONT}`,
+            letterSpacing: '0.06em',
+            textTransform: 'uppercase',
+            margin: '8px 0 10px',
+          });
           nameEl.textContent = spec.name || '';
           [from, img, nameEl].reverse().forEach(el => card.insertBefore(el, card.children[1] || null));
-          if (bodyEl && bodyEl.textContent) Object.assign(bodyEl.style, { textAlign: 'left', whiteSpace: 'pre-line', overflowWrap: 'anywhere', padding: '10px 12px', borderRadius: '12px', border: `1px solid ${P.accent}`, maxHeight: '30vh', overflowY: 'auto' });
+          if (bodyEl && bodyEl.textContent)
+            Object.assign(bodyEl.style, {
+              textAlign: 'left',
+              whiteSpace: 'pre-line',
+              overflowWrap: 'anywhere',
+              padding: '10px 12px',
+              borderRadius: '12px',
+              border: `1px solid ${P.accent}`,
+              maxHeight: '30vh',
+              overflowY: 'auto',
+            });
         }
         if (spec.pair) {   // Dec 29 card swaps (src/cardSwaps.js): what you give and what you get, side by side, each with its name and copy number
           const grid = style(doc.createElement('div'), { display: 'flex', gap: '10px', margin: '0 0 12px' });
           [['YOU GIVE', spec.pair.give], ['YOU GET', spec.pair.get]].forEach(([label, c]) => {
             const col = grid.appendChild(style(doc.createElement('div'), { flex: '1 1 0', minWidth: '0', padding: '8px 6px', borderRadius: '12px', border: `1px solid ${P.accent}` }));
-            const lab = col.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.8', font: 'bold 11px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.08em', marginBottom: '6px' }));
+            const lab = col.appendChild(
+              style(doc.createElement('div'), {
+                color: P.body,
+                opacity: '0.8',
+                font: `bold 11px/1.2 ${UI_FONT}`,
+                letterSpacing: '0.08em',
+                marginBottom: '6px',
+              })
+            );
             lab.textContent = label;
             const img = col.appendChild(style(doc.createElement('img'), { display: 'block', width: '100%', maxWidth: '120px', height: 'auto', margin: '0 auto', borderRadius: '8px' }));
             img.alt = `${c.name} card`;
             if (c.imageUrl) img.src = c.imageUrl; else img.style.display = 'none';
             img.addEventListener('error', () => { img.style.display = 'none'; });   // a missing picture never blocks the swap: the name still says it
-            const nm = col.appendChild(style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.25 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textTransform: 'uppercase', margin: '6px 0 2px', overflowWrap: 'anywhere' }));
+            const nm = col.appendChild(
+              style(doc.createElement('div'), {
+                color: P.ink,
+                font: `bold 13px/1.25 ${UI_FONT}`,
+                letterSpacing: '0.04em',
+                textTransform: 'uppercase',
+                margin: '6px 0 2px',
+                overflowWrap: 'anywhere',
+              })
+            );
             nm.textContent = c.name;
-            const cp = col.appendChild(style(doc.createElement('div'), { color: P.body, font: '11px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' }));
+            const cp = col.appendChild(style(doc.createElement('div'), { color: P.body, font: `11px/1.3 ${UI_FONT}` }));
             cp.textContent = c.copy || '';
           });
           card.insertBefore(grid, bodyEl || null);
         }
         if (spec.qrSvg) {   // Dec 30 offline card swaps (src/offlineSwaps.js): a QR code to scan, drawn by vendor/cabin-link/qr.js (our own SVG markup, no outside text in it)
-          const box = style(doc.createElement('div'), { width: '100%', maxWidth: '240px', margin: '0 auto 12px', padding: '10px', boxSizing: 'border-box', background: '#ffffff', borderRadius: '12px' });
+          const box = style(doc.createElement('div'), {
+            width: '100%',
+            maxWidth: '240px',
+            margin: '0 auto 12px',
+            padding: '10px',
+            boxSizing: 'border-box',
+            background: '#ffffff',
+            borderRadius: '12px',
+          });
           box.innerHTML = spec.qrSvg;
           const svg = box.firstElementChild; if (svg) { svg.setAttribute('width', '100%'); svg.removeAttribute('height'); svg.style.display = 'block'; }
           card.insertBefore(box, bodyEl || null);
@@ -147,7 +196,7 @@
             const video = style(doc.createElement('video'), { display: 'block', width: '100%', maxHeight: '38vh', objectFit: 'cover', borderRadius: '12px', background: '#000', margin: '0 0 6px' });
             video.setAttribute('playsinline', ''); video.muted = true; video.setAttribute('aria-label', 'Camera');
             card.insertBefore(video, bodyEl ? bodyEl.nextSibling : null);
-            const why = style(doc.createElement('div'), { color: P.body, opacity: '0.75', font: '11px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 12px' });
+            const why = style(doc.createElement('div'), { color: P.body, opacity: '0.75', font: `11px/1.35 ${UI_FONT}`, margin: '0 0 12px' });
             why.textContent = CAMERA_WHY;
             card.insertBefore(why, video.nextSibling);
             const scan = Scan.start(video, {
@@ -160,7 +209,7 @@
             });
             stopCamera = () => scan.stop();
           }
-          note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '12px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', margin: '0 0 6px' }));
+          note = card.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: `12px/1.35 ${UI_FONT}`, margin: '0 0 6px' }));
           note.textContent = canScan ? 'Or paste a code they sent you:' : 'This phone can\u2019t scan codes. ' + pasteWords;
         }
         let bigEl = null;
@@ -171,17 +220,46 @@
         }
         let picked = null;
         if (spec.list) {   // Dec 30 nearby card swaps (src/offlineSwaps.js): the phones found nearby, one full-width row each; tapping one answers its id
-          const box = card.appendChild(style(doc.createElement('div'), { display: 'flex', flexDirection: 'column', gap: '8px', margin: '0 0 14px', maxHeight: spec.maxHeight || '36vh', overflowY: 'auto' }));
+          const box = card.appendChild(
+            style(doc.createElement('div'), {
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '8px',
+              margin: '0 0 14px',
+              maxHeight: spec.maxHeight || '36vh',
+              overflowY: 'auto',
+            })
+          );
           const draw = items => {
             box.textContent = '';
             if (!items.length) {   // nobody yet: the waiting line
-              const empty = box.appendChild(style(doc.createElement('div'), { color: P.body, opacity: '0.85', font: '13px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', padding: '10px 4px' }));
+              const empty = box.appendChild(
+                style(doc.createElement('div'), {
+                  color: P.body,
+                  opacity: '0.85',
+                  font: `13px/1.35 ${UI_FONT}`,
+                  padding: '10px 4px',
+                })
+              );
               empty.textContent = spec.empty || '';
               return;
             }
             items.forEach(it => {
-              const b = box.appendChild(style(doc.createElement('button'), { width: '100%', padding: '12px 10px', borderRadius: '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
-                border: `2px solid ${P.accent}`, background: 'transparent', color: P.ink, font: 'bold 15px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', overflowWrap: 'anywhere' }));
+              const b = box.appendChild(
+                style(doc.createElement('button'), {
+                  width: '100%',
+                  padding: '12px 10px',
+                  borderRadius: '10px',
+                  cursor: 'pointer',
+                  touchAction: 'manipulation',
+                  WebkitTapHighlightColor: 'transparent',
+                  border: `2px solid ${P.accent}`,
+                  background: 'transparent',
+                  color: P.ink,
+                  font: `bold 15px/1.2 ${UI_FONT}`,
+                  overflowWrap: 'anywhere',
+                })
+              );
               b.type = 'button'; b.textContent = it.label;
               b.addEventListener('click', e => { e.stopPropagation(); picked = it.id; done(true); });
             });
@@ -197,13 +275,32 @@
           input.rows = 3; input.spellcheck = false; input.setAttribute('autocapitalize', 'off'); input.setAttribute('autocorrect', 'off'); input.setAttribute('aria-label', 'Swap code');
         }
         if (spec.input) {
-          const email = !!spec.email, digits = !!spec.digits;   // an email address (any case, full length) or a numeric code from an email
-          const plain = !!spec.text || email;   // a name or an email, not a code: normal letters and a plainer face
-          input = style(doc.createElement('input'), { width: '100%', boxSizing: 'border-box', padding: '10px', margin: '0 0 14px', textAlign: 'center', background: P.field, color: P.ink,
-            border: `2px solid ${P.accent}`, borderRadius: '10px', font: plain ? 'bold 18px/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif' : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
-            letterSpacing: plain ? '0' : '0.12em', textTransform: plain ? 'none' : 'uppercase' });
-          input.type = email ? 'email' : 'text'; input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12); input.placeholder = spec.input;
-          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off'; input.autocapitalize = email || spec.raw ? 'off' : plain ? 'words' : 'characters'; input.spellcheck = false; if (spec.raw) input.setAttribute('autocorrect', 'off');   // raw: typed exactly (a wallet address)
+          const email = !!spec.email,
+            digits = !!spec.digits; // an email address (any case, full length) or a numeric code from an email
+          const plain = !!spec.text || email; // a name or an email, not a code: normal letters and a plainer face
+          input = style(doc.createElement('input'), {
+            width: '100%',
+            boxSizing: 'border-box',
+            padding: '10px',
+            margin: '0 0 14px',
+            textAlign: 'center',
+            background: P.field,
+            color: P.ink,
+            border: `2px solid ${P.accent}`,
+            borderRadius: '10px',
+            font: plain
+              ? `bold 18px/1.2 ${UI_FONT}`
+              : 'bold 22px/1.1 ui-monospace, Menlo, Consolas, monospace',
+            letterSpacing: plain ? '0' : '0.12em',
+            textTransform: plain ? 'none' : 'uppercase',
+          });
+          input.type = email ? 'email' : 'text';
+          input.maxLength = spec.max || (email ? 254 : digits ? 6 : plain ? 20 : 12);
+          input.placeholder = spec.input;
+          input.autocomplete = email ? 'email' : digits ? 'one-time-code' : 'off';
+          input.autocapitalize = email || spec.raw ? 'off' : plain ? 'words' : 'characters';
+          input.spellcheck = false;
+          if (spec.raw) input.setAttribute('autocorrect', 'off'); // raw: typed exactly (a wallet address)
           if (email || digits) input.inputMode = email ? 'email' : 'numeric';
           if (spec.value) input.value = spec.value;
           input.setAttribute('aria-label', spec.title || 'Code');
@@ -224,17 +321,48 @@
         if (spec.handle) spec.handle.close = () => done(false);   // a dialog the caller can take down (ui.waiting)
         const addButtons = list => list.forEach((b, i) => {   // the last OK button is the filled one
           const filled = b.ok && i === list.length - 1;
-          const btn = style(doc.createElement('button'), { flex: '1', padding: '11px 8px', borderRadius: P.round ? '999px' : '10px', cursor: 'pointer', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent',
-            font: 'bold 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.06em',
-            border: `2px solid ${P.accent}`, background: filled ? P.accent : 'transparent', color: filled ? P.onAccent : P.accent });
+          const btn = style(doc.createElement('button'), {
+            flex: '1',
+            padding: '11px 8px',
+            borderRadius: P.round ? '999px' : '10px',
+            cursor: 'pointer',
+            touchAction: 'manipulation',
+            WebkitTapHighlightColor: 'transparent',
+            font: `bold 14px/1 ${UI_FONT}`,
+            letterSpacing: '0.06em',
+            border: `2px solid ${P.accent}`,
+            background: filled ? P.accent : 'transparent',
+            color: filled ? P.onAccent : P.accent,
+          });
           btn.type = 'button'; btn.textContent = b.label;
           if (b.copy) {   // copies the code and stays open; where the clipboard is refused, the code is selected for a long press instead
             btn.addEventListener('click', e => {
               e.stopPropagation();
-              const text = String(spec.copy || spec.big || ''), picked = () => { try { const r = doc.createRange(); r.selectNodeContents(bigEl); const s = globalThis.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (x) { /* nothing to select */ } };
+              const text = String(spec.copy || spec.big || ''),
+                picked = () => {
+                  try {
+                    const r = doc.createRange();
+                    r.selectNodeContents(bigEl);
+                    const s = globalThis.getSelection();
+                    s.removeAllRanges();
+                    s.addRange(r);
+                  } catch (x) {
+                    /* nothing to select */
+                  }
+                };
               const nav = globalThis.navigator;
               const heard = t => { live.textContent = ''; setTimeout(() => { live.textContent = t; }, 30); };   // screen readers hear it
-              if (nav && nav.clipboard && nav.clipboard.writeText) nav.clipboard.writeText(text).then(() => { btn.textContent = 'COPIED'; heard('Code copied'); }, () => { picked(); heard('Code selected. Copy it from the menu.'); });
+              if (nav && nav.clipboard && nav.clipboard.writeText)
+                nav.clipboard.writeText(text).then(
+                  () => {
+                    btn.textContent = 'COPIED';
+                    heard('Code copied');
+                  },
+                  () => {
+                    picked();
+                    heard('Code selected. Copy it from the menu.');
+                  }
+                );
               else picked();
             });
           } else btn.addEventListener('click', e => { e.stopPropagation(); done(!!b.ok); });
@@ -260,7 +388,7 @@
         if (spec.copyText) {   // offline card swaps: COPY CODE under the buttons, smaller and quieter than them; copies and stays open
           const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center' });
           const link = style(doc.createElement('button'), { display: 'inline-block', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer', color: P.accent,
-            font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '3px',
+            font: `bold 13px/1.3 ${UI_FONT}`, letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '3px',
             touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' });
           link.type = 'button'; link.textContent = 'COPY CODE';
           link.addEventListener('click', e => {
@@ -275,12 +403,12 @@
           const alt = typeof spec.alt === 'string' ? { lead: '', link: spec.alt } : spec.alt;
           const box = style(doc.createElement('div'), { margin: '14px auto 0', textAlign: 'center', maxWidth: '100%' });
           if (alt.lead) {
-            const lead = style(doc.createElement('div'), { color: P.ink, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em' });
+            const lead = style(doc.createElement('div'), { color: P.ink, font: `bold 13px/1.3 ${UI_FONT}`, letterSpacing: '0.04em' });
             lead.textContent = alt.lead;
             box.appendChild(lead);
           }
           const link = style(doc.createElement('button'), { display: 'inline-block', margin: '2px 0 0', padding: '4px 8px', border: '0', background: 'none', cursor: 'pointer',
-            color: P.accent, font: 'bold 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', letterSpacing: '0.04em', textDecoration: 'underline',
+            color: P.accent, font: `bold 13px/1.3 ${UI_FONT}`, letterSpacing: '0.04em', textDecoration: 'underline',
             textUnderlineOffset: '3px', touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', maxWidth: '100%', whiteSpace: 'normal' });
           link.type = 'button'; link.textContent = alt.link;
           if (alt.lead) link.setAttribute('aria-label', `${alt.lead} ${alt.link}`);
@@ -302,35 +430,145 @@
     }
     return {
       /** A dialog that waits (a turning ring, no buttons): -> { finish({ title, body, ok }) } turns it into a plain result with an OK button. */
-      progress: ({ title, body }) => { const handle = { finish() {} }; open({ title, body, busy: true, handle }); return handle; },
+      progress: ({ title, body }) => {
+        const handle = { finish() {} };
+        open({ title, body, busy: true, handle });
+        return handle;
+      },
       /** alt (optional): a third, quieter choice under the buttons; picking it answers ALT_PICKED. big (optional): a code in large letters (a match code). */
-      confirm: ({ title, body, ok, cancel, alt, big }) => open({ title, body, alt, big, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok)),
-      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) => open({ title, body, alt, input: placeholder || 'CODE', text, value, max, email, digits, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
-      share: ({ title, body, image, ok, cancel }) => open({ title, body, image, buttons: [{ label: cancel || 'CLOSE', ok: false }, { label: ok || 'SHARE', ok: true }] }).then(r => r.ok),
+      confirm: ({ title, body, ok, cancel, alt, big }) =>
+        open({
+          title,
+          body,
+          alt,
+          big,
+          buttons: [
+            { label: cancel || 'CANCEL', ok: false },
+            { label: ok || 'OK', ok: true },
+          ],
+        }).then(r => (r.alt ? ALT_PICKED : r.ok)),
+      prompt: ({ title, body, placeholder, ok, cancel, text, value, max, email, digits, alt }) =>
+        open({
+          title,
+          body,
+          alt,
+          input: placeholder || 'CODE',
+          text,
+          value,
+          max,
+          email,
+          digits,
+          buttons: [
+            { label: cancel || 'CANCEL', ok: false },
+            { label: ok || 'OK', ok: true },
+          ],
+        }).then(r => (r.alt ? ALT_PICKED : r.ok ? r.value : null)),
+      share: ({ title, body, image, ok, cancel }) =>
+        open({
+          title,
+          body,
+          image,
+          buttons: [
+            { label: cancel || 'CLOSE', ok: false },
+            { label: ok || 'SHARE', ok: true },
+          ],
+        }).then(r => r.ok),
       /** A card gift (src/cardGifts.js): the card's picture, its name and the message; true on COLLECT. `alt` is the picture's
        *  description here (it goes in as imageAlt, because open()'s own `alt` is the quieter third choice under the buttons). */
-      gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) => open({ title, lead, imageUrl, imageAlt: alt, name, body, gift: true, buttons: [{ label: cancel || 'LATER', ok: false }, { label: ok || 'COLLECT', ok: true }] }).then(r => r.ok),
+      gift: ({ title, lead, imageUrl, alt, name, body, ok, cancel }) =>
+        open({
+          title,
+          lead,
+          imageUrl,
+          imageAlt: alt,
+          name,
+          body,
+          gift: true,
+          buttons: [
+            { label: cancel || 'LATER', ok: false },
+            { label: ok || 'COLLECT', ok: true },
+          ],
+        }).then(r => r.ok),
       /** Card swaps (src/cardSwaps.js): both cards side by side (give and get: { name, imageUrl, copy }); true on SWAP. */
-      swap: ({ title, body, give, get, ok, cancel }) => open({ title, body, pair: { give, get }, buttons: [{ label: cancel || 'NOT NOW', ok: false }, { label: ok || 'SWAP', ok: true }] }).then(r => r.ok),
+      swap: ({ title, body, give, get, ok, cancel }) =>
+        open({
+          title,
+          body,
+          pair: { give, get },
+          buttons: [
+            { label: cancel || 'NOT NOW', ok: false },
+            { label: ok || 'SWAP', ok: true },
+          ],
+        }).then(r => r.ok),
       /** Offline card swaps: a QR code (svg markup from vendor/cabin-link/qr.js) with OK and CANCEL, and COPY CODE under them; true on OK.
        *  handle (optional): { close() } is set so the caller can take it down (the Wi-Fi link brought the next step), answering false. */
-      qr: ({ title, body, svg, copyText, ok, cancel, handle }) => open({ title, body, qrSvg: svg, copyText, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'OK', ok: true }] }).then(r => r.ok),
+      qr: ({ title, body, svg, copyText, ok, cancel, handle }) =>
+        open({
+          title,
+          body,
+          qrSvg: svg,
+          copyText,
+          handle,
+          buttons: [
+            { label: cancel || 'CANCEL', ok: false },
+            { label: ok || 'OK', ok: true },
+          ],
+        }).then(r => r.ok),
       /** Card swaps: the camera reads a QR code (vendor/cabin-link/scan.js), or a code is pasted: -> the code's text, or null on CANCEL. */
-      scan: ({ title, body, ok, cancel }) => open({ title, body, scanner: true, buttons: [{ label: cancel || 'CANCEL', ok: false }, { label: ok || 'USE CODE', ok: true }] }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
+      scan: ({ title, body, ok, cancel }) =>
+        open({
+          title,
+          body,
+          scanner: true,
+          buttons: [
+            { label: cancel || 'CANCEL', ok: false },
+            { label: ok || 'USE CODE', ok: true },
+          ],
+        }).then(r => (r.ok && r.value.trim() ? r.value.trim() : null)),
       /** A window that waits on someone else (a swap code, the other player's yes): -> { closed: Promise<true if the player pressed cancel>, close() }. */
       waiting: ({ title, body, big, cancel }) => {
-        const handle = { close() {} }, byCaller = { v: false };
+        const handle = { close() {} },
+          byCaller = { v: false };
         const closed = open({ title, body, big, handle, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(() => !byCaller.v);
-        return { closed, close: () => { byCaller.v = true; handle.close(); } };
+        return {
+          closed,
+          close: () => {
+            byCaller.v = true;
+            handle.close();
+          },
+        };
       },
       /** Nearby card swaps: a list of phones found, kept up to date: -> { chosen: Promise<id | null on CANCEL>, update(items), close() }.
        *  items: [{ id, label }]; `empty` is the line shown while the list is empty. */
-      pick: ({ title, body, empty, items, cancel, maxHeight, liveText }) => {   // maxHeight, liveText: a list of choices (src/dataChoices.js) rather than phones
+      pick: ({ title, body, empty, items, cancel, maxHeight, liveText }) => {
+        // maxHeight, liveText: a list of choices (src/dataChoices.js) rather than phones
         const handle = { close() {}, update() {} };
-        const chosen = open({ title, body, empty, items: items || [], list: true, handle, maxHeight, liveText, buttons: [{ label: cancel || 'CANCEL', ok: false }] }).then(r => (r.ok ? r.value : null));
+        const chosen = open({
+          title,
+          body,
+          empty,
+          items: items || [],
+          list: true,
+          handle,
+          maxHeight,
+          liveText,
+          buttons: [{ label: cancel || 'CANCEL', ok: false }],
+        }).then(r => (r.ok ? r.value : null));
         return { chosen, update: list => handle.update(list), close: () => handle.close() };
       },
-      show: ({ title, body, big, ok, copy }) => open({ title, body, big, copy, buttons: copy ? [{ label: 'COPY', copy: true }, { label: ok || 'OK', ok: true }] : [{ label: ok || 'OK', ok: true }] }).then(() => true),
+      show: ({ title, body, big, ok, copy }) =>
+        open({
+          title,
+          body,
+          big,
+          copy,
+          buttons: copy
+            ? [
+                { label: 'COPY', copy: true },
+                { label: ok || 'OK', ok: true },
+              ]
+            : [{ label: ok || 'OK', ok: true }],
+        }).then(() => true),
     };
   }
 
@@ -353,7 +591,20 @@
     // lastProfile, lastOpen, lastCatalog, boards: the account as last synced (its numbers, what is open, the prices, the leaderboards seen), shown while offline;
     // choice: a card back or look picked but not saved on the account yet
     // saveOffered: the one-time "Save your progress" offer was shown on this phone
-    const fresh = () => ({ playerKey: null, refreshToken: null, tickets: [], issued: {}, outbox: [], lastProfile: null, lastOpen: null, lastCatalog: null, boards: {}, choice: null, saveOffered: false, overCapDay: null });
+    const fresh = () => ({
+      playerKey: null,
+      refreshToken: null,
+      tickets: [],
+      issued: {},
+      outbox: [],
+      lastProfile: null,
+      lastOpen: null,
+      lastCatalog: null,
+      boards: {},
+      choice: null,
+      saveOffered: false,
+      overCapDay: null,
+    });
     let state = fresh();
     try { const raw = backing && backing.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) { /* unreadable: start clean */ }
     const save = () => { try { if (backing) backing.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the account still works this visit */ } };
@@ -470,7 +721,15 @@
      * This phone's game data goes too (Tokin, Dec 24): points, cards, unlocks, records, the rounds waiting to be sent (the engine can't tell those
      * from new ones after a delete) and the keys; settings stay. Then the game starts again clean (opts.reload, else the page reloads).
      */
-    const reload = opts.reload || (() => { try { if (globalThis.location && globalThis.location.reload) globalThis.location.reload(); } catch (e) { /* the clean start comes with the next visit */ } });
+    const reload =
+      opts.reload ||
+      (() => {
+        try {
+          if (globalThis.location && globalThis.location.reload) globalThis.location.reload();
+        } catch (e) {
+          /* the clean start comes with the next visit */
+        }
+      });
     function wipePhone() {
       forget();
       if (GB.Storage && GB.Storage.clearDevice) GB.Storage.clearDevice(opts.deviceStorage);
@@ -553,7 +812,19 @@
       // unnamed: nobody picked this account's name, even if it is signed in or linked (the engine's nameChosen, Dec 24): its made-up
       // "Player1234" is never shown, and the drawer offers PICK A PLAYER NAME
       const unnamed = isUnnamed(p);
-      const profile = { id: p.id, name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name, guest, unnamed, avatarUrl: p.avatarUrl, level: p.level, points: p.points, canLink: true, canDelete: true, canShare: true, onLeaderboards: p.onLeaderboards === true };
+      const profile = {
+        id: p.id,
+        name: guest ? 'Guest' : unnamed ? 'No name yet' : p.name,
+        guest,
+        unnamed,
+        avatarUrl: p.avatarUrl,
+        level: p.level,
+        points: p.points,
+        canLink: true,
+        canDelete: true,
+        canShare: true,
+        onLeaderboards: p.onLeaderboards === true,
+      };
       profile.canDeleteSome = !!GB.DataChoices;   // DELETE SOME DATA in the Account drawer (src/dataChoices.js)
       profile.canSave = !!accountsUrl && !hasAccountSignIn(m);   // SAVE YOUR PROGRESS in the Account drawer: no email on this account yet
       profile.emailSignedIn = !!accountsUrl && hasAccountSignIn(m);   // the email is already on this account: the drawer shows SIGNED IN, greyed out
@@ -607,14 +878,36 @@
     const holdGame = { pause: () => { if (game && game.pause) game.pause(); }, resume: () => { if (game && game.resume) game.resume(); } };
     const gifts = GB.CardGifts ? GB.CardGifts.create({ request, ui, whenHome, apply: m => apply(m), hold: holdGame }) : null;
     // DELETE SOME DATA in the Account drawer (src/dataChoices.js, Dec 30): one part at a time, the account stays
-    const dataChoices = GB.DataChoices ? GB.DataChoices.create({ request, ui, apply: m => apply(m), profile: () => shown, emailProof, chatReset: () => { if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll(); } }) : null;
+    const dataChoices = GB.DataChoices
+      ? GB.DataChoices.create({
+          request,
+          ui,
+          apply: m => apply(m),
+          profile: () => shown,
+          emailProof,
+          chatReset: () => {
+            if (GB.ChatScreen && GB.ChatScreen.clearAll) GB.ChatScreen.clearAll();
+          },
+        })
+      : null;
     // Card swaps (src/cardSwaps.js, Dec 29): SWAP under a card in the viewer; only with the card-swaps feature on (GB.GameFeatures).
     // Step 2 (offline, src/offlineSwaps.js): this phone's key (src/swapKeys.js), registered while online; QR codes between the phones with no
     // signal; the agreements wait on the phone and go to the engine when signal comes back (swapsWarm below runs on sign-in and on coming online).
     const swapKeys = GB.SwapKeys && GB.OfflineSwaps && ui.qr ? GB.SwapKeys.create({ request }) : null;
     const whoIsThis = () => { const p = (me && me.profile) || state.lastProfile; return p && p.id ? { id: p.id, name: p.name } : null; };
     let swaps = null;
-    const offlineSwaps = swapKeys ? GB.OfflineSwaps.create({ request, ui, keys: swapKeys, me: whoIsThis, copies: () => (swaps ? swaps.cachedCopies() : []), refreshMe: () => refreshMe(), whenHome, altPicked: ALT_PICKED }) : null;
+    const offlineSwaps = swapKeys
+      ? GB.OfflineSwaps.create({
+          request,
+          ui,
+          keys: swapKeys,
+          me: whoIsThis,
+          copies: () => (swaps ? swaps.cachedCopies() : []),
+          refreshMe: () => refreshMe(),
+          whenHome,
+          altPicked: ALT_PICKED,
+        })
+      : null;
     swaps = GB.CardSwaps && ui.swap ? GB.CardSwaps.create({ request, ui, refreshMe: () => refreshMe(), features: GB.GameFeatures, altPicked: ALT_PICKED, offline: offlineSwaps }) : null;
     /** With card swaps on and signed in: register this phone's key, keep the copies for offline swaps, send saved offline swaps. Quiet on any failure. */
     function swapsWarm() {
@@ -708,7 +1001,12 @@
     }
 
     async function enterCode() {
-      const typed = await ui.prompt({ title: 'Sign in with Trip Sheet', body: 'In Trip Sheet, open Giddy\u2019s points and tap Show a sign-in code under Linked apps. Type that 6-character code here.', placeholder: 'ABC-123', ok: 'SIGN IN' });
+      const typed = await ui.prompt({
+        title: 'Sign in with Trip Sheet',
+        body: 'In Trip Sheet, open Giddy\u2019s points and tap Show a sign-in code under Linked apps. Type that 6-character code here.',
+        placeholder: 'ABC-123',
+        ok: 'SIGN IN',
+      });
       if (typed === null || typed === ALT_PICKED) return;
       const code = cleanCode(typed);
       if (code.length !== LINK_CODE_LEN) { await ui.show({ title: 'Check the code', body: 'The code has 6 letters and numbers.' }); return; }
@@ -780,13 +1078,24 @@
      */
     async function emailProof() {
       if (!accountsUrl) return null;
-      const typed = await ui.prompt({ title: 'Confirm your email', body: 'Type the email on this account. We send you a code to make sure it\u2019s yours.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true });
+      const typed = await ui.prompt({
+        title: 'Confirm your email',
+        body: 'Type the email on this account. We send you a code to make sure it\u2019s yours.',
+        placeholder: 'you@example.com',
+        ok: 'SEND CODE',
+        email: true,
+      });
       if (typed === null || typed === undefined) return null;
       const acct = await emailCode(String(typed).trim(), 'CONFIRM', 'Not confirmed');
       if (!acct) return null;
       let token;
-      try { token = (await accountCall('POST', '/v1/engine/token', {}, acct.accessToken)).token; }
-      catch (e) { accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {}); await ui.show({ title: 'Not confirmed', body: signInTrouble(e, 'Try again in a moment.') }); return null; }
+      try {
+        token = (await accountCall('POST', '/v1/engine/token', {}, acct.accessToken)).token;
+      } catch (e) {
+        accountCall('POST', '/v1/auth/signout', {}, acct.accessToken).catch(() => {});
+        await ui.show({ title: 'Not confirmed', body: signInTrouble(e, 'Try again in a moment.') });
+        return null;
+      }
       let left = false;
       return {
         token,
@@ -796,7 +1105,14 @@
     }
 
     async function emailSignIn() {
-      const typed = await ui.prompt({ title: 'Sign in with email', body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.', placeholder: 'you@example.com', ok: 'SEND CODE', email: true, alt: TRIP_SHEET_ALT });
+      const typed = await ui.prompt({
+        title: 'Sign in with email',
+        body: 'Type your email address. We send you a 6-digit code. Kids: ask a parent to use their email.',
+        placeholder: 'you@example.com',
+        ok: 'SEND CODE',
+        email: true,
+        alt: TRIP_SHEET_ALT,
+      });
       if (typed === ALT_PICKED) { await useTripSheet(); return; }
       if (typed === null) return;
       const email = String(typed).trim();
@@ -822,13 +1138,30 @@
     }
 
     async function showLinkCode() {
-      try { const r = await request('POST', '/v1/link/code', {}); await ui.show({ title: 'Link another app', body: 'Type this code in the other app within 10 minutes.', big: prettyCode(r.code), copy: r.code }); }
-      catch (e) { await ui.show({ title: 'Could not make a code', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); }
+      try {
+        const r = await request('POST', '/v1/link/code', {});
+        await ui.show({
+          title: 'Link another app',
+          body: 'Type this code in the other app within 10 minutes.',
+          big: prettyCode(r.code),
+          copy: r.code,
+        });
+      } catch (e) {
+        await ui.show({
+          title: 'Could not make a code',
+          body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.',
+        });
+      }
     }
 
     async function deleteAccount() {
       if (!(await readyForAccount('Deleting your account'))) return;
-      const yes = await ui.confirm({ title: 'Delete your account?', body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone. This phone\u2019s points, cards and unlocks are cleared too; your settings stay.', ok: 'DELETE', cancel: 'KEEP IT' });
+      const yes = await ui.confirm({
+        title: 'Delete your account?',
+        body: 'This removes your points, unlocks and place on the leaderboard from our server. It cannot be undone. This phone\u2019s points, cards and unlocks are cleared too; your settings stay.',
+        ok: 'DELETE',
+        cancel: 'KEEP IT',
+      });
       if (!yes) return;
       try { await request('DELETE', '/v1/me'); }
       catch (e) { await ui.show({ title: 'Not deleted', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' }); return; }
@@ -844,7 +1177,14 @@
      */
     async function signOut() {
       const kept = !!(me && (hasAccountSignIn(me) || linkedToAnotherApp(me)));
-      const yes = await ui.confirm({ title: 'Sign out on this phone?', body: kept ? 'Your points stay on your account. Sign in again with your email or another app.' : 'This account has no email or other app yet, so signing out loses its points. Save your progress first.', ok: 'SIGN OUT', cancel: 'STAY' });
+      const yes = await ui.confirm({
+        title: 'Sign out on this phone?',
+        body: kept
+          ? 'Your points stay on your account. Sign in again with your email or another app.'
+          : 'This account has no email or other app yet, so signing out loses its points. Save your progress first.',
+        ok: 'SIGN OUT',
+        cancel: 'STAY',
+      });
       if (!yes) return;
       if (access) { try { await request('POST', '/v1/auth/sign-out'); } catch (e) { /* the session runs out by itself */ } }
       wipePhone(); gone = true;
@@ -856,7 +1196,12 @@
     async function clearPhone() {
       if (signedIn()) return;   // an account deletes itself (DELETE ACCOUNT): its points live on the server
       if (hasKey()) { await ui.show({ title: 'Not cleared', body: 'This phone has an account the points server could not check just now. Try again when you are online.' }); return; }
-      const yes = await ui.confirm({ title: 'Clear this phone?', body: 'This removes this phone\u2019s scores, cards and best times. It cannot be undone. Your settings stay.', ok: 'CLEAR', cancel: 'KEEP IT' });
+      const yes = await ui.confirm({
+        title: 'Clear this phone?',
+        body: 'This removes this phone\u2019s scores, cards and best times. It cannot be undone. Your settings stay.',
+        ok: 'CLEAR',
+        cancel: 'KEEP IT',
+      });
       if (!yes) return;
       wipePhone();
       await ui.show({ title: 'Phone cleared', body: 'Giddy\u2019s Blinko starts fresh on this phone.' });
@@ -888,7 +1233,15 @@
       if (!asked) return;
       if (!(await reachable())) {
         if (hasKey() || noSignal()) { await ui.show(offlineUnlockNote(data)); return; }   // offline, or the account is out of reach: say so (never "start an account")
-        if (await ui.confirm({ title: 'Play for points first', body: 'Points unlock characters and card backs. Start an account on this phone?', ok: 'PLAY FOR POINTS', cancel: 'LATER' })) await startAccount();
+        if (
+          await ui.confirm({
+            title: 'Play for points first',
+            body: 'Points unlock characters and card backs. Start an account on this phone?',
+            ok: 'PLAY FOR POINTS',
+            cancel: 'LATER',
+          })
+        )
+          await startAccount();
         return;
       }
       await loadCatalog(true);
@@ -898,16 +1251,42 @@
       const name = (data && data.name) || (item && item.name) || id;
       if (item && item.owned) { await refreshMe().catch(() => {}); return; }   // already open (another app or phone got there first): the game just catches up
       const have = read && typeof read.points === 'number' ? read.points : me && me.profile ? me.profile.points : null;
-      if (price !== null && typeof have === 'number' && have < price) { await ui.show({ title: 'Not enough points yet', body: `${name} costs ${num(price)} points. You have ${num(have)}: ${num(price - have)} more to go.` }); return; }
-      if (!(await ui.confirm({ title: `Unlock ${name}?`, body: price ? `This spends ${num(price)} points.` : price === 0 ? 'This one is free.' : 'This spends points.', ok: 'UNLOCK', cancel: 'NOT NOW' }))) return;
+      if (price !== null && typeof have === 'number' && have < price) {
+        await ui.show({
+          title: 'Not enough points yet',
+          body: `${name} costs ${num(price)} points. You have ${num(have)}: ${num(price - have)} more to go.`,
+        });
+        return;
+      }
+      if (
+        !(await ui.confirm({
+          title: `Unlock ${name}?`,
+          body: price ? `This spends ${num(price)} points.` : price === 0 ? 'This one is free.' : 'This spends points.',
+          ok: 'UNLOCK',
+          cancel: 'NOT NOW',
+        }))
+      )
+        return;
       try {
         const r = await request('POST', '/v1/unlocks', { id });   // 201 = unlocked now; 200 with alreadyOwned = it was open already: both are a success
         catalogCache = null;
         if (r && r.me) apply(r.me); else await refreshMe();
         loadCatalog(true).then(() => { if (me) apply(me); });
       } catch (e) {
-        if (e.status === 402) { const b = (e.body && e.body.error) || e.body || {}; await ui.show({ title: 'Not enough points yet', body: b.price && b.points !== undefined ? `${name} costs ${num(b.price)} points. You have ${num(b.points)}.` : 'Keep playing to earn more points.' }); }
-        else await ui.show({ title: 'Not unlocked', body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.' });
+        if (e.status === 402) {
+          const b = (e.body && e.body.error) || e.body || {};
+          await ui.show({
+            title: 'Not enough points yet',
+            body:
+              b.price && b.points !== undefined
+                ? `${name} costs ${num(b.price)} points. You have ${num(b.points)}.`
+                : 'Keep playing to earn more points.',
+          });
+        } else
+          await ui.show({
+            title: 'Not unlocked',
+            body: e.status === 0 ? 'No connection. Try again when you are online.' : 'Try again in a moment.',
+          });
       }
     }
 
@@ -921,9 +1300,12 @@
       const price = item && typeof item.price === 'number' ? item.price : null;
       const have = shown && typeof shown.points === 'number' ? shown.points : null;
       if (!hasKey()) return { title: 'You\u2019re offline', body: 'Points unlock characters and card backs. Starting an account needs a connection, so try again once you\u2019re back online.' };
-      const where = price !== null && have !== null
-        ? (have >= price ? ` It costs ${num(price)} points, and your account had ${num(have)} at the last sync.` : ` It costs ${num(price)} points. Your account had ${num(have)} at the last sync, ${num(price - have)} short.`)
-        : '';
+      const where =
+        price !== null && have !== null
+          ? have >= price
+            ? ` It costs ${num(price)} points, and your account had ${num(have)} at the last sync.`
+            : ` It costs ${num(price)} points. Your account had ${num(have)} at the last sync, ${num(price - have)} short.`
+          : '';
       return noSignal()
         ? { title: 'You\u2019re offline', body: `Unlocking ${name} spends points from your account, so it needs a connection.${where} Your points are safe. Try again once you\u2019re back online.` }
         : { title: 'Can\u2019t reach your account', body: `The points server isn\u2019t answering, so ${name} can\u2019t be unlocked just now.${where} Try again in a moment.` };
@@ -949,7 +1331,15 @@
       let png = null;
       try { png = GB.ShareArt ? await GB.ShareArt.png(it, tokensFn()) : null; } catch (e) { png = null; }   // no canvas here: the line goes on its own
       const ask = ui.share || ui.confirm;
-      const go = await ask({ title: 'Share my rank', image: png, body: it.rank ? 'Your leaderboard name, rank and points.' : 'You are not ranked on this board yet, so the picture shows your level.', ok: 'SHARE', cancel: 'CLOSE' });
+      const go = await ask({
+        title: 'Share my rank',
+        image: png,
+        body: it.rank
+          ? 'Your leaderboard name, rank and points.'
+          : 'You are not ranked on this board yet, so the picture shows your level.',
+        ok: 'SHARE',
+        cancel: 'CLOSE',
+      });
       if (!go) return;
       const nav = globalThis.navigator || {};
       const file = png && typeof File === 'function' ? new File([png], 'giddys-blinko-rank.png', { type: 'image/png' }) : null;
@@ -974,7 +1364,14 @@
     }
 
     async function askName(current) {
-      const typed = await ui.prompt({ title: 'Your name on leaderboards', body: 'Other players see this name. Do not use your real name or contact details.', placeholder: 'Name', text: true, value: current || '', ok: 'SAVE' });
+      const typed = await ui.prompt({
+        title: 'Your name on leaderboards',
+        body: 'Other players see this name. Do not use your real name or contact details.',
+        placeholder: 'Name',
+        text: true,
+        value: current || '',
+        ok: 'SAVE',
+      });
       if (typed === null) return null;
       const name = String(typed).trim().replace(/\s+/g, ' ');
       return name || null;
@@ -986,13 +1383,26 @@
     /** A guest picks a player name first (the engine's Guest change): saved with the leaderboards on, which they can turn off any time. */
     async function pickName() {
       if (!(await readyForAccount('Picking a nickname'))) return;
-      const typed = await ui.prompt({ title: 'Pick a nickname', body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.', placeholder: 'Nickname', text: true, value: '', ok: 'SAVE NAME', cancel: 'LATER' });
+      const typed = await ui.prompt({
+        title: 'Pick a nickname',
+        body: 'The name Giddy\u2019s Blinko and your other Giddy\u2019s apps show for you. Do not use your real name or contact details.',
+        placeholder: 'Nickname',
+        text: true,
+        value: '',
+        ok: 'SAVE NAME',
+        cancel: 'LATER',
+      });
       if (typed === null) return;
       const name = String(typed).trim().replace(/\s+/g, ' ');
       if (!name) return;
       if (!(await saveBoardChoice({ name }, 'Name not saved'))) return;
       if (me && me.profile && me.profile.onLeaderboards === true) return;
-      const boards = await ui.confirm({ title: 'Show you on the leaderboards?', body: `Other players would see ${name} and your points. You can change this any time in the Account drawer.`, ok: 'YES, SHOW ME', cancel: 'NOT NOW' });
+      const boards = await ui.confirm({
+        title: 'Show you on the leaderboards?',
+        body: `Other players would see ${name} and your points. You can change this any time in the Account drawer.`,
+        ok: 'YES, SHOW ME',
+        cancel: 'NOT NOW',
+      });
       if (boards) await saveBoardChoice({ onLeaderboards: true }, 'Not changed');
     }
 
@@ -1087,7 +1497,12 @@
       if (state.tickets.some(x => parseTime(x.expiresAt) > t)) return;
       practiceTold = true;
       const kept = state.outbox.length ? ' The rounds you already played still count.' : '';
-      whenHome(() => ui.show({ title: 'Practice rounds for now', body: `The counted rounds the game keeps for offline play are used up. Rounds from now on are practice and earn no points until you\u2019re back online.${kept}` }));
+      whenHome(() =>
+        ui.show({
+          title: 'Practice rounds for now',
+          body: `The counted rounds the game keeps for offline play are used up. Rounds from now on are practice and earn no points until you\u2019re back online.${kept}`,
+        })
+      );
     }
 
     async function flush() {
@@ -1217,7 +1632,13 @@
         // No wallet in this browser (a phone's own browser): the wallet app opens only to sign, then brings the player back here (walletDeeplink.js).
         const D = GB.WalletDeeplink, loc = walletLoc();
         if (D && D.supported() && backing && loc) {
-          const pick = await ui.confirm({ title: 'Link your wallet', body: 'Your wallet app opens to sign a short message, then brings you back here. Signing only proves the wallet is yours: it costs nothing and moves nothing.', ok: 'OPEN PHANTOM', cancel: 'NOT NOW', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
+          const pick = await ui.confirm({
+            title: 'Link your wallet',
+            body: 'Your wallet app opens to sign a short message, then brings you back here. Signing only proves the wallet is yours: it costs nothing and moves nothing.',
+            ok: 'OPEN PHANTOM',
+            cancel: 'NOT NOW',
+            alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' },
+          });
           const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
           if (!id) return;
           try { await D.start(id, { storage: backing, location: loc, go: url => loc.assign(url) }); }
@@ -1229,7 +1650,15 @@
       }
       const wallet = list[0];
       const name = String(wallet.name || 'Your wallet');
-      if (!(await ui.confirm({ title: 'Link your wallet?', body: `${name} will ask you to sign a short message. Signing only proves the wallet is yours: it costs nothing and moves nothing. Cards it holds then show in your collection.`, ok: 'SIGN IN ' + name.toUpperCase(), cancel: 'NOT NOW' }))) return;
+      if (
+        !(await ui.confirm({
+          title: 'Link your wallet?',
+          body: `${name} will ask you to sign a short message. Signing only proves the wallet is yours: it costs nothing and moves nothing. Cards it holds then show in your collection.`,
+          ok: 'SIGN IN ' + name.toUpperCase(),
+          cancel: 'NOT NOW',
+        }))
+      )
+        return;
       try {
         const ans = await W.link(wallet, (method, path, body) => request(method, path, body));
         if (ans && ans.me) apply(ans.me);
@@ -1258,20 +1687,48 @@
       const name = r.wallet && D.wallets[r.wallet] ? D.wallets[r.wallet].name : 'Your wallet';
       if (r.declined) {   // the wallet app sent back an error code (Phantom: 4001 = the player said no)
         const what = r.purpose === 'return' ? `${r.label || 'The card'} is still yours.` : 'Your wallet is not linked.';
-        await ui.show({ title: r.code === '4001' ? 'Cancelled' : `${name} said no`, body: r.code === '4001' ? `You cancelled in ${name}. ${what}` : `${name} could not do it (error ${r.code}). ${what} Try again, or open Giddy\u2019s Blinko in ${name}\u2019s own browser.` });
+        await ui.show({
+          title: r.code === '4001' ? 'Cancelled' : `${name} said no`,
+          body:
+            r.code === '4001'
+              ? `You cancelled in ${name}. ${what}`
+              : `${name} could not do it (error ${r.code}). ${what} Try again, or open Giddy\u2019s Blinko in ${name}\u2019s own browser.`,
+        });
         return;
       }
       if (r.next === 'sign') {
-        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap SIGN to sign the short message in ${name}. It costs nothing and moves nothing.`, ok: 'SIGN', cancel: 'NOT NOW' })) loc.assign(r.url);
+        if (
+          await ui.confirm({
+            title: 'One more step',
+            body: `${name} is connected. Tap SIGN to sign the short message in ${name}. It costs nothing and moves nothing.`,
+            ok: 'SIGN',
+            cancel: 'NOT NOW',
+          })
+        )
+          loc.assign(r.url);
         else D._clear(backing);
         return;
       }
       if (r.next === 'send') {
-        if (await ui.confirm({ title: 'One more step', body: `${name} is connected. Tap APPROVE to approve sending ${r.label || 'the card'} back to the vault in ${name}.`, ok: 'APPROVE', cancel: 'KEEP IT' })) loc.assign(r.url);
+        if (
+          await ui.confirm({
+            title: 'One more step',
+            body: `${name} is connected. Tap APPROVE to approve sending ${r.label || 'the card'} back to the vault in ${name}.`,
+            ok: 'APPROVE',
+            cancel: 'KEEP IT',
+          })
+        )
+          loc.assign(r.url);
         else D._clear(backing);
         return;
       }
-      if (r.wrongWallet) { await ui.show({ title: 'Different wallet', body: `${r.label || 'The card'} is in ${GB.WalletLink ? GB.WalletLink.short(r.holder) : r.holder}. Switch ${name} to that wallet and try again.` }); return; }
+      if (r.wrongWallet) {
+        await ui.show({
+          title: 'Different wallet',
+          body: `${r.label || 'The card'} is in ${GB.WalletLink ? GB.WalletLink.short(r.holder) : r.holder}. Switch ${name} to that wallet and try again.`,
+        });
+        return;
+      }
       if (r.sent) { await finishReturn(r.award, r.label || 'The card'); return; }
       if (r.done) {
         if (r.done.me) apply(r.done.me);
@@ -1286,7 +1743,10 @@
      */
     async function strayDeeplink() {
       GB.WalletDeeplink.dropAnswer(globalThis.location, globalThis.history);
-      await ui.show({ title: 'Different browser', body: 'Your wallet app sent you back to a different browser than the one you started in, so this step can\u2019t finish here. Start again from this browser, or make it your phone\u2019s default browser first.' });
+      await ui.show({
+        title: 'Different browser',
+        body: 'Your wallet app sent you back to a different browser than the one you started in, so this step can\u2019t finish here. Start again from this browser, or make it your phone\u2019s default browser first.',
+      });
     }
 
     /**
@@ -1302,7 +1762,13 @@
       const list = W && !inApp() ? W.wallets().filter(w => w.features && w.features['solana:signAndSendTransaction']) : [];
       const body = `Your wallet app opens to approve sending ${label} back to the vault, so someone else can find it. The fee is a little test SOL. Your wallet must be on Solana's test network (Devnet).`;
       if (!list.length) {
-        if (!D || !D.supported() || !backing || !loc) { await ui.show({ title: 'No wallet found', body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, then try again.' }); return; }
+        if (!D || !D.supported() || !backing || !loc) {
+          await ui.show({
+            title: 'No wallet found',
+            body: 'Open Giddy\u2019s Blinko in your Solana wallet app\u2019s browser, then try again.',
+          });
+          return;
+        }
         const pick = await ui.confirm({ title: 'Return to vault?', body, ok: 'OPEN PHANTOM', cancel: 'KEEP IT', alt: { lead: 'USE SOLFLARE?', link: 'OPEN SOLFLARE' } });
         const id = pick === ALT_PICKED ? 'solflare' : pick ? 'phantom' : null;
         if (!id) return;
@@ -1316,7 +1782,13 @@
         const conn = await wallet.features['standard:connect'].connect();
         const account = ((conn && conn.accounts) || wallet.accounts || []).find(a => a && a.address);
         const tx = await request('POST', `/v1/me/awards/${encodeURIComponent(card.award)}/return`, {});
-        if (!account || account.address !== tx.holder) { await ui.show({ title: 'Different wallet', body: `${label} is in ${W.short(tx.holder)}. Switch ${name} to that wallet and try again.` }); return; }
+        if (!account || account.address !== tx.holder) {
+          await ui.show({
+            title: 'Different wallet',
+            body: `${label} is in ${W.short(tx.holder)}. Switch ${name} to that wallet and try again.`,
+          });
+          return;
+        }
         const bytes = GB.NaclBox.b58decode(tx.transaction);
         await wallet.features['solana:signAndSendTransaction'].signAndSendTransaction({ account, transaction: bytes, chain: 'solana:devnet' });
         await finishReturn(card.award, label);
@@ -1341,7 +1813,12 @@
     const HELP_PAGE = 'https://giddys.ca/collectibles';   // the Originals section's Golden Giddy test pilot panel (#test-pilot)
     async function originalHelp(card) {
       const name = card.name || 'This card';
-      const go = await ui.confirm({ title: `${name} is a test NFT`, body: 'It lives on Solana\u2019s test network (Devnet) and has no money value. To see it in your wallet app, turn on the test network there.', ok: 'LEARN MORE', cancel: 'CLOSE' });
+      const go = await ui.confirm({
+        title: `${name} is a test NFT`,
+        body: 'It lives on Solana\u2019s test network (Devnet) and has no money value. To see it in your wallet app, turn on the test network there.',
+        ok: 'LEARN MORE',
+        cancel: 'CLOSE',
+      });
       if (!go) return;
       const q = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(card.mint || '') ? `?copy=${encodeURIComponent(card.mint)}${card.edition ? `&n=${card.edition | 0}&of=${card.of | 0}` : ''}` : '';
       openOut(HELP_PAGE + q + '#test-pilot');
@@ -1378,14 +1855,28 @@
     /** The award wallet (listed accounts only): typed in; Originals found in a round are sent there by themselves. */
     async function setAwardWallet() {
       const now = me && me.awardWallet;
-      const typed = await ui.prompt({ title: 'Award wallet', body: 'Paste your Solana wallet address. Originals you find in a round are sent here by themselves. Check it carefully: a wrong address can\u2019t be undone.', placeholder: 'Wallet address', ok: 'SAVE', text: true, raw: true, max: 44, value: now || '' });
+      const typed = await ui.prompt({
+        title: 'Award wallet',
+        body: 'Paste your Solana wallet address. Originals you find in a round are sent here by themselves. Check it carefully: a wrong address can\u2019t be undone.',
+        placeholder: 'Wallet address',
+        ok: 'SAVE',
+        text: true,
+        raw: true,
+        max: 44,
+        value: now || '',
+      });
       if (typed === null || typed === undefined) return;
       const address = String(typed).trim();
       try {
         if (!address) { await request('DELETE', '/v1/me/award-wallet'); }
         else await request('PATCH', '/v1/me/award-wallet', { address });
         await refreshMe();
-        await ui.show({ title: address ? 'Award wallet saved' : 'Award wallet removed', body: address ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(address) : address}.` : 'Nothing will be sent until you add one again.' });
+        await ui.show({
+          title: address ? 'Award wallet saved' : 'Award wallet removed',
+          body: address
+            ? `Originals you find go to ${GB.WalletLink ? GB.WalletLink.short(address) : address}.`
+            : 'Nothing will be sent until you add one again.',
+        });
       } catch (e) {
         await ui.show({ title: 'Not saved', body: e && e.status === 400 ? 'That isn\u2019t a Solana wallet address. Check it and try again.' : 'Try again in a moment.' });
       }
@@ -1394,7 +1885,15 @@
     async function unlinkWallet() {
       const W = GB.WalletLink, addr = me && Array.isArray(me.wallets) && me.wallets[0] ? me.wallets[0].address : null;
       if (!W || !addr) return;
-      if (!(await ui.confirm({ title: 'Unlink this wallet?', body: `Wallet ${W.short(addr)} stays yours. Cards it holds leave your collection here until you link it again.`, ok: 'UNLINK', cancel: 'KEEP IT' }))) return;
+      if (
+        !(await ui.confirm({
+          title: 'Unlink this wallet?',
+          body: `Wallet ${W.short(addr)} stays yours. Cards it holds leave your collection here until you link it again.`,
+          ok: 'UNLINK',
+          cancel: 'KEEP IT',
+        }))
+      )
+        return;
       try { const ans = await request('DELETE', `/v1/me/wallets/${encodeURIComponent(addr)}`); if (ans && ans.me) apply(ans.me); }
       catch (e) { await ui.show({ title: 'Not unlinked', body: 'Try again in a moment.' }); }
     }
@@ -1423,8 +1922,26 @@
     // ---- linking apps (src/linkFlow.js): an incoming link token (#link= or the frame bridge), and the Link apps window ----
 
     const linkCfg = GB.CONFIG.links || {};
-    const links = GB.LinkFlow ? GB.LinkFlow.create({ request, takeSession, signedIn, hasKey: () => !!(state.playerKey || state.refreshToken), restore, refreshMe, startAccount, afterSignIn, me: () => me, followHost: linkCfg.followHost !== false, showCode: showLinkCode,
-      show: s => ui.show(s), confirm: s => ui.confirm(s), tokens: () => tokensFn(), appsUrl: { 'trip-sheet': linkCfg.tripSheet }, open: opts.openUrl }) : null;
+    const links = GB.LinkFlow
+      ? GB.LinkFlow.create({
+          request,
+          takeSession,
+          signedIn,
+          hasKey: () => !!(state.playerKey || state.refreshToken),
+          restore,
+          refreshMe,
+          startAccount,
+          afterSignIn,
+          me: () => me,
+          followHost: linkCfg.followHost !== false,
+          showCode: showLinkCode,
+          show: s => ui.show(s),
+          confirm: s => ui.confirm(s),
+          tokens: () => tokensFn(),
+          appsUrl: { 'trip-sheet': linkCfg.tripSheet },
+          open: opts.openUrl,
+        })
+      : null;
 
     // ---- wiring ----
 
@@ -1467,7 +1984,10 @@
           const take = url => { if (url && GB.WalletDeeplink.returning(backing, walletLoc(url))) whenHome(() => resumeDeeplink(url)); };
           const links = globalThis.BlinkoAppLinks;
           if (links && typeof links.takeWalletAnswer === 'function') take(links.takeWalletAnswer());
-          if (typeof globalThis.addEventListener === 'function') globalThis.addEventListener('blinko-wallet-answer', e => take(links && links.takeWalletAnswer ? links.takeWalletAnswer() : e && e.detail));
+          if (typeof globalThis.addEventListener === 'function')
+            globalThis.addEventListener('blinko-wallet-answer', e =>
+              take(links && links.takeWalletAnswer ? links.takeWalletAnswer() : e && e.detail)
+            );
         }
       });   // no answer: the last synced numbers stay, marked "Last synced"
       if (links && GB.LinkHash) GB.LinkHash.onToken((t, done) => links.accept(t).then(ok => { if (done) done(ok); }));   // a link from Trip Sheet waiting since load (or one that arrives later)
@@ -1483,9 +2003,12 @@
      * shows once per account on this phone, not at every Play Blinko.
      */
     const SENDER_NAMES = { 'trip-sheet': 'Trip Sheet', 'giddys-shop': 'Giddy\u2019s Shop' };
-    const signInWords = (name) => ({
+    const signInWords = name => ({
       done: { title: 'Signed in', body: 'Signed in to your Giddy\u2019s points account.' },
-      kept: { title: 'Already has its own points', body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, sign out under ACCOUNT AND LINKS first.` },
+      kept: {
+        title: 'Already has its own points',
+        body: `This Blinko already has its own points, so it stays on its account. To use your ${name} account here, sign out under ACCOUNT AND LINKS first.`,
+      },
       expired: { title: 'Sign-in link expired', body: `That sign-in link has expired. Open Blinko from ${name} again.` },
       offline: { title: 'Not signed in', body: `No connection just now. Open Blinko from ${name} again when you are online.` },
     });
@@ -1515,11 +2038,49 @@
     }
 
     return {
-      options: Object.assign({ profile: null, accounts: true, clearPhone: true, onAction, onEvent, leaderboard, nextRound, serverUrl: base ? base + '/health' : undefined },
-        accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}),
-      attach, stop,
+      options: Object.assign(
+        {
+          profile: null,
+          accounts: true,
+          clearPhone: true,
+          onAction,
+          onEvent,
+          leaderboard,
+          nextRound,
+          serverUrl: base ? base + '/health' : undefined,
+        },
+        accountsUrl ? { signInWith: ['new', 'email', 'trip-sheet'] } : {}
+      ),
+      attach,
+      stop,
       // exposed for the tests and for a store app's own wrapper
-      api: { request, restore, loadCatalog, toggleBoards, changeName, pickName, startAccount, enterCode, emailSignIn, showLinkCode, deleteAccount, clearPhone, signInFromAddress, unlock, fetchTickets, nextRound, flush, refreshMe, leaderboard, onAction, onEvent, state: () => state, me: () => me, client, links },
+      api: {
+        request,
+        restore,
+        loadCatalog,
+        toggleBoards,
+        changeName,
+        pickName,
+        startAccount,
+        enterCode,
+        emailSignIn,
+        showLinkCode,
+        deleteAccount,
+        clearPhone,
+        signInFromAddress,
+        unlock,
+        fetchTickets,
+        nextRound,
+        flush,
+        refreshMe,
+        leaderboard,
+        onAction,
+        onEvent,
+        state: () => state,
+        me: () => me,
+        client,
+        links,
+      },
     };
   }
 

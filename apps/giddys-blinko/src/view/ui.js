@@ -305,7 +305,16 @@
       this.scene = scene; this.onClick = onClick;
       this.x0 = x - s.w / 2 + inset; this.x1 = x + s.w / 2 - inset; this.y = y;
       this.pill = scene.add.image(x, y, s.texture).setDisplaySize(s.w, s.h).setInteractive({ useHandCursor: true });
-      this.label = GB.ui.text(scene, x + 14, y, label, { fontSize: s.font, fontStyle: 'bold', color: s.color, stroke: s.stroke, strokeThickness: s.strokeWidth }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      this.label = GB.ui
+        .text(scene, x + 14, y, label, {
+          fontSize: s.font,
+          fontStyle: 'bold',
+          color: s.color,
+          stroke: s.stroke,
+          strokeThickness: s.strokeWidth,
+        })
+        .setOrigin(0.5)
+        .setInteractive({ useHandCursor: true });
       this.labelX = x + 14;
       this.knob = scene.add.image(this.x0, y, 'ui/knob').setDisplaySize(d, d).setInteractive({ useHandCursor: true, draggable: true });
       this.icon = icon ? scene.add.image(this.x0, y, icon).setDisplaySize(15, 20).setAngle(-8) : null;
@@ -385,7 +394,17 @@
       const rest = () => { if (this.locked) return; this.opening = false; this.moveTo(this.x0); };
       if (!GB.Motion.on(scene) || !scene.tweens.addCounter) { rest(); return; }
       const from = this.knob.x;
-      scene.tweens.addCounter({ from: 0, to: 1, delay: 110, duration: 420, ease: 'Cubic.easeInOut', onUpdate: tw => { if (this.opening && !this.locked) this.moveTo(from + (this.x0 - from) * tw.getValue()); }, onComplete: rest });
+      scene.tweens.addCounter({
+        from: 0,
+        to: 1,
+        delay: 110,
+        duration: 420,
+        ease: 'Cubic.easeInOut',
+        onUpdate: tw => {
+          if (this.opening && !this.locked) this.moveTo(from + (this.x0 - from) * tw.getValue());
+        },
+        onComplete: rest,
+      });
     }
 
     springBack() {

@@ -125,12 +125,19 @@
     let who;
     try { who = await signIn(); } catch (e) { form.error = e.message; render(); return; }
     if (!who) {
-      form.error = hasGameAccount() ? 'This browser’s Blinko sign-in can’t be used here yet. Open Blinko, then reload this page.' : 'Play Blinko once in this browser so it has your account, then come back here.';
+      form.error = hasGameAccount()
+        ? 'This browser’s Blinko sign-in can’t be used here yet. Open Blinko, then reload this page.'
+        : 'Play Blinko once in this browser so it has your account, then come back here.';
       render(); return;
     }
     // The prompt Madden asked for: name the level that will go, as saved, before anything is sent.
     const n = s.level, many = (k, one, more) => `${k} ${k === 1 ? one : more}`;
-    const counts = [many(n.platforms.length, 'shelf', 'shelves'), many(n.bars.length, 'spinner', 'spinners'), many(n.spikes.length, 'spike', 'spikes'), many(n.chests.length, 'crate', 'crates')].join(', ');
+    const counts = [
+      many(n.platforms.length, 'shelf', 'shelves'),
+      many(n.bars.length, 'spinner', 'spinners'),
+      many(n.spikes.length, 'spike', 'spikes'),
+      many(n.chests.length, 'crate', 'crates'),
+    ].join(', ');
     APP.openModal(`Submit “${s.name}”?`, `<p>This sends the saved copy of <strong>${esc(s.name)}</strong> (${esc(counts)}), difficulty ${form.difficulty} of 10, for Giddy’s to review.</p>
       <p class="bl-muted bl-small">Changes you make after this don’t change what’s reviewed.</p>
       <div class="bl-sub-btns bl-sub-main"><button class="bl-btn bl-primary" id="sub-go">Submit</button><button class="bl-btn" data-act="modal-close">Cancel</button></div>`, { ownButtons: true });
@@ -163,7 +170,11 @@
   box.addEventListener('input', e => {
     if (e.target.id === 'sub-desc') { form.description = e.target.value; $('sub-count').textContent = `${e.target.value.length} / ${DESC_MAX}`; }
     if (e.target.id === 'sub-email') form.email = e.target.value;
-    if (e.target.id === 'sub-diff') { form.difficulty = +e.target.value; $('sub-diff-out').textContent = `${form.difficulty} / 10`; e.target.setAttribute('aria-valuetext', `${form.difficulty} out of 10`); }
+    if (e.target.id === 'sub-diff') {
+      form.difficulty = +e.target.value;
+      $('sub-diff-out').textContent = `${form.difficulty} / 10`;
+      e.target.setAttribute('aria-valuetext', `${form.difficulty} out of 10`);
+    }
   });
 
   // The board changed (a save, an open, an edit): show again whether it matches a saved level. Typing in the form isn't a board change.

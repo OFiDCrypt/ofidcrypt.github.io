@@ -29,25 +29,60 @@
   const COPIES = 'giddys-blinko-swap-copies';   // this account's copies as last read online, for offline swaps
 
   const WORDS = {
-    start: name => ({ title: `Swap ${name}?`, body: 'Swap this card for one of another player\u2019s, face to face. One of you offers a card and shows a code, the other types the code and picks a card to give back.', ok: 'OFFER IT', cancel: 'NOT NOW', alt: { lead: 'HAVE A SWAP CODE?', link: 'ENTER CODE' } }),
-    code: { title: 'Enter the swap code', body: 'Type the 6-character code on the other player\u2019s phone.', placeholder: 'CODE', ok: 'NEXT', cancel: 'CANCEL' },
-    waitCode: code => ({ title: 'Your swap code', big: code, body: 'Ask the other player to open a card in Blinko, tap SWAP, then ENTER CODE and type this code. It works for 10 minutes.', cancel: 'CANCEL SWAP' }),
-    review: them => ({ title: 'Swap these cards?', body: `Both of you tap SWAP. The cards change hands only once you and ${them} both have.`, ok: 'SWAP', cancel: 'NOT NOW' }),
-    waitYes: them => ({ title: `Waiting for ${them}`, body: `${them} still needs to tap SWAP. Nothing moves until they do.`, cancel: 'CANCEL SWAP' }),
+    start: name => ({
+      title: `Swap ${name}?`,
+      body: 'Swap this card for one of another player\u2019s, face to face. One of you offers a card and shows a code, the other types the code and picks a card to give back.',
+      ok: 'OFFER IT',
+      cancel: 'NOT NOW',
+      alt: { lead: 'HAVE A SWAP CODE?', link: 'ENTER CODE' },
+    }),
+    code: {
+      title: 'Enter the swap code',
+      body: 'Type the 6-character code on the other player\u2019s phone.',
+      placeholder: 'CODE',
+      ok: 'NEXT',
+      cancel: 'CANCEL',
+    },
+    waitCode: code => ({
+      title: 'Your swap code',
+      big: code,
+      body: 'Ask the other player to open a card in Blinko, tap SWAP, then ENTER CODE and type this code. It works for 10 minutes.',
+      cancel: 'CANCEL SWAP',
+    }),
+    review: them => ({
+      title: 'Swap these cards?',
+      body: `Both of you tap SWAP. The cards change hands only once you and ${them} both have.`,
+      ok: 'SWAP',
+      cancel: 'NOT NOW',
+    }),
+    waitYes: them => ({
+      title: `Waiting for ${them}`,
+      body: `${them} still needs to tap SWAP. Nothing moves until they do.`,
+      cancel: 'CANCEL SWAP',
+    }),
     done: (got, them) => ({ title: 'Swapped', body: `${got} from ${them} is in your collection now.` }),
     copyLine: n => `Copy No. ${n}, under the sticker`,
-    phoneOnly: name => ({ title: 'Not on your account yet', body: `${name} is kept on this phone only, so it can\u2019t be swapped. Cards from rounds played signed in can be.` }),
+    phoneOnly: name => ({
+      title: 'Not on your account yet',
+      body: `${name} is kept on this phone only, so it can\u2019t be swapped. Cards from rounds played signed in can be.`,
+    }),
     errors: {
       network: { title: 'No connection', body: 'Swaps need a connection for now. Nothing changed in your collection.' },
       swaps_off: { title: 'Swaps aren\u2019t on yet', body: 'Card swaps aren\u2019t on for this account yet.' },
-      swaps_off_for_them: { title: 'Swaps aren\u2019t on for them', body: 'Card swaps aren\u2019t on for the other player\u2019s account yet.' },
+      swaps_off_for_them: {
+        title: 'Swaps aren\u2019t on for them',
+        body: 'Card swaps aren\u2019t on for the other player\u2019s account yet.',
+      },
       unknown_code: { title: 'Code not found', body: 'No open swap has that code. Check it, or ask for a new one.' },
       own_swap: { title: 'That\u2019s your own code', body: 'The other player types this code on their phone.' },
       copy_in_swap: { title: 'Already in a swap', body: 'This card is in another swap right now. Finish or cancel that one first.' },
       too_many_swaps: { title: 'Too many swaps going', body: 'You have 3 swaps going. Finish or cancel one first.' },
       swap_expired: { title: 'Swap ran out of time', body: 'This swap ended after 10 minutes. Nothing changed in your collection.' },
       swap_cancelled: { title: 'Swap cancelled', body: 'This swap was cancelled. Nothing changed in your collection.' },
-      terms_changed: { title: 'The swap changed', body: 'This swap changed since you looked. Nothing moved. Start again to see both cards.' },
+      terms_changed: {
+        title: 'The swap changed',
+        body: 'This swap changed since you looked. Nothing moved. Start again to see both cards.',
+      },
       other: { title: 'Swap didn\u2019t go through', body: 'Something went wrong. Nothing changed in your collection.' },
     },
   };

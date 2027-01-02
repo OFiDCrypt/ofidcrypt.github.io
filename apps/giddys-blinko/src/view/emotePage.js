@@ -51,12 +51,6 @@
       return got || (e.live ? 'live' : 'preview');
     },
 
-    /** Has the emote series gone live (no longer a preview)? Then its pages show like any collection, every card not found yet. */
-    seriesLive() { return GB.EmotePage.seriesState() === 'live'; },
-
-    /** A looks-only series' state (CONFIG.card.series entry or its id): 'preview', 'live' or 'hidden'. */
-    seriesStateOf(sr) { const s = typeof sr === 'string' ? seriesCfg().find(x => x.id === sr) : sr; return s ? stateOf(s) : 'hidden'; },
-
     /** Are the boost cards switched on? */
     boostsOn() { return live(boostCfg()); },
 

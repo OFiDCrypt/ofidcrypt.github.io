@@ -87,7 +87,7 @@ test('preview cards start face up: a tile still loading shows a blank face edged
   assert.equal(face.w, 103); assert.equal(face.h, 144);
   assert.equal(face.stroke.color, parseInt(E.colors.legendary.slice(1), 16));
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'view', 'cardBook.js'), 'utf8');
-  assert.match(src, /looks && !ready \? GB\.EmotePage\.blankFace/, 'the book uses the blank face while a looks-only picture loads');
+  assert.match(src, /looks && !ready\s*\?\s*GB\.EmotePage\.blankFace/, 'the book uses the blank face while a looks-only picture loads');
   assert.match(src, /GB\.EmotePage\.warm\(this\.scene, \[side\(-1\), side\(1\)\]\)/, 'the pages either side (wrapping round) are fetched ahead');
 });
 

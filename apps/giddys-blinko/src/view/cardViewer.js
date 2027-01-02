@@ -110,7 +110,13 @@
       this.show = this.originals ? GB.OriginalsBack.show() : GB.CardBack.attach(scene, this.card);
 
       this.tag = this.text(f.x, f.y - f.h / 2 - 24, st.tag, { fontSize: Math.round(st.tagSize * 1.2) + 'px', fontStyle: 'bold', color: st.pts, stroke: st.stroke, strokeThickness: 4 }, 0);
-      this.info = this.text(f.x, f.y + f.h / 2 + 34, `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${(kind.emote || kind.boost || kind.looks) && GB.EmotePage ? GB.EmotePage.infoLine(kind) : kind.ticker ? `${kind.ticker}  \u00b7  ${this.walletLine(kind)}` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`, { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 0);
+      this.info = this.text(
+        f.x,
+        f.y + f.h / 2 + 34,
+        `${kind.name}${this.count > 1 ? `  x${this.count}` : ''}\n${(kind.emote || kind.boost || kind.looks) && GB.EmotePage ? GB.EmotePage.infoLine(kind) : kind.ticker ? `${kind.ticker}  \u00b7  ${this.walletLine(kind)}` : `Power ${kind.power}  \u00b7  Defense ${kind.defense}  \u00b7  ${kind.points} pts`}`,
+        { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 },
+        0
+      );
       this.label = this.text(f.x, f.y + f.h / 2 + 34, 'Swipe to turn the card over', { fontSize: '15px', fontStyle: 'bold', stroke: '#000000', strokeThickness: 3 }, 1);
       this.timer = this.text(f.x, f.y + f.h / 2 + 58, '', { fontSize: '13px', color: '#cfc4f0', stroke: '#000000', strokeThickness: 3 }, 1);
       this.objects = [this.shade, this.card, this.info, this.tag, this.label, this.timer];
@@ -118,10 +124,22 @@
       // Under a finger the card leans in 3D (both sides), and its face shines; the panel's light leans with it.
       this.tilt = GB.CardTilt ? GB.CardTilt.attach(scene, this.card) : null;
       this.lights = [];
-      if (this.tilt) { if (this.strip.image) this.tilt.wrap(this.strip.image); this.lights = [this.tilt.shine(this.keyFor('face'), GB.HoloStrip.panel(kind)), ...this.tilt.rainbow(this.keyFor('face'))]; this.objects.push(...this.lights); }
+      if (this.tilt) {
+        if (this.strip.image) this.tilt.wrap(this.strip.image);
+        this.lights = [this.tilt.shine(this.keyFor('face'), GB.HoloStrip.panel(kind)), ...this.tilt.rainbow(this.keyFor('face'))];
+        this.objects.push(...this.lights);
+      }
       // A wallet card's strip peels off (press and hold the round badge, drag right): the printed panel under it (cardPeel.js).
       const prof = scene.bridge && scene.bridge.profile, copies = (prof && Array.isArray(prof.awardCards) ? prof.awardCards : []).filter(a => a.card === kind.id).sort((a, b) => a.edition - b.edition);
-      this.peel = GB.CardPeel ? GB.CardPeel.attach(scene, this.card, kind, { depth: 16, faceKey: this.keyFor('face'), onPeeled: key => this.peeled(key), fullScreen: () => this.state.u > 0.5, edition: copies[0] || null }) : null;
+      this.peel = GB.CardPeel
+        ? GB.CardPeel.attach(scene, this.card, kind, {
+            depth: 16,
+            faceKey: this.keyFor('face'),
+            onPeeled: key => this.peeled(key),
+            fullScreen: () => this.state.u > 0.5,
+            edition: copies[0] || null,
+          })
+        : null;
       this.vaultButton(copies.find(a => a.canReturn) || null);
       if (!this.vaultParts.length) this.swapButton();   // the two never show together: an award card returns to the vault, it is not swapped
       this.help = GB.originalHelp ? GB.originalHelp(scene, kind, 0, 0) : null;   // the ? that explains a test Original (originalsBack.js)
@@ -164,8 +182,24 @@
         if (o.tile && o.tile.scene && this.count <= 1) o.tile.setAlpha(0);
         this.shade.setAlpha(0);
         this.texts.forEach(t => t.setAlpha(0));
-        scene.tweens.add({ targets: k, t: 1, duration: 720, ease: 'Linear', onUpdate: () => { if (this.over || !this.card.scene) return; const z = put(k.t); this.shade.setAlpha(SHADE * Math.min(1, z * 1.6)); },
-          onComplete: () => { if (this.over || !this.card.scene) return; put(1); this.shade.setAlpha(SHADE); if (o.tile && o.tile.scene && this.count > 1) o.tile.setAlpha(1); begin(); } });
+        scene.tweens.add({
+          targets: k,
+          t: 1,
+          duration: 720,
+          ease: 'Linear',
+          onUpdate: () => {
+            if (this.over || !this.card.scene) return;
+            const z = put(k.t);
+            this.shade.setAlpha(SHADE * Math.min(1, z * 1.6));
+          },
+          onComplete: () => {
+            if (this.over || !this.card.scene) return;
+            put(1);
+            this.shade.setAlpha(SHADE);
+            if (o.tile && o.tile.scene && this.count > 1) o.tile.setAlpha(1);
+            begin();
+          },
+        });
       } else begin();
       return this.objects;
     }
@@ -355,7 +389,11 @@
       glow.follow(x, y);
       // The copy of the old picture may still be melting away on top: let it go quickly, so it does not hide the colours.
       const g = this.ghost;
-      if (g && g.scene && !g.hurried) { g.hurried = true; this.scene.tweens.killTweensOf(g); this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, ease: 'Sine.easeOut', onComplete: () => this.clearGhost() }); }
+      if (g && g.scene && !g.hurried) {
+        g.hurried = true;
+        this.scene.tweens.killTweensOf(g);
+        this.scene.tweens.add({ targets: g, alpha: 0, duration: 200, ease: 'Sine.easeOut', onComplete: () => this.clearGhost() });
+      }
     }
 
     /**
@@ -477,13 +515,35 @@
         const want = n % 2 === 0 ? start : other;
         if (want !== side) {
           side = want; card.setTexture(this.keyFor(side)); const fr = f(); card.setDisplaySize(fr.w, fr.h); baseX = card.scaleX; baseY = card.scaleY;
-          if (n !== crossings) { crossings = n; if (scene.sfx && n % 2 === 1) scene.sfx.flip(); if (motion && GB.Effects) GB.Effects.sparkle(scene, card.x, card.y, { count: 3, radius: card.displayHeight * 0.3, duration: 360, color: 0xffe27a, depth: 16 }); }
+          if (n !== crossings) {
+            crossings = n;
+            if (scene.sfx && n % 2 === 1) scene.sfx.flip();
+            if (motion && GB.Effects)
+              GB.Effects.sparkle(scene, card.x, card.y, {
+                count: 3,
+                radius: card.displayHeight * 0.3,
+                duration: 360,
+                color: 0xffe27a,
+                depth: 16,
+              });
+          }
         }
         card.scaleX = baseX * Math.max(0.003, c);
         card.scaleY = baseY * (1 + 0.04 * Math.abs(Math.sin(rad)));   // the near edge looms a little
         const g = Math.round(255 * (0.5 + 0.5 * c)); card.setTint((g << 16) | (g << 8) | g);   // edge-on is in shadow
       };
-      const bez = (x1, y1, x2, y2) => t => { let lo = 0, hi = 1, m = t; for (let i = 0; i < 24; i++) { m = (lo + hi) / 2; const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m; if (x < t) lo = m; else hi = m; } return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m; };
+      const bez = (x1, y1, x2, y2) => t => {
+        let lo = 0,
+          hi = 1,
+          m = t;
+        for (let i = 0; i < 24; i++) {
+          m = (lo + hi) / 2;
+          const x = 3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m;
+          if (x < t) lo = m;
+          else hi = m;
+        }
+        return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m;
+      };
       if (scene.sfx) scene.sfx.flip();
       scene.tweens.add({ targets: run, a: total, duration: 1700, ease: bez(0.12, 0.62, 0.32, 1), onUpdate: () => { if (!this.over && card.scene) apply(run.a); }, onComplete: () => {
         if (this.over || !card.scene) return;
@@ -518,7 +578,13 @@
       this.clearGhost();
       this.target = to;
       const scene = this.scene, from = this.state.u, ms = 150 + 330 * Math.abs(to - from);
-      if (to === 1 && this.hint) { this.clearHints(); this.objects = this.objects.filter(o => o !== this.hint); this.texts = this.texts.filter(t => t !== this.hint); this.hint.destroy(); this.hint = null; }
+      if (to === 1 && this.hint) {
+        this.clearHints();
+        this.objects = this.objects.filter(o => o !== this.hint);
+        this.texts = this.texts.filter(t => t !== this.hint);
+        this.hint.destroy();
+        this.hint = null;
+      }
       this.busy = false;
       scene.tweens.add({ targets: this.state, u: to, duration: ms, ease: 'Cubic.easeOut', onUpdate: () => this.layout(), onComplete: () => { this.state.u = to; this.layout(); this.armIdle(); } });
     }
@@ -535,7 +601,13 @@
       if (GB.Motion.on(scene)) GB.Effects.sparkle(scene, card.x, card.y, { count: 12, radius: card.displayWidth * 0.5, duration: 500, color: 0xffe27a, depth: 16 });
       this.texts.forEach(t => t.setAlpha(0));
       this.clearHints();
-      scene.tweens.add({ targets: card, y: dir < 0 ? -GB.View.extra - card.displayHeight : GB.CONFIG.height + GB.View.shift() + GB.View.extra + card.displayHeight, angle: (Math.random() < 0.5 ? -1 : 1) * 7, duration: 420, ease: 'Cubic.easeIn' });
+      scene.tweens.add({
+        targets: card,
+        y: dir < 0 ? -GB.View.extra - card.displayHeight : GB.CONFIG.height + GB.View.shift() + GB.View.extra + card.displayHeight,
+        angle: (Math.random() < 0.5 ? -1 : 1) * 7,
+        duration: 420,
+        ease: 'Cubic.easeIn',
+      });
       scene.tweens.add({ targets: this.shade, alpha: 0, duration: 420, ease: 'Quad.easeIn', onComplete: () => this.close() });
     }
 

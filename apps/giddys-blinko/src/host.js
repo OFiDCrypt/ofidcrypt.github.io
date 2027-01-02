@@ -104,7 +104,13 @@
     }
 
     takeIssued() {
-      if (!this.issued && typeof this.options.nextRound === 'function') { try { this.setNextRound(this.options.nextRound()); } catch (err) { console.error('giddys-blinko: nextRound handler failed', err); } }
+      if (!this.issued && typeof this.options.nextRound === 'function') {
+        try {
+          this.setNextRound(this.options.nextRound());
+        } catch (err) {
+          console.error('giddys-blinko: nextRound handler failed', err);
+        }
+      }
       const r = this.issued; this.issued = null; return r;
     }
 
@@ -195,7 +201,12 @@
         return Promise.resolve({ rows: GB.localLeaderboard(this.getResults(), query, name), local: true });
       }
       // a host may answer { rows, offline: true, syncedAt }: the standings it kept from the last sync, which the screen marks as such
-      return Promise.resolve(this.options.leaderboard(query)).then(r => ({ rows: Array.isArray(r) ? r : (r && r.rows) || [], local: false, offline: !!(r && r.offline), syncedAt: (r && +r.syncedAt) || 0 }));
+      return Promise.resolve(this.options.leaderboard(query)).then(r => ({
+        rows: Array.isArray(r) ? r : (r && r.rows) || [],
+        local: false,
+        offline: !!(r && r.offline),
+        syncedAt: (r && +r.syncedAt) || 0,
+      }));
     }
 
     /** Rounds played on this device, from the host's storage if it keeps them. */
@@ -233,9 +244,26 @@
     homeStats() {
       const p = this.profile, st = p && p.id && p.stats && typeof p.stats === 'object' ? p.stats : null;
       const base = { pending: p && +p.pending > 0 ? +p.pending : 0, pendingPoints: p && +p.pendingPoints > 0 ? +p.pendingPoints : 0, hasAccounts: this.hasAccounts };
-      if (st) return { ...base, source: 'account', bestTime: +st.bestTime || 0, bestScore: +st.bestScore || 0, record: { wins: +st.wins || 0, losses: +st.losses || 0 }, offline: p.offline === true, syncedAt: +p.syncedAt || 0 };
+      if (st)
+        return {
+          ...base,
+          source: 'account',
+          bestTime: +st.bestTime || 0,
+          bestScore: +st.bestScore || 0,
+          record: { wins: +st.wins || 0, losses: +st.losses || 0 },
+          offline: p.offline === true,
+          syncedAt: +p.syncedAt || 0,
+        };
       const rec = this.getRecord() || {};
-      return { ...base, source: 'phone', bestTime: +this.storage.getBestTime() || 0, bestScore: this.bestScore(), record: { wins: +rec.wins || 0, losses: +rec.losses || 0 }, offline: false, syncedAt: 0 };
+      return {
+        ...base,
+        source: 'phone',
+        bestTime: +this.storage.getBestTime() || 0,
+        bestScore: this.bestScore(),
+        record: { wins: +rec.wins || 0, losses: +rec.losses || 0 },
+        offline: false,
+        syncedAt: 0,
+      };
     }
 
     /** The highest points of any round on this device (0 if none yet): the best score. */
@@ -308,8 +336,18 @@
       if (opened) {   // the card back or app look the player just asked to unlock is theirs now: it goes straight into use (and the host is told, so the account keeps it)
         this._unlockAsk = null;
         const [collection] = opened.split('/'), look = GB.ThemeIds.lookOf(opened);
-        if (look) { this._menuLook = look; try { this.setSettings({ ...this.getSettings(), menuTheme: look }); } catch (e) { /* kept for this visit */ } this.action('theme-selected', { id: opened, collection, kind: 'menu', selected: true, unlocked: true }); }
-        else { t.selected = opened; this.action('theme-selected', { id: opened, collection, unlocked: true }); }
+        if (look) {
+          this._menuLook = look;
+          try {
+            this.setSettings({ ...this.getSettings(), menuTheme: look });
+          } catch (e) {
+            /* kept for this visit */
+          }
+          this.action('theme-selected', { id: opened, collection, kind: 'menu', selected: true, unlocked: true });
+        } else {
+          t.selected = opened;
+          this.action('theme-selected', { id: opened, collection, unlocked: true });
+        }
       }
       if ((menuTheme === 'legacy' || menuTheme === 'liquidity' || this.menuLook() !== lookBefore) && this.onMenuLookChanged) this.onMenuLookChanged(this.menuLook());   // the look changed (or the host set it): the menus repaint
       if (this.onThemeApplied) this.onThemeApplied(this.selectedTheme());   // the card backs repaint
@@ -546,7 +584,17 @@
 
     // A newer build is out: the drawers' footer card says so and its arrows load it (never during a round), so nobody has to remove and re-add the shortcut.
     const roundBusy = () => { const sc = game.scene && game.scene.getScene && game.scene.getScene('Game'); return !!(sc && (sc.state === GB.STATE.PLAY || sc.state === GB.STATE.OUTRO)); };
-    const updates = options.updateCheck === false ? null : GB.UpdateCheck.watch({ base: bridge.assetBase, isBusy: roundBusy, show: latest => { bridge.setUpdateReady(latest); return { remove() {} }; } });
+    const updates =
+      options.updateCheck === false
+        ? null
+        : GB.UpdateCheck.watch({
+            base: bridge.assetBase,
+            isBusy: roundBusy,
+            show: latest => {
+              bridge.setUpdateReady(latest);
+              return { remove() {} };
+            },
+          });
 
     // Saves that could not reach the host are retried when the phone comes back online.
     const retrySaves = () => { bridge.setOnline(true); bridge.local.flush(); };

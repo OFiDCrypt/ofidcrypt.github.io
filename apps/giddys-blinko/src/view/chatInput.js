@@ -23,7 +23,8 @@
   const LIFT_MS = 320;   // the game and the box moving up above an iPhone's keyboard, and back
   const KEY_MARGIN_PX = 8;   // the box's bottom above a keyboard when the caller gives no rest line
   // The enter (return) key: a line down from the top right, then left to an arrowhead.
-  const ENTER_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7a3 3 0 0 1-3 3H6"/><path d="M10 11l-4 4 4 4"/></svg>';
+  const ENTER_ICON =
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5v7a3 3 0 0 1-3 3H6"/><path d="M10 11l-4 4 4 4"/></svg>';
 
   /** A point in the scene's world -> the page (CSS pixels), and how many page pixels one game unit is. */
   function toPage(scene, x, y, bounds) {
