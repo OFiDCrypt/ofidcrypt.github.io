@@ -229,8 +229,8 @@ function productRow(p, i, list) {
   return h('li', { class: 'sp-item' }, [
     h('button', { class: 'sp-open', type: 'button', 'aria-label': `Edit ${p.title}`, on: { click: () => editProduct(p) } }, [
       pics.length ? picture(pics[0], 'sp-thumb') : h('span', { class: 'sp-thumb sp-nopic', 'aria-hidden': 'true', text: 'No photo' }),
-      h('span', { class: 'sp-words' }, [h('strong', { text: p.title }), h('span', { class: 'muted', text: priceText(p.price) + stock })]),
-      statusTag(p.status),
+      h('span', { class: 'sp-words' }, [h('strong', { text: p.title }), h('span', { class: 'muted', text: priceText(p.price) + stock }),
+        statusTag(p.status)]),
     ]),
     list ? h('span', { class: 'sp-move' }, [
       h('button', { type: 'button', 'data-move': `${p.id}:-1`, 'aria-label': `Move ${p.title} up`, disabled: i === 0 || state.busy,
