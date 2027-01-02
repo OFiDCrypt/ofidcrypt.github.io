@@ -73,11 +73,19 @@
     el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { keep(); close(); } });
     wireCode($('setupBody'));
   }
+  // While open on a phone, the card follows what's visible (the keyboard shrinks it), so nothing scrolls out at the top
+  var vv = root.visualViewport;
+  function fit() {
+    if (!el || el.hidden || !vv) return;
+    el.style.setProperty('--setup-top', vv.offsetTop + 'px');
+    el.style.setProperty('--setup-h', vv.height + 'px');
+  }
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   function open(f) {
     build();
     flow = f; V = f.values || {}; at = 0;
     $('setupFlow').textContent = f.title;
-    el.hidden = false; root.requestAnimationFrame(function () { el.classList.add('on'); });
+    el.hidden = false; fit(); root.requestAnimationFrame(function () { el.classList.add('on'); });
     draw();
   }
   function close() {

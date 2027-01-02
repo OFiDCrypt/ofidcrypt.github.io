@@ -27,7 +27,12 @@
   background: var(--surface-strong); border: 2px solid var(--line); border-radius: 26px; box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
   transform: translateY(16px); transition: transform .42s cubic-bezier(.2, .8, .2, 1); }
 .wel.on .wi { transform: none; }
-@media (max-width: 560px) { .wel { padding: 0; align-items: stretch; } .wel .wi { max-width: none; border-radius: 0; border: 0; } }
+/* On a phone the card fills the screen below the notch (safe area), and setup.js keeps it the size of what's visible while
+   the keyboard is up (--setup-top, --setup-h from visualViewport), so the step bar never slides under the top of the screen */
+@media (max-width: 560px) {
+  .wel { padding: env(safe-area-inset-top) 0 0; align-items: stretch; top: var(--setup-top, 0); bottom: auto; height: var(--setup-h, 100%); }
+  .wel .wi { max-width: none; border-radius: 0; border: 0; }
+}
 .wtop { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 0; min-height: 58px; }
 .wbrand { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--mut); display: flex; align-items: center; gap: 10px; font-weight: 700; }
 .wbrand i { display: block; width: 26px; height: 9px; background: var(--acc); border-radius: 3px; transform: skewX(var(--lean-angle)); }
