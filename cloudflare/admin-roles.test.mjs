@@ -110,4 +110,7 @@ test('the engine and the swap server are told who is signed in, not a fixed "adm
   await api.serverCall(req('/admin/api/x', 'ada@example.com'), 'https://engine.example', 'The engine', 'GET', '/v1/panel');
   assert.equal(sent['X-Panel-User'], 'ada@example.com');
   assert.equal(sent['X-Panel-Access'], token('ada@example.com'));
+  assert.equal(sent['X-Panel-Site'], 'giddys', 'which admin asked');
+  await api.serverCall(new Request('https://admin.ofidcrypt.com/admin/api/x'), 'https://engine.example', 'The engine', 'GET', '/v1/panel');
+  assert.equal(sent['X-Panel-Site'], 'ofidcrypt');
 });
