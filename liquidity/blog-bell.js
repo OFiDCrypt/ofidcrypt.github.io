@@ -17,11 +17,15 @@
   const menu = tools.querySelector(".menu-btn");
   const holder = menu ? menu.parentNode : tools;
   if (!holder.closest(".tools")) holder.classList.add("tools");
-  const b = doc.createElement("button");
-  b.type = "button"; b.className = "tool-btn bell-icon"; b.dataset.tool = "bell";
-  b.setAttribute("aria-label", "Notifications");
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="count"></span>';
-  holder.insertBefore(b, menu);   // before the menu button, or last when there is none
+  // It goes in once notices.css has loaded (below), so a refresh never shows an unstyled button first (Madden, Jan 2, 2027).
+  const addButton = () => {
+    if (holder.querySelector('[data-tool="bell"]')) return;
+    const b = doc.createElement("button");
+    b.type = "button"; b.className = "tool-btn bell-icon"; b.dataset.tool = "bell";
+    b.setAttribute("aria-label", "Notifications");
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="count"></span>';
+    holder.insertBefore(b, menu);   // before the menu button, or last when there is none
+  };
 
   // The notes, worded for the pick as it is when the list opens
   const host = B.host, other = host === "giddys" ? "ofidcrypt" : "giddys";
@@ -50,6 +54,11 @@
 
   // The list's files carry this file's own version mark (learn/src/assets.mjs), so a phone that kept an older copy gets the new one
   const v = (doc.currentScript && new URL(doc.currentScript.src).search) || "";
-  const css = doc.createElement("link"); css.rel = "stylesheet"; css.href = "/liquidity/notify/notices.css" + v; doc.head.appendChild(css);
-  const s = doc.createElement("script"); s.type = "module"; s.src = "/liquidity/notify/notices.js" + v; doc.head.appendChild(s);
+  // The look first, then the button, then the list (notices.js finds the button when it runs). With no look there is no bell.
+  const css = doc.createElement("link"); css.rel = "stylesheet"; css.href = "/liquidity/notify/notices.css" + v;
+  css.onload = () => {
+    addButton();
+    const s = doc.createElement("script"); s.type = "module"; s.src = "/liquidity/notify/notices.js" + v; doc.head.appendChild(s);
+  };
+  doc.head.appendChild(css);
 })(window);

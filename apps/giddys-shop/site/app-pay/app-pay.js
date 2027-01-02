@@ -10,6 +10,7 @@
 //      app already knows the order id.
 //   4. Paid: back to the app (an intent: link to https://shop.giddys.ca/app-paid, which the app claims). The app asks the server
 //      whether the order is paid; nothing this page says is taken as payment.
+//      Pay by phone (from=desktop: a computer's checkout showed this page as a QR code): no app to go back to; the computer asks.
 // ================================================================
 
 import { mount, tokenize } from '/liquidity/store/card-square.js';
@@ -76,6 +77,8 @@ function done(orderId, pending) {
     $('card').hidden = true;
     $('pay').hidden = true;
     $('title').textContent = pending ? 'Payment on its way' : 'Paid, thank you';
+    // Pay by phone (a computer's checkout showed this page as a QR code): the computer finishes the order, there is no app to go back to
+    if (order.from === 'desktop') return say(pending ? 'Your bank is still approving it' : 'Your order is in', 'Your computer finishes the order now. You can close this page.');
     say(pending ? 'Your bank is still approving it' : 'Your order is in', 'Going back to the Giddy\u2019s Shop app. If it doesn\u2019t open, tap the button.');
     const back = $('back');
     back.textContent = 'Back to the Giddy\u2019s Shop app';
@@ -91,7 +94,7 @@ function done(orderId, pending) {
         order = await call(`/api/payments/card/handoff/${key}`);
         const config = (await call(`/api/payments/config?app=${encodeURIComponent(order.app)}`)).card;
         if (!config) throw new Error('Card payments are not open right now.');
-        $('lead').textContent = `For ${order.shipping.name}, delivered to ${order.shipping.city}.`;
+        $('lead').textContent = `${order.from === 'desktop' ? 'From your computer\u2019s checkout. ' : ''}For ${order.shipping.name}, delivered to ${order.shipping.city}.`;
         (order.lines || []).forEach((l) => $('lines').append(line(`${l.title} × ${l.quantity}`, money(l.cad * l.quantity, order.currency))));
         (order.taxLines || []).forEach((t) => $('lines').append(line(`${t.name} (${t.ratePct}%)`, money(t.cad, order.currency))));
         $('total').replaceChildren(...line('Total', money(order.totalCad, order.currency)).childNodes);

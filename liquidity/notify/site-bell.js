@@ -16,13 +16,17 @@
       el.onload = ok; el.onerror = no; doc.head.appendChild(el);
     });
   };
-  // The button, before the menu button, in the header's own button look (core.css .tool-btn, .count)
-  var b = doc.createElement('button');
-  b.type = 'button'; b.className = 'tool-btn bell-icon'; b.dataset.tool = 'bell';
-  b.setAttribute('aria-label', 'Notifications');
-  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Alerts<span class="count"></span>';
-  var menu = tools.querySelector('.menu-btn');
-  if (menu) tools.insertBefore(b, menu); else tools.appendChild(b);
+  // The button, before the menu button, in the menu button's look (notices.css .bell-icon). It goes in only once notices.css has
+  // loaded, so a refresh never shows a bare grey button with the word "Alerts" first (Madden, Jan 2, 2027: the bell flashed).
+  var addButton = function () {
+    if (tools.querySelector('[data-tool="bell"]')) return;
+    var b = doc.createElement('button');
+    b.type = 'button'; b.className = 'tool-btn bell-icon'; b.dataset.tool = 'bell';
+    b.setAttribute('aria-label', 'Notifications');
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Alerts<span class="count"></span>';
+    var menu = tools.querySelector('.menu-btn');
+    if (menu) tools.insertBefore(b, menu); else tools.appendChild(b);
+  };
 
   var S = function () { return root.LiquiditySiteSession; };
   var badgeParts = function () { return Promise.all([load('link', '/brands/ofidcrypt/wheel/look.css'), load('link', '/liquidity/wheel/wheel.css'), load('script', '/liquidity/wheel/wheel-badge.js')]); };
@@ -45,6 +49,7 @@
     },
   };
   (root.LiquidityNoticeSources = root.LiquidityNoticeSources || []).push(source);
+  // The look first, then the button, then the list (notices.js finds the button when it runs). With no look there is no bell.
   Promise.all([load('link', '/liquidity/tabs.css'), load('link', '/liquidity/notify/notices.css'), load('script', '/liquidity/points/site-session.js')])
-    .then(function () { return load('module', '/liquidity/notify/notices.js'); }).catch(function () {});
+    .then(function () { addButton(); return load('module', '/liquidity/notify/notices.js'); }).catch(function () {});
 })(window);

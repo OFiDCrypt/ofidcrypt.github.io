@@ -1,0 +1,52 @@
+/* ================================================================
+   liquidity/pay-by-phone/pay-by-phone.css
+   The computer's Pay with your phone sheet (pay-by-phone.js) and the phone's pay page (pay.html). Colours come from the brand
+   pack's variables (brands/NAME/brand.css), so each store keeps its own look. Buttons are core.css's .btn / .btn-primary (the
+   squarer 12px shape, Madden Jan 1-2, 2027: the same theme on every site); this file only sizes them. The QR code itself is
+   always black on white, so every phone camera reads it.
+   ================================================================ */
+
+/* ---------- the computer's sheet ---------- */
+.pbp { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 18px; background: rgba(5, 2, 12, 0.72); backdrop-filter: blur(6px); }
+.pbp-panel { position: relative; width: min(420px, 100%); max-height: calc(100vh - 36px); overflow: auto; box-sizing: border-box; padding: 24px 22px 18px;
+  border: 1px solid var(--line); border-radius: 18px; background: var(--surface-strong); color: var(--ink); text-align: center; box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5); }
+.pbp-x { position: absolute; top: 10px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: var(--radius-chip, 12px); background: transparent; color: var(--ink-soft); font-size: 26px; line-height: 1; cursor: pointer; }
+.pbp-x:hover { background: var(--surface); color: var(--ink); }
+.pbp-title { margin: 2px 0 14px; font-size: 1.25rem; }
+.pbp-tabs { display: flex; justify-content: center; gap: 8px; margin-bottom: 14px; }
+.pbp-tabs:empty { display: none; }
+.pbp-tab { padding: 7px 16px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); background: transparent; color: var(--ink-soft); font: inherit; cursor: pointer; }
+.pbp-tab[aria-pressed="true"] { border-color: var(--brand-strong); background: var(--surface); color: var(--ink); }
+.pbp-code { width: 248px; height: 248px; margin: 0 auto; padding: 10px; box-sizing: border-box; display: grid; place-items: center;
+  border-radius: var(--radius-chip, 12px); background: #fff; box-shadow: 0 0 0 1px var(--line), 0 0 48px var(--glow); transition: opacity .3s; }
+.pbp-code svg { display: block; width: 100%; height: 100%; }
+.pbp-code .pbp-status { color: #3a2d55; margin: 0; }
+.pbp-dim { opacity: .25; }
+.pbp-total { margin: 14px 0 2px; font-weight: 700; }
+.pbp-status { margin: 6px 0; color: var(--ink-soft); min-height: 1.6em; }
+.pbp[data-state="paid"] .pbp-status { color: var(--ink); font-weight: 700; }
+.pbp-clock { margin: 0; color: var(--ink-muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.pbp-other { margin-top: 10px; border: 0; background: none; color: var(--brand-strong); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.pbp-again { margin-top: 12px; }   /* .btn .btn-primary */
+.pbp-demo { margin: 12px 0 0; padding: 8px 10px; border-radius: var(--radius-chip, 12px); background: var(--surface); color: var(--ink-soft); font-size: .85rem; }
+.pbp-note { margin: 12px 0 0; color: var(--ink-muted); font-size: .8rem; }
+[hidden].pbp-other, [hidden].pbp-again, [hidden].pbp-btn { display: none; }
+
+/* ---------- the phone's pay page (pay.html) ---------- */
+.pbp-page { max-width: 28rem; margin: 0 auto; padding: 24px 18px 48px; }
+.pbp-page h1 { margin: 8px 0 4px; font-size: 1.45rem; }
+.pbp-page .pbp-lines { margin: 16px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.pbp-page .pbp-lines li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.pbp-page .pbp-lines li.pbp-sum { border-bottom: 0; font-weight: 700; }
+.pbp-page .pbp-box { margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); background: var(--surface); }
+.pbp-page .pbp-box.bad { border-color: #ff8a8a; }
+.pbp-page .pbp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.pbp-page .pbp-chip { padding: 8px 14px; border: 1px solid var(--line); border-radius: var(--radius-chip, 12px); background: transparent; color: var(--ink-soft); font: inherit; cursor: pointer; }
+.pbp-page .pbp-chip[aria-pressed="true"] { border-color: var(--brand-strong); background: var(--surface-strong); color: var(--ink); }
+.pbp-page .pbp-btn { display: flex; width: 100%; margin-top: 12px; }   /* .btn .btn-primary, full width */
+.pbp-page .pbp-btn:disabled { opacity: .55; cursor: default; transform: none; }
+.pbp-page .pbp-muted { color: var(--ink-muted); font-size: .9rem; }
+
+/* ================================================================
+   End of liquidity/pay-by-phone/pay-by-phone.css
+   ================================================================ */
