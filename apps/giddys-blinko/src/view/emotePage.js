@@ -60,30 +60,46 @@
     /** Are the boost cards switched on? */
     boostsOn() { return live(boostCfg()); },
 
-    /** The emote cards' book pages, perPage cards each, then the boost page: [{ id, name, kinds, looksOnly, part, parts }]. [] when off. */
+    /**
+     * The looks-only book pages: [{ id, name, kinds, looksOnly, comingSoon, part, parts }], [] when all are off.
+     * Order (Tokin, Jan 2 2027: "the emotes aren't followed by the newer ones"): every series' face-up pages first, in series order (the
+     * Bouncy emotes, then CONFIG.card.series as listed: Pixel Giddy, Giddy Geezers), then every series' "Coming soon" pages in the same
+     * order, then the boost page last (one swipe back from the first page). A new series slots in by its place in CONFIG.card.series.
+     */
     pages() {
-      const out = [];
-      const state = GB.EmotePage.seriesState();
-      if (GB.EmotePage.on() && state !== 'hidden') {
-        const e = cfg(), per = e.perPage || 6, kinds = e.kinds, parts = Math.ceil(kinds.length / per), preview = state === 'preview';
-        const faceUp = e.previewPages === undefined ? 1 : e.previewPages;   // preview: this many pages face up, the rest placeholders
-        for (let i = 0; i < parts; i++) out.push({ ...(e.collection || { id: 'bouncy', name: 'Bouncy emotes' }), kinds: kinds.slice(i * per, (i + 1) * per), emote: true,
-          looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts });
-      }
-      seriesCfg().forEach(sr => {   // Pixel Giddy, Giddy Geezers: the same as the emote pages, one series each
-        const state = stateOf(sr);
-        if (state === 'hidden') return;
-        const per = sr.perPage || 6, preview = state === 'preview', chunk = list => Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
-        // preview: the series' `preview` cards face up on a page of their own, every other card after them as "Coming soon" (as the emote
-        // pages); live: every card in number order, each shown like any card not found yet
-        const first = preview && Array.isArray(sr.preview) ? sr.preview.map(id => sr.kinds.find(k => k.id === id)).filter(Boolean) : [];
-        const groups = first.length ? [first, ...chunk(sr.kinds.filter(k => !first.includes(k)))] : chunk(sr.kinds);
-        const faceUp = first.length ? 1 : (sr.previewPages === undefined ? 1 : sr.previewPages);
-        groups.forEach((kinds, i) => out.push({ ...(sr.collection || { id: sr.id, name: sr.id }), kinds, looksSeries: sr.id,
-          looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts: groups.length }));
-      });
+      const blocks = [GB.EmotePage.emoteBlock(), ...seriesCfg().map(sr => GB.EmotePage.seriesBlock(sr))];
+      const out = blocks.flatMap(b => b.front).concat(blocks.flatMap(b => b.soon));
       if (GB.EmotePage.boostsOn()) { const b = boostCfg(); out.push({ ...(b.collection || { id: 'boosts', name: 'Boost cards' }), kinds: b.kinds, looksOnly: true, boosts: true, part: 1, parts: 1 }); }
       return out;
+    },
+
+    /** The Bouncy emote pages, perPage cards each, split into { front, soon }: face-up (or live) pages, and "Coming soon" pages. */
+    emoteBlock() {
+      const state = GB.EmotePage.seriesState();
+      if (!GB.EmotePage.on() || state === 'hidden') return { front: [], soon: [] };
+      const e = cfg(), per = e.perPage || 6, parts = Math.ceil(e.kinds.length / per), preview = state === 'preview';
+      const faceUp = e.previewPages === undefined ? 1 : e.previewPages;   // preview: this many pages face up, the rest placeholders
+      const pages = Array.from({ length: parts }, (_, i) => ({ ...(e.collection || { id: 'bouncy', name: 'Bouncy emotes' }),
+        kinds: e.kinds.slice(i * per, (i + 1) * per), emote: true, looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts }));
+      return { front: pages.filter(p => !p.comingSoon), soon: pages.filter(p => p.comingSoon) };
+    },
+
+    /**
+     * One looks-only series' pages (Pixel Giddy, Giddy Geezers), split into { front, soon } like emoteBlock. Preview: the series' `preview`
+     * cards face up on a page of their own, every other card after them as "Coming soon". Live: every card in number order, each shown like
+     * any card not found yet.
+     */
+    seriesBlock(sr) {
+      const state = stateOf(sr);
+      if (state === 'hidden') return { front: [], soon: [] };
+      const per = sr.perPage || 6, preview = state === 'preview';
+      const chunk = list => Array.from({ length: Math.ceil(list.length / per) }, (_, i) => list.slice(i * per, (i + 1) * per));
+      const first = preview && Array.isArray(sr.preview) ? sr.preview.map(id => sr.kinds.find(k => k.id === id)).filter(Boolean) : [];
+      const groups = first.length ? [first, ...chunk(sr.kinds.filter(k => !first.includes(k)))] : chunk(sr.kinds);
+      const faceUp = first.length ? 1 : (sr.previewPages === undefined ? 1 : sr.previewPages);
+      const pages = groups.map((kinds, i) => ({ ...(sr.collection || { id: sr.id, name: sr.id }), kinds, looksSeries: sr.id,
+        looksOnly: preview && i < faceUp, comingSoon: preview && i >= faceUp, part: i + 1, parts: groups.length }));
+      return { front: pages.filter(p => !p.comingSoon), soon: pages.filter(p => p.comingSoon) };
     },
 
     /** The first emote page (kept for older callers), or null when off. */
