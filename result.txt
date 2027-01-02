@@ -1,0 +1,10 @@
+ok phone: the Send test newsletter button shows
+ok phone: the OFiDCrypt menu shows Content
+ok phone: a list is refused on the page
+ok phone: one address sent ({"to":"you@example.com"})
+ok phone: no script errors 
+ok desktop: the Send test newsletter button shows
+ok desktop: the OFiDCrypt menu shows Content
+ok desktop: a list is refused on the page
+ok desktop: one address sent ({"to":"you@example.com"})
+ok desktop: no script errors 
