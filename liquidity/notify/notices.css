@@ -4,7 +4,9 @@
 .ntc-drawer h2 { margin: 2px 0 8px; font-size: 16px; font-weight: 700; color: var(--ink); text-align: center; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* The heading row: the title in the middle, Clear all on the right (liquidity/notify/notices.js clear) */
 .ntc-head { position: relative; }
-.ntc-clear { position: absolute; right: 0; top: -4px; min-height: 32px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+/* A small underlined text link, not a button, so it never reads as one of the notices' timer bubbles (Madden, Jan 2, 2027) */
+.ntc-clear { position: absolute; right: 0; top: 0; padding: 2px 0; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 12px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ntc-clear:hover, .ntc-clear:focus-visible { color: var(--ink); }
 .ntc-clear[hidden] { display: none; }
 .ntc-list { display: grid; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
 .ntc { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px; border-top: 1px solid var(--line); }
