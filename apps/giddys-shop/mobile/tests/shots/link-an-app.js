@@ -76,6 +76,7 @@ const oneLine = (loc) => loc.evaluate((b) => { const r = document.createRange();
       ok(await inner.count() === 1, `${t} Link another app has the "${label}" button too`);
       const g = await oneLine(inner);
       ok(g.one, `${t} there it fits on one line (${g.h} px tall)`);
+      if (which === 'after') ok(!/\bnull\b/.test(await p.locator('#lq-side-left .gp-apps-box').innerText()), `${t} the linked list shows no stray "null" line`);
       await p.screenshot({ path: name('3-link-another-app') });
       ok(!errors.length, `${t} no script errors${errors.length ? ': ' + errors.join(' | ') : ''}`);
       await ctx.close();

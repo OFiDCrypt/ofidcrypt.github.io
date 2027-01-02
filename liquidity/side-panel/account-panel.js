@@ -272,9 +272,10 @@ export function accountParts(ctx) {
           : h("button", { type: "button", class: "gp-quiet", "aria-label": `Unlink ${name} (${deviceOf(r)})`, onclick: () => unlinkApp(r, name), text: "Unlink" });
         return h("div", { class: "gp-app" }, [h("span", {}, [h("b", { text: sign ? SIGN_IN_NAMES[r.provider] || "Sign-in" : name }), line ? h("small", { text: line }) : null]), end]);
       });
-      box.replaceChildren(h("p", { class: "gp-label", text: "Linked to this account" }),
+      // No sign-in row: leave the line out (replaceChildren would write a null as the text "null")
+      box.replaceChildren(...[h("p", { class: "gp-label", text: "Linked to this account" }),
         list.length ? h("div", { class: "gp-links gp-apps" }, list) : h("p", { class: "gp-empty", text: "Only this app so far." }),
-        rows.some(isSignIn) ? note("Your email sign-in stays on this account, so it always opens these points.") : null);
+        rows.some(isSignIn) ? note("Your email sign-in stays on this account, so it always opens these points.") : null].filter(Boolean));
     }, (e) => { if (box.isConnected) box.replaceChildren(h("p", { class: "gp-label", text: "Linked to this account" }), h("p", { class: "gp-empty", text: e && e.status === 0 ? "Couldn\u2019t load the linked apps. Check your connection." : fail(e) })); });
   }
   function unlinkApp(r, name) {
