@@ -1,0 +1,20 @@
+# Read-only look at the live pages after a publish (never merge)
+name: live check
+on:
+  push:
+    branches: [live-check-web-shop]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          s=$(curl -s https://shop.giddys.ca/); echo "::notice title=shop game button::$(echo "$s" | grep -o 'href="https://giddys.ca/blinko" aria-label="Blinko"' | head -1)"
+          echo "::notice title=shop store.js::$(echo "$s" | grep -o 'store.js?v=[0-9a-z-]*')"
+          echo "::notice title=store.js demo::$(curl -s https://shop.giddys.ca/liquidity/store/store.js?v=2027-01-02a | grep -c 'LiquidityDemoTab?.set(true)')"
+          echo "::notice title=store.css slide::$(curl -s https://shop.giddys.ca/liquidity/store/store.css?v=2027-01-02a | grep -c 'var(--drawer-ms) var(--drawer-in)')"
+          w=$(curl -s https://wallet.giddys.ca/); echo "::notice title=wallet game button::$(echo "$w" | grep -c 'href="https://giddys.ca/blinko" aria-label="Blinko"')"
+          js=$(echo "$w" | grep -o '/assets/[^"]*privy-sign-in[^"]*\.js' | head -1); [ -z "$js" ] && js=$(echo "$w" | grep -o '[^"]*privy[^"]*\.js' | head -1); echo "::notice title=privy bundle::$js"
+          echo "::notice title=privy pink::$(curl -s "https://wallet.giddys.ca$js" | grep -c 'privy-color-success-light')"
