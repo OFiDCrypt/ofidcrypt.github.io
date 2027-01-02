@@ -44,8 +44,10 @@
       { path: '/test/swap', name: 'Swap testbed', edge: 'both', real: true, desc: 'Prices, balances, swaps and redemptions against the live swap server.' },
       { path: '/test/redeem', name: 'Redeem test', edge: 'both', real: true, desc: 'The old redeem page. It sends real redemptions.' }
     ] },
-    { id: 'system', name: 'System', desc: 'A live check of the sites, servers and builds.', pages: [
-      { path: '/status', name: 'System status', edge: 'both', desc: 'A live check of every site, Cloudflare, Railway, Codemagic builds and the outside services.' }
+    { id: 'system', name: 'System', desc: 'Live status, the team and their roles, and the activity log.', pages: [
+      { path: '/status', name: 'System status', edge: 'both', desc: 'A live check of every site, Cloudflare, Railway, Codemagic builds and the outside services.' },
+      { path: '/team', name: 'Team and roles', edge: 'both', desc: 'Who can use these pages besides you, their role and which admin it covers.', related: [['/activity', 'Activity log']] },
+      { path: '/activity', name: 'Activity log', edge: 'both', desc: 'Every change made here and every refused attempt: who, when and what. Nothing in it can be changed.', related: [['/team', 'Team and roles']] }
     ] }
   ];
   const TABS = ['shop', 'players', 'games', 'content'];   // the lower nav after Home; Testing and System are in the menu

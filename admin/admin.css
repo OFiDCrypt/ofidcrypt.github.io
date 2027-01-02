@@ -37,6 +37,7 @@
 .admin-tag { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink-muted); }
 .admin-tester-top .admin-toggle { margin-left: auto; }
 .admin-empty { color: var(--ink-muted); font-size: 14px; }
+.admin-muted td { color: var(--ink-muted); }   /* a removed staff member (admin.giddys.ca/team) */
 .admin-facts { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
 .admin-facts dt { color: var(--ink-muted); }
 .admin-facts dd { margin: 0; word-break: break-all; }
