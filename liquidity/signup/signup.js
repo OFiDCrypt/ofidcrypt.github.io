@@ -243,7 +243,8 @@
       function (err) { S.toast((err && err.message) || 'That didn\u2019t work. Try again.'); })
       .then(function () { linking = false; S.redraw(); paint(); });
   });
-  root.addEventListener('liquidity-wallets:found', function () { S.redraw(); });
+  // The wallet module loads after this file: draw the card and the panel again once it's in (short addresses, wallet apps)
+  root.addEventListener('liquidity-wallets:found', function () { S.redraw(); paint(); });
 
   function conciergeSteps() {
     return [
